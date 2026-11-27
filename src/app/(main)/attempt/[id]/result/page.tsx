@@ -18,6 +18,8 @@ import { requireUser } from '@/server/session';
 import { NewBadges } from '@/components/achievements/achievements';
 import { ChallengeButton } from '@/components/challenges/challenge-button';
 import { recentBadges } from '@/server/gamification';
+import { ReviewPrompt } from '@/components/feedback/review-prompt';
+import { shouldAskForReview } from '@/server/feedback';
 
 export const metadata: Metadata = { title: 'Your results' };
 
@@ -29,10 +31,10 @@ const fmtDuration = (ms: number) => {
 export default async function ResultPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const user = await requireUser(`/attempt/${id}/result`);
-  const [result, fresh] = await Promise.all([getResult(user.id, id).catch((err) => {
+  const [result, fresh, askReview] = await Promise.all([getResult(user.id, id).catch((err) => {
     if (err instanceof AppError && err.status === 404) notFound();
     throw err;
-  }), recentBadges(user.id)]);
+  }), recentBadges(user.id), shouldAskForReview(user.id)]);
   if ('active' in result) redirect(`/attempt/${id}`);
 
   const { summary, scale } = result;
@@ -102,6 +104,8 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
       </Reveal>
 
       <NewBadges badges={fresh} />
+      {/* Once a learner has finished something, ask what they think (until they answer). */}
+      {askReview && <ReviewPrompt context={{ attemptId: result.id, examId: result.examId }} isGuest={Boolean(user.isAnonymous)} />}
 
       {result.integrity && result.integrity.blurs + result.integrity.fullscreenExits > 0 && (
         <p className="glass flex items-start gap-2 rounded-2xl border-warning/50 bg-warning/10 p-4 text-sm">

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { FileQuestion, Flag, LayoutDashboard, Sparkles, Upload, Users } from 'lucide-react';
+import { FileQuestion, Flag, LayoutDashboard, LifeBuoy, Sparkles, Upload, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const ITEMS = [
@@ -12,11 +12,12 @@ const ITEMS = [
   { href: '/admin/generate', label: 'AI drafts', icon: Sparkles },
   { href: '/admin/reports', label: 'Reports', icon: Flag, badge: 'reports' as const },
   { href: '/admin/import', label: 'Import & export', icon: Upload },
+  { href: '/admin/feedback', label: 'Feedback', icon: LifeBuoy, adminOnly: true, badge: 'tickets' as const },
   { href: '/admin/users', label: 'Users', icon: Users, adminOnly: true },
 ];
 
 /** A sidebar from lg up; below that a tab strip that scrolls sideways inside itself. */
-export function AdminNav({ openReports, isAdmin }: { openReports: number; isAdmin: boolean }) {
+export function AdminNav({ openReports, openTickets = 0, isAdmin }: { openReports: number; openTickets?: number; isAdmin: boolean }) {
   const pathname = usePathname();
   const params = useSearchParams();
   const exam = params.get('exam');
@@ -55,9 +56,10 @@ export function AdminNav({ openReports, isAdmin }: { openReports: number; isAdmi
           >
             <item.icon className={cn('size-4', active && 'text-primary')} />
             {item.label}
-            {item.badge === 'reports' && openReports > 0 && (
-              <span className="ml-auto rounded-full bg-primary px-1.5 py-px text-[0.65rem] font-semibold text-primary-foreground tabular-nums">{openReports}</span>
-            )}
+            {(() => {
+              const n = item.badge === 'reports' ? openReports : item.badge === 'tickets' ? openTickets : 0;
+              return n > 0 && <span className="ml-auto rounded-full bg-primary px-1.5 py-px text-[0.65rem] font-semibold text-primary-foreground tabular-nums">{n}</span>;
+            })()}
           </Link>
         );
       })}

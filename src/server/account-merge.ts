@@ -25,6 +25,7 @@ const OWNED: [table: string, column: string][] = [
   ['certificate', 'user_id'],
   ['interview', 'user_id'],
   ['question_report', 'user_id'],
+  ['feedback', 'user_id'],
   ['challenge', 'creator_id'],
 ];
 

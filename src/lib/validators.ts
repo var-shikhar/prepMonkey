@@ -176,3 +176,36 @@ export const planStateSchema = z.object({
   until: day.nullish(),
 });
 
+
+// ---------------------------------------------------------------- feedback & support
+
+const feedbackContext = z.object({
+  attemptId: z.string().max(80).optional(),
+  examId: z.string().max(80).optional(),
+  path: z.string().max(300).optional(),
+}).optional();
+
+export const feedbackSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('review'),
+    rating: z.number().int().min(1).max(5),
+    liked: z.string().trim().max(2000).optional(),
+    improve: z.string().trim().max(2000).optional(),
+    anonymous: z.boolean().optional(),
+    context: feedbackContext,
+  }),
+  z.object({
+    kind: z.literal('ticket'),
+    category: z.enum(['bug', 'question', 'idea', 'billing', 'other']),
+    subject: z.string().trim().min(3, 'Add a short subject.').max(140),
+    message: z.string().trim().min(10, 'Tell us a little more (10+ characters).').max(5000),
+    anonymous: z.boolean().optional(),
+    context: feedbackContext,
+  }),
+]);
+export type FeedbackInput = z.infer<typeof feedbackSchema>;
+
+export const ticketUpdateSchema = z.object({
+  status: z.enum(['open', 'in-progress', 'resolved', 'closed']).optional(),
+  reply: z.string().trim().max(5000).optional(),
+}).refine((v) => v.status !== undefined || v.reply !== undefined, 'Nothing to update.');

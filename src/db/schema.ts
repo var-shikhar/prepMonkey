@@ -77,6 +77,8 @@ export const profile = pgTable('profile', {
   /** show on public leaderboards */
   leaderboardOptIn: boolean().notNull().default(true),
   plan: text().$type<'free' | 'pro'>().notNull().default('free'),
+  /** "Not now" on the feedback prompt hides it until a week after this */
+  feedbackSnoozedAt: timestamp({ withTimezone: true }),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
@@ -518,3 +520,39 @@ export const aiUsage = pgTable('ai_usage', {
   day: date().notNull(),
   requests: integer().notNull().default(0),
 }, (t) => [primaryKey({ columns: [t.userId, t.day] })]);
+
+// ---------------------------------------------------------------- feedback & support
+
+export type FeedbackKind = 'review' | 'ticket';
+export type TicketCategory = 'bug' | 'question' | 'idea' | 'billing' | 'other';
+export type FeedbackStatus = 'open' | 'in-progress' | 'resolved' | 'closed';
+export interface FeedbackContext { attemptId?: string; examId?: string; path?: string }
+
+/**
+ * Product reviews (rating + what works + what to improve) and support tickets.
+ * Rows outlive the account (user_id is set null), so guest feedback survives the guest purge.
+ * `anonymous` hides the sender from admins; the user link stays so we never re-ask and
+ * replies still reach the sender.
+ */
+export const feedback = pgTable('feedback', {
+  id: text().primaryKey().default(sql`gen_random_uuid()`),
+  userId: text().references(() => user.id, { onDelete: 'set null' }),
+  kind: text().$type<FeedbackKind>().notNull(),
+  anonymous: boolean().notNull().default(false),
+  fromGuest: boolean().notNull().default(false),
+  /** reviews: 1–5 */
+  rating: integer(),
+  liked: text(),
+  improve: text(),
+  /** tickets */
+  category: text().$type<TicketCategory>(),
+  subject: text(),
+  message: text(),
+  context: jsonb().$type<FeedbackContext>().notNull().default({}),
+  status: text().$type<FeedbackStatus>().notNull().default('open'),
+  reply: text(),
+  repliedBy: text().references(() => user.id, { onDelete: 'set null' }),
+  repliedAt: timestamp({ withTimezone: true }),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+}, (t) => [index().on(t.kind, t.status, t.createdAt), index().on(t.userId)]);
