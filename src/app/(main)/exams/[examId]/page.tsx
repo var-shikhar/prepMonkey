@@ -29,6 +29,7 @@ import { getUser } from '@/server/session';
 import { WeekPlan } from '@/components/plan/study-plan';
 import { ExamPlanCard } from '@/components/planner/exam-plan-card';
 import { getExamPlanStatus } from '@/server/goal-plan';
+import { getMyRanks } from '@/server/leaderboard';
 
 async function publishedExam(examId: string) {
   const ex = await getExam(examId);
@@ -48,8 +49,11 @@ export async function generateMetadata({ params }: { params: Promise<{ examId: s
 const learnerHub = cache(async (examId: string) => {
   const user = await getUser();
   if (!user) return null;
-  const [hub, plan, goal] = await Promise.all([getExamHubData(user.id, examId), getStudyPlan(user.id, examId), getExamPlanStatus(user.id, examId)]);
-  return { user, hub, plan, goal };
+  const [hub, plan, goal, ranks] = await Promise.all([
+    getExamHubData(user.id, examId), getStudyPlan(user.id, examId), getExamPlanStatus(user.id, examId),
+    user.isAnonymous ? null : getMyRanks(examId, user.id),
+  ]);
+  return { user, hub, plan, goal, ranks };
 });
 
 export default async function ExamHubPage({ params, searchParams }: { params: Promise<{ examId: string }>; searchParams: Promise<{ start?: string }> }) {
@@ -163,7 +167,7 @@ async function LearnerSections({ examId, exam, plannable, counts, roles, hasImpo
   return (
     <>
       <Reveal delay={0.05}>
-        {user && hub ? <ProgressCard examId={examId} hub={hub} passing={exam.scale.passing} /> : <VisitorCard examId={examId} />}
+        {user && hub ? <ProgressCard examId={examId} hub={hub} passing={exam.scale.passing} ranks={learner?.ranks ?? null} /> : <VisitorCard examId={examId} />}
       </Reveal>
 
       {plannable && (
@@ -253,7 +257,7 @@ function Spec({ icon: Icon, value, suffix, label }: { icon: React.ComponentType<
   );
 }
 
-function ProgressCard({ examId, hub, passing }: { examId: string; hub: ExamHubData; passing: number }) {
+function ProgressCard({ examId, hub, passing, ranks }: { examId: string; hub: ExamHubData; passing: number; ranks: Awaited<ReturnType<typeof getMyRanks>> | null }) {
   const r = hub.readiness;
   const confidenceNote = !r || r.confidence === 'none'
     ? 'Answer a few questions and your readiness appears here.'
@@ -303,6 +307,12 @@ function ProgressCard({ examId, hub, passing }: { examId: string; hub: ExamHubDa
             <MiniStat label="Answered" value={String(r?.answered ?? 0)} />
           </dl>
           <p className="text-xs text-muted-foreground">{confidenceNote}</p>
+          {ranks?.all && (
+            <Link href={`/leaderboard?exam=${examId}`} className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+              <Trophy className="size-4" />
+              {ranks.week?.rank ? `#${ranks.week.rank} of ${ranks.week.of} on this week's leaderboard` : ranks.all.rank ? `#${ranks.all.rank} of ${ranks.all.of} on the all-time leaderboard` : 'Finish a full mock to join the leaderboard'}
+            </Link>
+          )}
         </div>
         {/* The main action spans the card on phones, where it's the thumb's target. */}
         <div className="flex flex-col items-stretch gap-2 md:items-end [&>*:first-child]:w-full md:[&>*:first-child]:w-auto">

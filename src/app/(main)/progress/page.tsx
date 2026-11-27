@@ -164,7 +164,12 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
         </TabsContent>
         <TabsContent value="achievements" className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
           <BadgeGrid badges={badges} />
-          <Leaderboard top={board.top} me={board.me} optedIn={profile.leaderboardOptIn} anonymous={Boolean(user.isAnonymous)} />
+          <div className="space-y-3">
+            <Leaderboard top={board.top} me={board.me} optedIn={profile.leaderboardOptIn} anonymous={Boolean(user.isAnonymous)} />
+            <Link href="/leaderboard" className="glass flex items-center justify-between gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition hover:border-primary/40">
+              <span>🏆 Exam leaderboards: best mock scores, this week and all time</span><span className="text-primary">Open</span>
+            </Link>
+          </div>
         </TabsContent>
       </Tabs>
     </div>

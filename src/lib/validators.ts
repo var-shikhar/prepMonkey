@@ -209,3 +209,12 @@ export const ticketUpdateSchema = z.object({
   status: z.enum(['open', 'in-progress', 'resolved', 'closed']).optional(),
   reply: z.string().trim().max(5000).optional(),
 }).refine((v) => v.status !== undefined || v.reply !== undefined, 'Nothing to update.');
+
+// ---------------------------------------------------------------- habits
+
+export const dailyAnswerSchema = z.object({
+  examId: id,
+  selected: z.array(z.string().max(8)).min(1).max(8),
+});
+
+export const announcementSchema = z.object({ id: z.string().min(1).max(64) });

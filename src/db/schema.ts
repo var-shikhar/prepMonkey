@@ -79,6 +79,10 @@ export const profile = pgTable('profile', {
   plan: text().$type<'free' | 'pro'>().notNull().default('free'),
   /** "Not now" on the feedback prompt hides it until a week after this */
   feedbackSnoozedAt: timestamp({ withTimezone: true }),
+  /** streak freezes held (earned one per 7-day streak, at most MAX_FREEZES) */
+  streakFreezes: integer().notNull().default(0),
+  /** one-time announcements ("What's new" popups) this learner has seen */
+  seenAnnouncements: jsonb().$type<string[]>().notNull().default([]),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
@@ -264,6 +268,8 @@ export const attempt = pgTable('attempt', {
   index().on(t.userId, t.examId, t.finishedAt),
   index().on(t.challengeId),
   index().on(t.assignmentId),
+  // leaderboards: best finished full mock per learner per exam
+  index().on(t.examId, t.kind, t.status, t.finishedAt),
 ]);
 
 /** One row per item per finished attempt: feeds analytics, retry-mistakes and item analysis. */
@@ -556,3 +562,23 @@ export const feedback = pgTable('feedback', {
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 }, (t) => [index().on(t.kind, t.status, t.createdAt), index().on(t.userId)]);
+
+// ---------------------------------------------------------------- habits
+
+/** Days a streak freeze covered: they keep a streak alive without counting as practice. */
+export const streakFreeze = pgTable('streak_freeze', {
+  userId: text().notNull().references(() => user.id, { onDelete: 'cascade' }),
+  day: date().notNull(),
+  createdAt: createdAt(),
+}, (t) => [primaryKey({ columns: [t.userId, t.day] })]);
+
+/** Question of the day: one answer per learner per exam per (UTC) day. */
+export const dailyAnswer = pgTable('daily_answer', {
+  userId: text().notNull().references(() => user.id, { onDelete: 'cascade' }),
+  examId: text().notNull().references(() => exam.id, { onDelete: 'cascade' }),
+  day: date().notNull(),
+  questionId: text().notNull().references(() => question.id, { onDelete: 'cascade' }),
+  selected: jsonb().$type<string[]>().notNull().default([]),
+  correct: boolean().notNull(),
+  createdAt: createdAt(),
+}, (t) => [primaryKey({ columns: [t.userId, t.examId, t.day] }), index().on(t.examId, t.day)]);
