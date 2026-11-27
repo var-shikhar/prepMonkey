@@ -108,3 +108,30 @@ describe('study plan', () => {
     expect(plan[4].tasks[0].kind).toBe('rest');
   });
 });
+
+describe('streak freezes', () => {
+  test('frozen days bridge a gap without counting', async () => {
+    const { computeStreak } = await import('@/lib/streak');
+    // practised 24, 25, frozen 26, practised 27
+    expect(computeStreak(['2026-09-24', '2026-09-25', '2026-09-27'], '2026-09-27', { frozen: ['2026-09-26'] }))
+      .toMatchObject({ current: 3, best: 3, pending: 0 });
+    // without the freeze the streak is 1
+    expect(computeStreak(['2026-09-24', '2026-09-25', '2026-09-27'], '2026-09-27').current).toBe(1);
+  });
+
+  test('a held freeze keeps a recent gap alive until it is spent', async () => {
+    const { computeStreak } = await import('@/lib/streak');
+    // last practised the 24th; today is the 27th, so the 25th and 26th were missed
+    expect(computeStreak(['2026-09-23', '2026-09-24'], '2026-09-27', { spare: 2 })).toMatchObject({ current: 2, pending: 2 });
+    expect(computeStreak(['2026-09-23', '2026-09-24'], '2026-09-27', { spare: 1 })).toMatchObject({ current: 0, pending: 0 });
+    // nothing to protect
+    expect(computeStreak([], '2026-09-27', { spare: 2 })).toMatchObject({ current: 0, pending: 0 });
+  });
+
+  test('missedDays lists the gap', async () => {
+    const { missedDays } = await import('@/lib/streak');
+    expect(missedDays('2026-09-24', '2026-09-27')).toEqual(['2026-09-25', '2026-09-26']);
+    expect(missedDays('2026-09-26', '2026-09-27')).toEqual([]);
+    expect(missedDays(null, '2026-09-27')).toEqual([]);
+  });
+});

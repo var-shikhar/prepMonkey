@@ -77,6 +77,12 @@ export const profile = pgTable('profile', {
   /** show on public leaderboards */
   leaderboardOptIn: boolean().notNull().default(true),
   plan: text().$type<'free' | 'pro'>().notNull().default('free'),
+  /** "Not now" on the feedback prompt hides it until a week after this */
+  feedbackSnoozedAt: timestamp({ withTimezone: true }),
+  /** streak freezes held (earned one per 7-day streak, at most MAX_FREEZES) */
+  streakFreezes: integer().notNull().default(0),
+  /** one-time announcements ("What's new" popups) this learner has seen */
+  seenAnnouncements: jsonb().$type<string[]>().notNull().default([]),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
@@ -262,6 +268,8 @@ export const attempt = pgTable('attempt', {
   index().on(t.userId, t.examId, t.finishedAt),
   index().on(t.challengeId),
   index().on(t.assignmentId),
+  // leaderboards: best finished full mock per learner per exam
+  index().on(t.examId, t.kind, t.status, t.finishedAt),
 ]);
 
 /** One row per item per finished attempt: feeds analytics, retry-mistakes and item analysis. */
@@ -518,3 +526,59 @@ export const aiUsage = pgTable('ai_usage', {
   day: date().notNull(),
   requests: integer().notNull().default(0),
 }, (t) => [primaryKey({ columns: [t.userId, t.day] })]);
+
+// ---------------------------------------------------------------- feedback & support
+
+export type FeedbackKind = 'review' | 'ticket';
+export type TicketCategory = 'bug' | 'question' | 'idea' | 'billing' | 'other';
+export type FeedbackStatus = 'open' | 'in-progress' | 'resolved' | 'closed';
+export interface FeedbackContext { attemptId?: string; examId?: string; path?: string }
+
+/**
+ * Product reviews (rating + what works + what to improve) and support tickets.
+ * Rows outlive the account (user_id is set null), so guest feedback survives the guest purge.
+ * `anonymous` hides the sender from admins; the user link stays so we never re-ask and
+ * replies still reach the sender.
+ */
+export const feedback = pgTable('feedback', {
+  id: text().primaryKey().default(sql`gen_random_uuid()`),
+  userId: text().references(() => user.id, { onDelete: 'set null' }),
+  kind: text().$type<FeedbackKind>().notNull(),
+  anonymous: boolean().notNull().default(false),
+  fromGuest: boolean().notNull().default(false),
+  /** reviews: 1–5 */
+  rating: integer(),
+  liked: text(),
+  improve: text(),
+  /** tickets */
+  category: text().$type<TicketCategory>(),
+  subject: text(),
+  message: text(),
+  context: jsonb().$type<FeedbackContext>().notNull().default({}),
+  status: text().$type<FeedbackStatus>().notNull().default('open'),
+  reply: text(),
+  repliedBy: text().references(() => user.id, { onDelete: 'set null' }),
+  repliedAt: timestamp({ withTimezone: true }),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+}, (t) => [index().on(t.kind, t.status, t.createdAt), index().on(t.userId)]);
+
+// ---------------------------------------------------------------- habits
+
+/** Days a streak freeze covered: they keep a streak alive without counting as practice. */
+export const streakFreeze = pgTable('streak_freeze', {
+  userId: text().notNull().references(() => user.id, { onDelete: 'cascade' }),
+  day: date().notNull(),
+  createdAt: createdAt(),
+}, (t) => [primaryKey({ columns: [t.userId, t.day] })]);
+
+/** Question of the day: one answer per learner per exam per (UTC) day. */
+export const dailyAnswer = pgTable('daily_answer', {
+  userId: text().notNull().references(() => user.id, { onDelete: 'cascade' }),
+  examId: text().notNull().references(() => exam.id, { onDelete: 'cascade' }),
+  day: date().notNull(),
+  questionId: text().notNull().references(() => question.id, { onDelete: 'cascade' }),
+  selected: jsonb().$type<string[]>().notNull().default([]),
+  correct: boolean().notNull(),
+  createdAt: createdAt(),
+}, (t) => [primaryKey({ columns: [t.userId, t.examId, t.day] }), index().on(t.examId, t.day)]);

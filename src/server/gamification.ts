@@ -3,20 +3,38 @@ import { and, count, desc, eq, gte, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { activityDay, attempt, attemptItem, interview, profile, user, userBadge } from '@/db/schema';
 import { BADGES, badgeById, type BadgeDef } from '@/lib/badges';
+import { firstNameInitial } from '@/lib/leaderboard';
+import { questComplete } from '@/lib/quest';
+import { getLeaderboard } from './leaderboard';
 import { getStreak } from './profile';
+import { questFacts } from './quest';
 
 /** Checks every badge rule for the learner and awards anything new. Returns the newly earned badges. */
 export async function evaluateBadges(userId: string, _timeZone?: string): Promise<BadgeDef[]> {
   const have = new Set((await db.select({ b: userBadge.badge }).from(userBadge).where(eq(userBadge.userId, userId))).map((r) => r.b));
   if (have.size === BADGES.length) return [];
 
-  const [[answered], streak, finished, [interviews]] = await Promise.all([
+  const [[answered], streak, finished, [interviews], quest, extra] = await Promise.all([
     db.select({ n: count() }).from(attemptItem).where(and(eq(attemptItem.userId, userId), eq(attemptItem.answered, true))),
     getStreak(userId),
     db.select({ kind: attempt.kind, passed: attempt.passed, summary: attempt.summary })
       .from(attempt).where(and(eq(attempt.userId, userId), eq(attempt.status, 'submitted'))).orderBy(desc(attempt.finishedAt)).limit(300),
     db.select({ n: count() }).from(interview).where(and(eq(interview.userId, userId), eq(interview.status, 'completed'))),
+    questFacts(userId),
+    db.execute<{ frozen: boolean; week_exams: string[] | null }>(sql`
+      SELECT EXISTS (SELECT 1 FROM streak_freeze WHERE user_id = ${userId}) AS frozen,
+        (SELECT array_agg(DISTINCT exam_id) FROM attempt WHERE user_id = ${userId} AND kind = 'full' AND status = 'submitted'
+          AND finished_at >= date_trunc('week', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC') AS week_exams`),
   ]);
+  const { frozen, week_exams: weekExams } = extra.rows[0] ?? { frozen: false, week_exams: null };
+  // Podium: top 3 of a weekly board with at least 5 learners. Only checked until earned.
+  let podium = false;
+  if (!have.has('podium')) {
+    for (const examId of weekExams ?? []) {
+      const board = await getLeaderboard(examId, 'week', userId, 0);
+      if (board?.me && board.me.rank <= 3 && board.participants >= 5) { podium = true; break; }
+    }
+  }
   const n = answered?.n ?? 0;
   const pct = (a: (typeof finished)[number]) => (a.summary?.itemCount ? a.summary.correctCount / a.summary.itemCount : 0);
   const best = Math.max(streak.best, streak.current);
@@ -35,6 +53,10 @@ export async function evaluateBadges(userId: string, _timeZone?: string): Promis
     comeback: finished.some((a) => a.kind === 'mistakes' && (a.summary?.itemCount ?? 0) >= 5 && pct(a) >= 0.8),
     'interview-ready': (interviews?.n ?? 0) > 0,
     challenger: finished.some((a) => a.kind === 'challenge'),
+    'week-one': questComplete(quest),
+    'daily-habit': quest.dailyAnswers >= 7,
+    'ice-cold': frozen,
+    podium,
   };
   const fresh = BADGES.filter((b) => earned[b.id] && !have.has(b.id));
   if (fresh.length) {
@@ -73,9 +95,4 @@ export async function weeklyLeaderboard(userId: string, limit = 20): Promise<{ t
   return { top: ranked.slice(0, limit), me: ranked.find((r) => r.me) ?? null };
 }
 
-/** "Ada L." style names keep leaderboards friendly without exposing full names. */
-function firstNameInitial(name: string) {
-  const [first, ...rest] = name.trim().split(/\s+/);
-  const last = rest.at(-1);
-  return last ? `${first} ${last[0].toUpperCase()}.` : first;
-}
+export { firstNameInitial } from '@/lib/leaderboard';

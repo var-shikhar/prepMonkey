@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { ArrowRight, CalendarClock, ChevronRight, Compass, Flame, Play, Plus, Star, Target, Zap } from 'lucide-react';
+import { ArrowRight, CalendarClock, ChevronRight, Compass, Flame, Play, Plus, Snowflake, Star, Target, Trophy, Zap } from 'lucide-react';
 import { MascotMark } from '@/components/brand/mascot';
 import { Reveal } from '@/components/common/reveal';
 import { ActivityHeatmap } from '@/components/dashboard/activity-heatmap';
@@ -21,6 +21,12 @@ import { TodayPlan } from '@/components/plan/study-plan';
 import { PlanTaskButton } from '@/components/plan/plan-task-button';
 import { GoalHero, GoalPlannerPromo } from '@/components/planner/goal-today';
 import { getPlanView, plannerLimits } from '@/server/goal-plan';
+import { DailyQuestion } from '@/components/habits/daily-question';
+import { FirstWeekQuest } from '@/components/habits/first-week-quest';
+import { MAX_FREEZES } from '@/lib/streak';
+import { dailyExamFor, getDaily } from '@/server/daily';
+import { getMyRanks } from '@/server/leaderboard';
+import { getFirstWeekQuest } from '@/server/quest';
 
 export const metadata: Metadata = { title: 'Home' };
 
@@ -31,7 +37,7 @@ function greeting(timeZone: string) {
 
 export default async function DashboardPage() {
   const user = await requireUser('/dashboard');
-  const [profile, myExams, active, streak, heat, recent, goal, goalLimits] = await Promise.all([
+  const [profile, myExams, active, streak, heat, recent, goal, goalLimits, quest, dailyExam] = await Promise.all([
     getOrCreateProfile(user.id),
     getMyExams(user.id),
     getActiveAttempts(user.id),
@@ -40,13 +46,20 @@ export default async function DashboardPage() {
     listAttempts(user.id, { limit: 4 }),
     getPlanView(user.id),
     plannerLimits(user.id),
+    getFirstWeekQuest(user.id),
+    dailyExamFor(user.id),
   ]);
   if (!profile.onboardedAt && myExams.length === 0 && recent.length === 0) redirect('/onboarding');
 
   const firstName = user.isAnonymous ? '' : user.name.split(' ')[0];
   const primary = myExams.find((e) => e.id === profile.primaryExamId) ?? myExams[0] ?? null;
   // A goal plan takes over from the free 7-day plan.
-  const plan = primary && !goal ? await getStudyPlan(user.id, primary.id) : null;
+  const dailyExamId = dailyExam ?? primary?.id ?? null;
+  const [plan, daily, ranks] = await Promise.all([
+    primary && !goal ? getStudyPlan(user.id, primary.id) : null,
+    dailyExamId ? getDaily(user.id, dailyExamId) : null,
+    primary && !user.isAnonymous ? getMyRanks(primary.id, user.id) : null,
+  ]);
 
   return (
     <div className="mx-auto max-w-6xl px-4 pt-6 pb-10 sm:px-6 sm:pt-10">
@@ -86,6 +99,8 @@ export default async function DashboardPage() {
           {goal
             ? <Reveal delay={0.07} className="order-1"><GoalHero plan={goal} /></Reveal>
             : <Reveal delay={0.07} className="order-1"><GoalPlannerPromo limits={goalLimits} /></Reveal>}
+          {quest && <Reveal delay={0.08} className="order-1"><FirstWeekQuest {...quest} examId={primary?.id ?? dailyExamId} /></Reveal>}
+          {daily && <Reveal delay={0.09} className="order-2"><DailyQuestion initial={daily} /></Reveal>}
 
           <Reveal delay={0.1} className="order-4">
             <section className="space-y-3">
@@ -144,13 +159,33 @@ export default async function DashboardPage() {
                   </p>
                 </div>
               </div>
-              <div className="mt-4 grid grid-cols-2 gap-2">
+              <div className="mt-4 grid grid-cols-3 gap-2">
                 <Stat icon={<Flame className={cn('size-4', streak.activeToday ? 'fill-banana/70 text-primary' : 'text-muted-foreground')} />} value={streak.current} label="day streak" />
+                <Stat icon={<Snowflake className={cn('size-4', streak.freezes ? 'text-sky-500' : 'text-muted-foreground')} />} value={streak.freezes} label={`freeze${streak.freezes === 1 ? '' : 's'} (max ${MAX_FREEZES})`} />
                 <Stat icon={<Star className="size-4 text-muted-foreground" />} value={profile.xp} label="XP earned" />
               </div>
+              <p className="mt-3 text-xs text-muted-foreground">
+                {streak.pending > 0
+                  ? `🧊 Your streak is safe: ${streak.pending === 1 ? 'a freeze covers' : `${streak.pending} freezes cover`} the missed day${streak.pending === 1 ? '' : 's'}. Practise today to keep it going.`
+                  : 'Every 7-day streak earns a freeze, which saves your streak on a day you miss.'}
+              </p>
             </section>
           </Reveal>
           {plan && <Reveal delay={0.12} className="order-3"><TodayPlan plan={plan} /></Reveal>}
+          {primary && ranks?.all && (
+            <Reveal delay={0.13} className="order-3">
+              <Link href={`/leaderboard?exam=${primary.id}`} className="glass group flex items-center gap-4 rounded-3xl p-5 transition hover:border-primary/40">
+                <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary/12 text-primary"><Trophy className="size-5" /></span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">{primary.code} leaderboard</span>
+                  <span className="block font-heading font-semibold">
+                    {ranks.week?.rank ? `#${ranks.week.rank} of ${ranks.week.of} this week` : ranks.all.rank ? `#${ranks.all.rank} of ${ranks.all.of} all time` : 'Finish a full mock to get on the board'}
+                  </span>
+                </span>
+                <ChevronRight className="size-4 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5" />
+              </Link>
+            </Reveal>
+          )}
           <Reveal delay={0.15} className="order-6">
             <section className="glass rounded-3xl p-5">
               <h2 className="mb-4 text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">Activity</h2>

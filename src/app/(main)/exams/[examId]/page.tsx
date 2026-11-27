@@ -29,6 +29,8 @@ import { getUser } from '@/server/session';
 import { WeekPlan } from '@/components/plan/study-plan';
 import { ExamPlanCard } from '@/components/planner/exam-plan-card';
 import { getExamPlanStatus } from '@/server/goal-plan';
+import { getLeaderboard, getMyRanks } from '@/server/leaderboard';
+import { TIERS } from '@/lib/leaderboard';
 
 async function publishedExam(examId: string) {
   const ex = await getExam(examId);
@@ -48,8 +50,11 @@ export async function generateMetadata({ params }: { params: Promise<{ examId: s
 const learnerHub = cache(async (examId: string) => {
   const user = await getUser();
   if (!user) return null;
-  const [hub, plan, goal] = await Promise.all([getExamHubData(user.id, examId), getStudyPlan(user.id, examId), getExamPlanStatus(user.id, examId)]);
-  return { user, hub, plan, goal };
+  const [hub, plan, goal, ranks] = await Promise.all([
+    getExamHubData(user.id, examId), getStudyPlan(user.id, examId), getExamPlanStatus(user.id, examId),
+    user.isAnonymous ? null : getMyRanks(examId, user.id),
+  ]);
+  return { user, hub, plan, goal, ranks };
 });
 
 export default async function ExamHubPage({ params, searchParams }: { params: Promise<{ examId: string }>; searchParams: Promise<{ start?: string }> }) {
@@ -147,6 +152,10 @@ export default async function ExamHubPage({ params, searchParams }: { params: Pr
         <RecentAttempts examId={ex.id} />
       </Suspense>
 
+      <Suspense fallback={null}>
+        <ExamBoardPreview examId={ex.id} code={ex.code} />
+      </Suspense>
+
       <Reveal>
         <ExamFaq faqs={faqs} />
       </Reveal>
@@ -163,7 +172,7 @@ async function LearnerSections({ examId, exam, plannable, counts, roles, hasImpo
   return (
     <>
       <Reveal delay={0.05}>
-        {user && hub ? <ProgressCard examId={examId} hub={hub} passing={exam.scale.passing} /> : <VisitorCard examId={examId} />}
+        {user && hub ? <ProgressCard examId={examId} hub={hub} passing={exam.scale.passing} ranks={learner?.ranks ?? null} /> : <VisitorCard examId={examId} />}
       </Reveal>
 
       {plannable && (
@@ -207,6 +216,49 @@ function LearnerSectionsSkeleton() {
 async function LearnerSyllabus({ exam, counts, studySkills }: { exam: ExamConfig; counts: Record<string, number>; studySkills: string[] }) {
   const learner = await learnerHub(exam.id);
   return <Syllabus exam={exam} mastery={learner?.hub.readiness?.skills ?? null} counts={counts} studySkills={studySkills} signedIn={Boolean(learner)} />;
+}
+
+/** This exam's top five (this week, else all time) with the viewer's own row, for signed-in learners. */
+async function ExamBoardPreview({ examId, code }: { examId: string; code: string }) {
+  const learner = await learnerHub(examId);
+  if (!learner) return null;
+  const viewer = learner.user.isAnonymous ? null : learner.user.id;
+  let board = await getLeaderboard(examId, 'week', viewer, 5);
+  let period: 'week' | 'all' = 'week';
+  if (!board?.participants) { board = await getLeaderboard(examId, 'all', viewer, 5); period = 'all'; }
+  if (!board) return null;
+  const rows = board.me && !board.top.some((r) => r.me) ? [...board.top, board.me] : board.top;
+  const full = `/leaderboard?scope=exam&exam=${examId}${period === 'all' ? '&period=all' : ''}`;
+  return (
+    <Reveal>
+      <section className="space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="flex items-center gap-2 font-heading text-xl font-semibold tracking-[-0.02em] sm:text-2xl"><Trophy className="size-5 text-primary" /> {code} leaderboard</h2>
+          <Link href={full} className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary">Full board <ArrowRight className="size-3.5" /></Link>
+        </div>
+        {rows.length === 0 ? (
+          <div className="glass flex flex-wrap items-center justify-between gap-3 rounded-3xl px-5 py-4 text-sm">
+            <span>No one is on the {code} board yet. Finish a full mock to take the top spot.</span>
+            <Link href="/leaderboard" className="font-medium text-primary">See the global board</Link>
+          </div>
+        ) : (
+          <>
+            <p className="text-xs text-muted-foreground">Best full mock {period === 'week' ? 'this week' : 'of all time'} · {board.participants} learner{board.participants === 1 ? '' : 's'}</p>
+            <ol className="glass divide-y divide-hairline overflow-hidden rounded-3xl">
+              {rows.map((r) => (
+                <li key={r.userId} className={cn('flex items-center gap-3 px-4 py-3 sm:px-5', r.me && 'bg-primary/8')}>
+                  <span className="w-8 shrink-0 text-right font-heading font-semibold text-muted-foreground tabular-nums">{r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : `#${r.rank}`}</span>
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium">{r.name}{r.me && <span className="ml-1 font-normal text-primary">(you)</span>}</span>
+                  <span className="rounded-full bg-wash px-2 py-0.5 text-xs whitespace-nowrap"><span aria-hidden>{TIERS[r.tier].emoji}</span> {TIERS[r.tier].label}</span>
+                  <span className="w-10 text-right font-heading font-semibold tabular-nums">{r.scaled}</span>
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
+      </section>
+    </Reveal>
+  );
 }
 
 async function RecentAttempts({ examId }: { examId: string }) {
@@ -253,7 +305,7 @@ function Spec({ icon: Icon, value, suffix, label }: { icon: React.ComponentType<
   );
 }
 
-function ProgressCard({ examId, hub, passing }: { examId: string; hub: ExamHubData; passing: number }) {
+function ProgressCard({ examId, hub, passing, ranks }: { examId: string; hub: ExamHubData; passing: number; ranks: Awaited<ReturnType<typeof getMyRanks>> | null }) {
   const r = hub.readiness;
   const confidenceNote = !r || r.confidence === 'none'
     ? 'Answer a few questions and your readiness appears here.'
@@ -303,6 +355,12 @@ function ProgressCard({ examId, hub, passing }: { examId: string; hub: ExamHubDa
             <MiniStat label="Answered" value={String(r?.answered ?? 0)} />
           </dl>
           <p className="text-xs text-muted-foreground">{confidenceNote}</p>
+          {ranks?.all && (
+            <Link href={`/leaderboard?exam=${examId}`} className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+              <Trophy className="size-4" />
+              {ranks.week?.rank ? `#${ranks.week.rank} of ${ranks.week.of} on this week's leaderboard` : ranks.all.rank ? `#${ranks.all.rank} of ${ranks.all.of} on the all-time leaderboard` : 'Finish a full mock to join the leaderboard'}
+            </Link>
+          )}
         </div>
         {/* The main action spans the card on phones, where it's the thumb's target. */}
         <div className="flex flex-col items-stretch gap-2 md:items-end [&>*:first-child]:w-full md:[&>*:first-child]:w-auto">

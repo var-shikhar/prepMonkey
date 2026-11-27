@@ -78,7 +78,7 @@ export function AuthForm({ mode, next, providers, isGuest }: { mode: Mode; next?
 
   function guest() {
     startTransition(async () => {
-      const res = await authClient.signIn.anonymous();
+      const res = await authClient.guest.start();
       if (res.error) {
         setError(res.error.message ?? 'Could not start a guest session.');
         return;

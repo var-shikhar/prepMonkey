@@ -19,7 +19,7 @@ export const APP_NAV: NavItem[] = [
   { href: '/planner', label: 'Plan', icon: Route },
   { href: '/explore', label: 'Explore', icon: Compass, match: ['/exams'] },
   { href: '/interviews', label: 'Interviews', icon: MessagesSquare, badge: 'AI' },
-  { href: '/progress', label: 'Progress', icon: ChartNoAxesColumnIncreasing, match: ['/attempt'] },
+  { href: '/progress', label: 'Progress', icon: ChartNoAxesColumnIncreasing, match: ['/attempt', '/leaderboard'] },
 ];
 
 // Visitors get a single page: these jump to its sections. Explore, Interviews and

@@ -15,9 +15,12 @@ import { cn } from '@/lib/utils';
 import { getResult } from '@/server/attempts';
 import { AppError } from '@/server/errors';
 import { requireUser } from '@/server/session';
-import { NewBadges } from '@/components/achievements/achievements';
+import { BadgeCelebration } from '@/components/achievements/badge-celebration';
+import { getMyRanks } from '@/server/leaderboard';
 import { ChallengeButton } from '@/components/challenges/challenge-button';
 import { recentBadges } from '@/server/gamification';
+import { ReviewPrompt } from '@/components/feedback/review-prompt';
+import { shouldAskForReview } from '@/server/feedback';
 
 export const metadata: Metadata = { title: 'Your results' };
 
@@ -29,10 +32,11 @@ const fmtDuration = (ms: number) => {
 export default async function ResultPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const user = await requireUser(`/attempt/${id}/result`);
-  const [result, fresh] = await Promise.all([getResult(user.id, id).catch((err) => {
+  const [result, fresh, askReview] = await Promise.all([getResult(user.id, id).catch((err) => {
     if (err instanceof AppError && err.status === 404) notFound();
     throw err;
-  }), recentBadges(user.id)]);
+  }), recentBadges(user.id), shouldAskForReview(user.id)]);
+  const ranks = 'active' in result || result.kind !== 'full' || user.isAnonymous ? null : await getMyRanks(result.examId, user.id);
   if ('active' in result) redirect(`/attempt/${id}`);
 
   const { summary, scale } = result;
@@ -101,7 +105,15 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
         </section>
       </Reveal>
 
-      <NewBadges badges={fresh} />
+      <BadgeCelebration badges={fresh} />
+      {result.kind === 'full' && ranks?.week?.rank && (
+        <Link href={`/leaderboard?exam=${result.examId}`} className="glass flex items-center justify-between gap-3 rounded-2xl px-4 py-3 text-sm transition hover:border-primary/40">
+          <span>🏆 You&apos;re <strong className="tabular-nums">#{ranks.week.rank}</strong> of {ranks.week.of} on this week&apos;s {result.examCode} leaderboard.</span>
+          <span className="shrink-0 font-medium text-primary">See the board</span>
+        </Link>
+      )}
+      {/* Once a learner has finished something, ask what they think (until they answer). */}
+      {askReview && <ReviewPrompt context={{ attemptId: result.id, examId: result.examId }} isGuest={Boolean(user.isAnonymous)} />}
 
       {result.integrity && result.integrity.blurs + result.integrity.fullscreenExits > 0 && (
         <p className="glass flex items-start gap-2 rounded-2xl border-warning/50 bg-warning/10 p-4 text-sm">
