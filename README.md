@@ -65,6 +65,7 @@ Every setting is documented in [`.env.example`](.env.example).
 | `AI_DAILY_LIMIT`, `AI_DAILY_LIMIT_FREE` | AI requests per learner per day (authors and admins are unlimited) |
 | `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID`, `STRIPE_WEBHOOK_SECRET` | Pro subscriptions. Until these are set, everything is free and unlimited |
 | `FREE_FULL_MOCKS_PER_MONTH` | Free-plan full mocks per exam every 30 days (only when billing is on) |
+| `CRON_SECRET` | Lets Vercel Cron call `/api/cron/purge-guests`, which deletes guest accounts idle for 7 days (each browser keeps one guest account) |
 
 AI features show a clear "not switched on yet" state when no key is set;
 nothing else depends on them.

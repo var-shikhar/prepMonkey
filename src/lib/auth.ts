@@ -1,6 +1,7 @@
 // Better Auth server config: email + password, optional Google/GitHub, and
 // guest (anonymous) sessions so people can try a quiz before signing up.
-// When a guest creates an account, their progress moves with them.
+// When a guest creates an account, their progress moves with them. Each browser
+// keeps one guest account (guest-device.ts), and idle guests are purged daily.
 
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
@@ -9,6 +10,7 @@ import { anonymous } from 'better-auth/plugins';
 import { db } from '@/db';
 import { account, session, user, verification } from '@/db/schema';
 import { mergeGuestIntoUser } from '@/server/account-merge';
+import { GUEST_EMAIL_DOMAIN, guestDevice } from './guest-device';
 
 const adminEmails = new Set(
   (process.env.ADMIN_EMAILS ?? '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean),
@@ -55,12 +57,14 @@ export const auth = betterAuth({
   },
   plugins: [
     anonymous({
-      emailDomainName: 'guest.quizzmonkey.app',
+      emailDomainName: GUEST_EMAIL_DOMAIN,
       generateName: () => 'Guest',
       onLinkAccount: async ({ anonymousUser, newUser }) => {
         await mergeGuestIntoUser(anonymousUser.user.id, newUser.user.id);
       },
     }),
+    // Guests start through /guest/start, which reuses this browser's guest (see guest-device.ts).
+    guestDevice(),
     nextCookies(), // must stay last
   ],
 });

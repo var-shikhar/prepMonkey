@@ -32,7 +32,7 @@ export function GuestStartButton({ input, label }: { input: StartInput; label: s
   const [busy, setBusy] = useState(false);
   async function go() {
     setBusy(true);
-    const res = await authClient.signIn.anonymous();
+    const res = await authClient.guest.start();
     if (res.error) {
       setBusy(false);
       toast.error(res.error.message ?? 'Could not start a guest session.');
