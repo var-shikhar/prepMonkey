@@ -97,3 +97,45 @@ export async function leaderboardExams(userId: string | null) {
     FROM exam x WHERE x.is_published ORDER BY x.sort_order, x.code`);
   return res.rows.filter((r) => r.players > 0 || r.mine);
 }
+
+// ---------------------------------------------------------------- global
+
+export interface GlobalRow {
+  rank: number;
+  userId: string;
+  name: string;
+  /** XP in the period: this week, or all time */
+  xp: number;
+  /** all-time XP, which sets the level */
+  totalXp: number;
+  exams: number;
+  me: boolean;
+}
+
+export interface GlobalBoard { period: Period; participants: number; top: GlobalRow[]; me: GlobalRow | null }
+
+/**
+ * One board across every exam, ranked by XP (scores on different exams can't be compared;
+ * XP is earned everywhere). This week counts XP since Monday (UTC); all time uses total XP.
+ */
+export async function getGlobalLeaderboard(period: Period, viewerId: string | null, limit = 50): Promise<GlobalBoard> {
+  const xpExpr = period === 'week'
+    ? sql`(SELECT coalesce(sum(a.xp), 0)::int FROM activity_day a WHERE a.user_id = u.id AND a.day >= (date_trunc('week', now() AT TIME ZONE 'UTC'))::date)`
+    : sql`coalesce(p.xp, 0)`;
+  const res = await db.execute<{ rank: number; user_id: string; name: string; xp: number; total_xp: number; exams: number; total: number }>(sql`
+    WITH scored AS (
+      SELECT u.id AS user_id, u.name, ${xpExpr} AS xp, coalesce(p.xp, 0) AS total_xp,
+        (SELECT count(DISTINCT t.exam_id)::int FROM attempt t WHERE t.user_id = u.id) AS exams
+      FROM "user" u LEFT JOIN profile p ON p.user_id = u.id
+      WHERE coalesce(u.is_anonymous, false) = false AND coalesce(p.leaderboard_opt_in, true)
+    ),
+    ranked AS (
+      SELECT *, row_number() OVER (ORDER BY xp DESC, total_xp DESC, user_id)::int AS rank, count(*) OVER ()::int AS total
+      FROM scored WHERE xp > 0
+    )
+    SELECT * FROM ranked WHERE rank <= ${limit} OR user_id = ${viewerId ?? ''} ORDER BY rank`);
+  const rows = res.rows.map((r): GlobalRow => ({
+    rank: r.rank, userId: r.user_id, name: firstNameInitial(r.name), xp: r.xp, totalXp: r.total_xp, exams: r.exams, me: r.user_id === viewerId,
+  }));
+  return { period, participants: res.rows[0]?.total ?? 0, top: rows.filter((r) => r.rank <= limit), me: rows.find((r) => r.me) ?? null };
+}

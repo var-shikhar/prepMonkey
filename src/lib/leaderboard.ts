@@ -26,3 +26,17 @@ export function firstNameInitial(name: string) {
   const last = rest.at(-1);
   return last ? `${first} ${last[0].toUpperCase()}.` : first;
 }
+
+/** XP levels for the global board: XP is earned on every exam, so it compares across them. */
+export const XP_LEVELS = [
+  { min: 0, label: 'Novice', emoji: '🌱' },
+  { min: 100, label: 'Apprentice', emoji: '📘' },
+  { min: 500, label: 'Practitioner', emoji: '🛠️' },
+  { min: 1500, label: 'Expert', emoji: '🎯' },
+  { min: 4000, label: 'Master', emoji: '👑' },
+] as const;
+export type XpLevel = (typeof XP_LEVELS)[number];
+
+export function levelForXp(xp: number): XpLevel {
+  return [...XP_LEVELS].reverse().find((l) => xp >= l.min) ?? XP_LEVELS[0];
+}

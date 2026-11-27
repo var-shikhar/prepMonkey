@@ -15,7 +15,7 @@ const idleGuests = (days: number) => sql`
   u.is_anonymous = true
   AND u.created_at < now() - make_interval(days => ${days}::int)
   AND NOT EXISTS (SELECT 1 FROM session s WHERE s.user_id = u.id AND s.updated_at >= now() - make_interval(days => ${days}::int))
-  AND NOT EXISTS (SELECT 1 FROM activity_day a WHERE a.user_id = u.id AND a.day >= (now() - make_interval(days => ${days}::int))::date)
+  AND NOT EXISTS (SELECT 1 FROM activity_day a WHERE a.user_id = u.id AND a.day >= ((now() - make_interval(days => ${days}::int)) AT TIME ZONE 'UTC')::date)
   AND NOT EXISTS (SELECT 1 FROM organization o WHERE o.created_by = u.id)
   AND NOT EXISTS (SELECT 1 FROM assignment t WHERE t.created_by = u.id)`;
 

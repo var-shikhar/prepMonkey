@@ -140,3 +140,37 @@ describe('leaderboard', () => {
     expect((await board.leaderboardExams('p1')).map((e) => e.id)).toContain(EXAM);
   });
 });
+
+describe('global leaderboard', () => {
+  test('ranks by XP across exams, this week or all time, with levels', async () => {
+    const { levelForXp } = await import('@/lib/leaderboard');
+    for (const [id, total] of [['g-old', 5000], ['g-new', 120], ['g-busy', 600]] as const) {
+      await addUser(id);
+      await db.update(profile).set({ xp: total }).where(eq(profile.userId, id));
+    }
+    // This week: g-new 120 XP, g-busy 40 XP; g-old earned all of theirs long ago.
+    await db.insert(activityDay).values([
+      { userId: 'g-new', day: dayAgo(0), items: 40, xp: 120 },
+      { userId: 'g-busy', day: dayAgo(0), items: 10, xp: 40 },
+      { userId: 'g-old', day: dayAgo(60), items: 999, xp: 5000 },
+    ]);
+    const week = await board.getGlobalLeaderboard('week', 'g-old');
+    const order = week.top.map((r) => r.userId);
+    expect(order.indexOf('g-new')).toBeLessThan(order.indexOf('g-busy'));
+    expect(order).not.toContain('g-old');
+    expect(week.me).toBeNull();
+
+    const all = await board.getGlobalLeaderboard('all', 'g-busy', 1);
+    expect(all.top).toHaveLength(1);
+    expect(all.top[0]).toMatchObject({ userId: 'g-old', xp: 5000, rank: 1 });
+    expect(all.me).toMatchObject({ userId: 'g-busy', xp: 600, me: true });
+    expect(all.me!.rank).toBeGreaterThan(1);
+    // opted-out and guest learners never appear
+    expect([...all.top, all.me].map((r) => r?.userId)).not.toContain('shy');
+    expect((await board.getGlobalLeaderboard('all', null, 500)).top.map((r) => r.userId)).not.toEqual(expect.arrayContaining(['shy', 'ghost']));
+
+    expect(levelForXp(0).label).toBe('Novice');
+    expect(levelForXp(600).label).toBe('Practitioner');
+    expect(levelForXp(5000).label).toBe('Master');
+  });
+});

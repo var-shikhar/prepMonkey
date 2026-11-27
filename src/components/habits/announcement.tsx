@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { api } from '@/lib/api';
 
 const NEWS = [
-  { emoji: '🏆', title: 'Leaderboards', body: 'See how your best full mock ranks on each exam, this week and all time.' },
+  { emoji: '🏆', title: 'Leaderboards', body: 'A global board for XP across every exam, and one per exam for your best full mock. This week and all time.' },
   { emoji: '☀️', title: 'Question of the day', body: 'One question a day, the same for everyone. It counts toward your streak.' },
   { emoji: '🧊', title: 'Streak freezes', body: 'Every 7-day streak earns a freeze that saves your streak on a day you miss.' },
 ];
@@ -52,7 +52,7 @@ export function Announcement({ id, boardName }: { id: string; boardName: string 
           ))}
         </ul>
         <p className="rounded-2xl bg-wash px-3 py-2 text-xs text-muted-foreground">
-          You appear on leaderboards as <strong className="text-foreground">{boardName}</strong>. Only your best full-mock score is shown.
+          You appear on leaderboards as <strong className="text-foreground">{boardName}</strong>. Boards show your XP and your best full-mock score.
         </p>
         <DialogFooter className="gap-2 sm:justify-between">
           <Button variant="ghost" size="sm" onClick={hideMe} className="text-muted-foreground">Hide me from leaderboards</Button>

@@ -2,6 +2,7 @@ import 'server-only';
 // Learner analytics for the admin: who signed up, which courses they joined, and
 // whether they are still around. Guests are left out everywhere except the guest count.
 //
+// Every "today" here is the UTC date, whatever the database session's time zone.
 // An "active day" is any UTC day on which a learner practised (activity_day), started
 // an attempt, or started a mock interview. Everything below builds on that.
 
@@ -28,11 +29,11 @@ const BASE = sql`
   stats AS (
     SELECT reg.*, coalesce(act.days, 0) AS active_days, act.last_day,
       CASE
-        WHEN act.last_day >= current_date - 6 THEN 'active'
+        WHEN act.last_day >= (now() AT TIME ZONE 'UTC')::date - 6 THEN 'active'
         WHEN coalesce(act.days, 0) = 0 AND reg.created_at >= now() - interval '7 days' THEN 'new'
         WHEN coalesce(act.days, 0) = 0 THEN 'never'
         WHEN act.days = 1 THEN 'one-day'
-        WHEN act.last_day >= current_date - 29 THEN 'lapsing'
+        WHEN act.last_day >= (now() AT TIME ZONE 'UTC')::date - 29 THEN 'lapsing'
         ELSE 'churned'
       END AS segment
     FROM reg LEFT JOIN act ON act.user_id = reg.id
@@ -74,9 +75,9 @@ export async function getLearnerOverview(): Promise<LearnerOverview> {
         (SELECT count(*)::int FROM reg) AS registered,
         (SELECT count(*)::int FROM reg WHERE created_at >= now() - interval '7 days') AS new7,
         (SELECT count(*)::int FROM reg WHERE created_at >= now() - interval '30 days') AS new30,
-        (SELECT count(DISTINCT user_id)::int FROM days WHERE day = current_date) AS today,
-        (SELECT count(DISTINCT user_id)::int FROM days WHERE day >= current_date - 6) AS d7,
-        (SELECT count(DISTINCT user_id)::int FROM days WHERE day >= current_date - 29) AS d30`),
+        (SELECT count(DISTINCT user_id)::int FROM days WHERE day = (now() AT TIME ZONE 'UTC')::date) AS today,
+        (SELECT count(DISTINCT user_id)::int FROM days WHERE day >= (now() AT TIME ZONE 'UTC')::date - 6) AS d7,
+        (SELECT count(DISTINCT user_id)::int FROM days WHERE day >= (now() AT TIME ZONE 'UTC')::date - 29) AS d30`),
     db.execute<{ segment: Segment; n: number }>(sql`WITH ${BASE} SELECT segment, count(*)::int AS n FROM stats GROUP BY segment`),
     db.execute<{ signed: number; onboarded: number; enrolled: number; practised: number; finished: number; returned: number; active: number }>(sql`
       WITH ${BASE}
@@ -89,7 +90,7 @@ export async function getLearnerOverview(): Promise<LearnerOverview> {
         (SELECT count(*)::int FROM stats WHERE active_days >= 2) AS returned,
         (SELECT count(*)::int FROM stats WHERE segment = 'active') AS active`),
     db.execute<{ day: string; active: number; signups: number }>(sql`
-      WITH ${BASE}, span AS (SELECT generate_series(current_date - 29, current_date, interval '1 day')::date AS day)
+      WITH ${BASE}, span AS (SELECT generate_series((now() AT TIME ZONE 'UTC')::date - 29, (now() AT TIME ZONE 'UTC')::date, interval '1 day')::date AS day)
       SELECT to_char(span.day, 'YYYY-MM-DD') AS day,
         (SELECT count(DISTINCT user_id)::int FROM days WHERE days.day = span.day) AS active,
         (SELECT count(*)::int FROM reg WHERE (reg.created_at AT TIME ZONE 'UTC')::date = span.day) AS signups
@@ -134,7 +135,7 @@ export async function getCohorts(): Promise<{ week: string; size: number; retain
       rel AS (SELECT DISTINCT c.id, c.week, (d.day - c.joined) / 7 AS k FROM cohort c JOIN days d ON d.user_id = c.id AND d.day >= c.joined)
       SELECT to_char(c.week, 'YYYY-MM-DD') AS week, count(*)::int AS size,
         ${sql.join([0, 1, 2, 3, 4].map((k) => sql`
-          CASE WHEN c.week + ${7 * k}::int <= current_date
+          CASE WHEN c.week + ${7 * k}::int <= (now() AT TIME ZONE 'UTC')::date
             THEN (SELECT count(*)::int FROM rel WHERE rel.week = c.week AND rel.k = ${k}::int) END AS ${sql.raw(`w${k}`)}`), sql`,`)}
       FROM cohort c GROUP BY c.week ORDER BY c.week DESC`);
   return cohorts.rows.map((r) => ({ week: r.week, size: r.size, retained: [r.w0, r.w1, r.w2, r.w3, r.w4] }));
@@ -248,7 +249,7 @@ export async function getLearnerDetail(userId: string) {
       WHERE t.user_id = ${userId} ORDER BY t.started_at DESC LIMIT 15`),
     db.execute<{ day: string; items: number }>(sql`
       SELECT to_char(day, 'YYYY-MM-DD') AS day, items FROM activity_day
-      WHERE user_id = ${userId} AND day >= current_date - 7 * 12`),
+      WHERE user_id = ${userId} AND day >= (now() AT TIME ZONE 'UTC')::date - 7 * 12`),
   ]);
   const u = base.rows[0];
   if (!u) return null;
