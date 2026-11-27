@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { FileQuestion, Flag, LayoutDashboard, LifeBuoy, Sparkles, Upload, Users } from 'lucide-react';
+import { Activity, FileQuestion, Flag, LayoutDashboard, LifeBuoy, Sparkles, Upload, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const ITEMS = [
@@ -12,8 +12,9 @@ const ITEMS = [
   { href: '/admin/generate', label: 'AI drafts', icon: Sparkles },
   { href: '/admin/reports', label: 'Reports', icon: Flag, badge: 'reports' as const },
   { href: '/admin/import', label: 'Import & export', icon: Upload },
+  { href: '/admin/learners', label: 'Learners', icon: Activity, adminOnly: true },
   { href: '/admin/feedback', label: 'Feedback', icon: LifeBuoy, adminOnly: true, badge: 'tickets' as const },
-  { href: '/admin/users', label: 'Users', icon: Users, adminOnly: true },
+  { href: '/admin/users', label: 'Users & roles', icon: Users, adminOnly: true },
 ];
 
 /** A sidebar from lg up; below that a tab strip that scrolls sideways inside itself. */
