@@ -5,6 +5,7 @@ import { cache, Suspense } from 'react';
 import { ArrowRight, CalendarClock, ChevronRight, Clock, ExternalLink, FileQuestion, Layers, Play, Target, Trophy } from 'lucide-react';
 import { MascotMark } from '@/components/brand/mascot';
 import { Reveal } from '@/components/common/reveal';
+import { ExamCommunity } from '@/components/community/exam-community';
 import { ExamFaq } from '@/components/exam-hub/exam-faq';
 import { ExamDateButton, GuestDiagnosticButton, OpenSetupButton } from '@/components/exam-hub/hub-actions';
 import { PracticeOptions } from '@/components/exam-hub/practice-options';
@@ -19,7 +20,7 @@ import { KINDS } from '@/lib/attempt-kinds';
 import { daysUntil } from '@/lib/dates';
 import type { ExamConfig } from '@/lib/engine/types';
 import { examFaq } from '@/lib/exam-faq';
-import { breadcrumbLd, courseLd, examDescription, examPageTitle, faqLd, graph } from '@/lib/seo';
+import { breadcrumbLd, courseLd, examDescription, examLabel, examPageTitle, faqLd, graph, HOME_CRUMB, pageOpenGraph } from '@/lib/seo';
 import { cn } from '@/lib/utils';
 import { getExamHubData, type ExamHubData } from '@/server/analytics';
 import { getExam, getPoolCounts, getRoleCounts, getSampleQuestions, getSkillCounts, getStudyNotes } from '@/server/exams';
@@ -43,7 +44,7 @@ export async function generateMetadata({ params }: { params: Promise<{ examId: s
   const title = examPageTitle(ex);
   const description = examDescription(ex);
   const path = `/exams/${ex.id}`;
-  return { title, description, alternates: { canonical: path }, openGraph: { title, description, url: path } };
+  return { title, description, alternates: { canonical: path }, openGraph: pageOpenGraph({ title, description, path }) };
 }
 
 /** The learner's own hub data, loaded once per request and shared by the sections that stream in. */
@@ -71,7 +72,7 @@ export default async function ExamHubPage({ params, searchParams }: { params: Pr
 
   return (
     <div className="mx-auto max-w-6xl space-y-12 px-4 pt-5 pb-12 sm:space-y-16 sm:px-6 sm:pt-8">
-      <JsonLd data={graph(courseLd(ex), breadcrumbLd([{ name: 'Explore', path: '/explore' }, { name: ex.code, path: `/exams/${ex.id}` }]), faqLd(faqs))} />
+      <JsonLd data={graph(courseLd(ex), breadcrumbLd([HOME_CRUMB, { name: examLabel(ex), path: `/exams/${ex.id}` }]), faqLd(faqs))} />
 
       {/* ---------------- header */}
       <Reveal>
@@ -87,7 +88,7 @@ export default async function ExamHubPage({ params, searchParams }: { params: Pr
             }}
           />
           <div className="relative">
-            <Breadcrumbs items={[{ name: 'Explore', href: '/explore' }, { name: ex.code }]} />
+            <Breadcrumbs items={[{ name: HOME_CRUMB.name, href: HOME_CRUMB.path }, { name: examLabel(ex) }]} />
             <div className="mt-5 flex items-center gap-3">
               <span
                 className="grid size-12 shrink-0 place-items-center rounded-2xl font-mono text-[0.7rem] font-bold text-white shadow-sm sm:size-14"
@@ -155,6 +156,8 @@ export default async function ExamHubPage({ params, searchParams }: { params: Pr
       <Suspense fallback={null}>
         <ExamBoardPreview examId={ex.id} code={ex.code} />
       </Suspense>
+
+      <ExamCommunity examId={ex.id} code={ex.code} interview={ex.category === 'interview'} />
 
       <Reveal>
         <ExamFaq faqs={faqs} />

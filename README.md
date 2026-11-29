@@ -57,7 +57,7 @@ Every setting is documented in [`.env.example`](.env.example).
 |---|---|
 | `DATABASE_URL` | Neon pooled connection string (or omit for local PGlite) |
 | `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` | Sessions and sign-in; the URL is the address the app runs on |
-| `SITE_URL` | The public address for canonical links, the sitemap, robots.txt, llms.txt, structured data and certificate links. Defaults to `https://quizzmonkey.vercel.app`; change it when the site moves to its own domain |
+| `SITE_URL` | The public address for canonical links, the sitemap, robots.txt, llms.txt, structured data and certificate links. Defaults to the Vercel production domain (`VERCEL_PROJECT_PRODUCTION_URL`), else `https://prepmonkey.in` |
 | `CSP_ENFORCE` | Set to `1` to enforce the Content Security Policy; until then it only reports (see Security headers) |
 | `ADMIN_EMAILS` | Accounts that start as admins |
 | `GOOGLE_*`, `GITHUB_*` | Optional social sign-in (buttons appear when both values are set) |
@@ -167,7 +167,7 @@ component with `(await headers()).get('x-nonce')` and pass it to
 1. Create a Neon project and copy the pooled connection string.
 2. Import the repository into Vercel and add the environment variables from
    `.env.example`. Set `BETTER_AUTH_URL` to your production URL, and `SITE_URL`
-   too if it isn't `https://quizzmonkey.vercel.app` (for example, a custom domain).
+   to the public domain (for example `https://prepmonkey.in`).
 3. Run `npm run db:setup` once against the production database (locally with
    the production `DATABASE_URL`, or from CI). Run `npm run db:migrate` again
    whenever the schema changes, and `npm run db:seed` whenever content changes.

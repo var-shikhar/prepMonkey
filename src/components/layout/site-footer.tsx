@@ -14,7 +14,7 @@ export async function SiteFooter() {
             Mock exams, quizzes and interview practice in one calm place. Practise like it&apos;s exam day.
           </p>
         </div>
-        <FooterCol title="Practise" links={[['How it works', '/#how-it-works'], ['Exams', '/#catalogue'], ['Pricing', '/#plans'], ['FAQ', '/#faq']]} />
+        <FooterCol title="Practise" links={[['How it works', '/#how-it-works'], ['Exams', '/#catalogue'], ['Certifications', '/certifications'], ['Interview questions', '/interview-questions'], ['Pricing', '/#plans'], ['FAQ', '/#faq']]} />
         <FooterCol title="Account" links={[['Sign in', '/sign-in'], ['Create account', '/sign-up'], ['Verify a certificate', '/verify']]} />
         <FooterCol title="About" links={[['How scoring works', '/about/scoring'], ['Privacy', '/about/privacy'], ['Terms', '/about/terms']]} />
       </div>

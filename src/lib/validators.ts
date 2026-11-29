@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import type { ResourceKind } from '@/db/schema';
+import { RESOURCE_KIND_IDS, safeHttpUrl } from './resources';
 
 const id = z.string().min(1).max(80);
 const response = z.array(z.string().max(500)).max(12);
@@ -218,3 +220,63 @@ export const dailyAnswerSchema = z.object({
 });
 
 export const announcementSchema = z.object({ id: z.string().min(1).max(64) });
+
+// ---------------------------------------------------------------- community contributions
+
+const httpUrl = z.string().trim().max(2000)
+  .refine((u) => safeHttpUrl(u) !== null, 'Use a full web address starting with https://')
+  .transform((u) => safeHttpUrl(u)!);
+const optionalText = (max: number) => z.string().trim().max(max).optional().transform((v) => v || undefined);
+/** A list typed one entry per line; blank lines are dropped before the length check. */
+const lines = (min: number, max: number, each: number, what: string) => z.array(z.string().trim().max(each))
+  .transform((a) => a.filter(Boolean))
+  .pipe(z.array(z.string()).min(min, `Add at least ${min} ${what}.`).max(max, `At most ${max} ${what}.`));
+
+export const resourceFields = z.object({
+  resourceKind: z.enum(RESOURCE_KIND_IDS as [ResourceKind, ...ResourceKind[]]),
+  title: z.string().trim().min(3, 'Give it a title (3+ characters).').max(140),
+  url: httpUrl,
+  description: optionalText(500),
+  skillId: z.string().max(80).nullish(),
+});
+
+export const questionFields = z.object({
+  skillId: z.string().min(1, 'Choose a skill.').max(80),
+  type: z.enum(['single', 'multi', 'truefalse']),
+  difficulty: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
+  stem: z.string().trim().min(20, 'Write the question in at least 20 characters.').max(4000),
+  options: z.array(z.object({
+    text: z.string().trim().min(1, 'Every option needs text.').max(1000),
+    correct: z.boolean(),
+    why: z.string().trim().max(1000).default(''),
+  })).min(2).max(6),
+  explanation: z.string().trim().min(20, 'Explain the answer in at least 20 characters.').max(4000),
+  reference: optionalText(500),
+});
+
+export const experienceFields = z.object({
+  company: optionalText(80),
+  role: z.string().trim().min(2, 'Which role was it?').max(80),
+  level: z.string().trim().min(2, 'Which level was it?').max(40),
+  rounds: lines(1, 10, 500, 'rounds'),
+  questions: lines(1, 25, 500, 'questions'),
+  outcome: z.enum(['offer', 'rejected', 'pending', 'withdrew', 'unknown']),
+  tips: optionalText(3000),
+});
+
+const contributionBase = { examId: id, anonymous: z.boolean().optional() };
+
+export const contributionSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('resource'), ...contributionBase, questionId: z.string().max(80).nullish(), ...resourceFields.shape }),
+  z.object({ kind: z.literal('question'), ...contributionBase, ...questionFields.shape }),
+  z.object({ kind: z.literal('experience'), ...contributionBase, ...experienceFields.shape }),
+]);
+export type ContributionInput = z.infer<typeof contributionSchema>;
+
+export const reviewContributionSchema = z.object({
+  action: z.enum(['approve', 'reject']),
+  note: z.string().trim().max(1000).optional(),
+  /** approve with edits: the reviewer's corrected fields for this kind, validated again on the server */
+  edits: z.record(z.string(), z.unknown()).optional(),
+}).refine((v) => v.action !== 'reject' || (v.note?.length ?? 0) >= 3, { message: 'Add a short note so the contributor knows why.', path: ['note'] });
+export type ReviewContributionInput = z.infer<typeof reviewContributionSchema>;

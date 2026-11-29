@@ -4,17 +4,19 @@ import { notFound } from 'next/navigation';
 import { BadgeCheck } from 'lucide-react';
 import { CertificateActions } from '@/components/certificates/certificate-actions';
 import { CertificateCard } from '@/components/certificates/certificate-card';
+import { certificateShareTitle } from '@/components/seo/certificate-og';
 import { siteUrl } from '@/lib/site';
 import { getCertificate } from '@/server/certificates';
 import { getUser } from '@/server/session';
 
 // Shareable by link, but it names a person, so search engines shouldn't index it.
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const cert = await getCertificate((await params).id);
-  return cert
+  // The share title names the holder as "Ada L." at most; the certificate itself shows their chosen name.
+  const share = await certificateShareTitle((await params).id);
+  return share
     ? {
-      title: `${cert.candidateName} · ${cert.examCode} readiness certificate`,
-      description: `Verified PrepMonkey readiness certificate: ${cert.scaled} on ${cert.examTitle}.`,
+      title: share.title,
+      description: `Verified PrepMonkey readiness certificate: ${share.cert.scaled} on ${share.cert.examTitle}.`,
       robots: { index: false, follow: true },
     }
     : { title: 'Certificate not found', robots: { index: false } };

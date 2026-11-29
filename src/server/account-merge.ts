@@ -18,6 +18,8 @@ const KEYED: [table: string, keys: string[]][] = [
   ['ai_usage', ['day']],
   ['streak_freeze', ['day']],
   ['daily_answer', ['exam_id', 'day']],
+  ['league_member', ['week']],
+  ['survey_response', ['survey_id']],
 ];
 
 /** tables where a user simply owns rows */
@@ -29,6 +31,9 @@ const OWNED: [table: string, column: string][] = [
   ['question_report', 'user_id'],
   ['feedback', 'user_id'],
   ['challenge', 'creator_id'],
+  ['resource', 'contributor_id'],
+  ['question_submission', 'contributor_id'],
+  ['interview_experience', 'contributor_id'],
 ];
 
 export async function mergeGuestIntoUser(guestId: string, userId: string) {

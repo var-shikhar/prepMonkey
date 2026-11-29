@@ -6,7 +6,7 @@
 // Exits non-zero on any error; prints warnings for item-writing smells.
 
 import { loadAllExams, loadExamBundle } from '@/lib/content/load';
-import { coverageReport, validateQuestions } from '@/lib/content/validate';
+import { coverageReport, validateQuestions, validateStudyNote } from '@/lib/content/validate';
 
 const only = process.argv[2];
 const bundles = only ? [loadExamBundle(only)] : loadAllExams();
@@ -26,8 +26,9 @@ for (const { config: exam, questions, imported, study } of bundles) {
   const short = report.filter((r) => !r.ok);
   if (short.length) errors.push(`${short.length} skill(s) have fewer bank items than a form needs`);
 
-  for (const id of Object.keys(study)) {
+  for (const [id, note] of Object.entries(study)) {
     if (!exam.skills.some((s) => s.id === id)) errors.push(`study notes for unknown skill ${id}`);
+    errors.push(...validateStudyNote(note, `study/${id}`));
   }
 
   if (imported.length) {
