@@ -196,11 +196,12 @@ describe('robots.txt', () => {
 
 describe('legal pages', () => {
   const read = (p: string) => readFileSync(new URL(`../src/app/(main)/about/${p}/page.tsx`, import.meta.url), 'utf8');
-  test('no leftover template notes; unknown legal facts are marked for the owner, not invented', () => {
+  test('no leftover template notes or placeholders; the operator and contact are named', () => {
     for (const p of ['privacy', 'terms']) {
       const src = read(p);
-      expect(src, p).not.toMatch(/starting template|reviewed before you launch|lorem|example\.com/i);
-      expect(src, p).toContain('<OwnerToFill>legal name of the person or company that runs PrepMonkey</OwnerToFill>');
+      expect(src, p).not.toMatch(/starting template|reviewed before you launch|lorem|example\.com|OwnerToFill|to be confirmed/i);
+      expect(src, p).toContain('Shikhar Varshney');
+      expect(src, p).toContain('mailto:shikharvarshney10@gmail.com');
     }
     expect(read('privacy')).toContain('GUEST_IDLE_DAYS');
   });

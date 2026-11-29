@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { LegalPage, LegalSection, OwnerToFill } from '@/components/legal/legal-page';
+import { LegalPage, LegalSection } from '@/components/legal/legal-page';
 import { GUEST_IDLE_DAYS } from '@/server/guests';
 
 export const metadata: Metadata = {
@@ -16,11 +16,11 @@ export default function PrivacyPage() {
     <LegalPage title="Privacy" intro="What PrepMonkey collects, why, who else handles it, and how to delete it." updated="29 November 2026">
       <LegalSection id="who" title="Who we are">
         <p>
-          PrepMonkey (prepmonkey.in) is run by <OwnerToFill>legal name of the person or company that runs PrepMonkey</OwnerToFill>,{' '}
-          <OwnerToFill>registered address</OwnerToFill>. For anything about your data, write to <OwnerToFill>privacy contact email</OwnerToFill>.
+          PrepMonkey (prepmonkey.in) is an independent project run by Shikhar Varshney, an individual based in India. It is not a company.
+          For anything about your data, write to <a href="mailto:shikharvarshney10@gmail.com">shikharvarshney10@gmail.com</a>.
         </p>
         <p>
-          Grievance officer (for users in India): <OwnerToFill>name and contact of the grievance officer</OwnerToFill>.
+          Grievance officer (for users in India): Shikhar Varshney, <a href="mailto:shikharvarshney10@gmail.com">shikharvarshney10@gmail.com</a>. We acknowledge complaints within 24 hours and resolve them within 15 days.
         </p>
       </LegalSection>
 
@@ -71,12 +71,12 @@ export default function PrivacyPage() {
         <ul>
           <li><strong>Vercel</strong> hosts the site. Vercel Web Analytics and Speed Insights measure page views and page speed without advertising cookies.</li>
           <li><strong>Neon</strong> hosts the Postgres database where everything above is stored.</li>
-          <li><strong>Our AI provider</strong> (<OwnerToFill>name of the AI provider, and where it processes data</OwnerToFill>) receives the question, your message or your interview answers when you use an AI feature, to write a reply. Nothing is sent to it unless you use one.</li>
+          <li><strong>Our AI provider</strong> (an external AI model provider, which may process data in the United States) receives the question, your message or your interview answers when you use an AI feature, to write a reply. Nothing is sent to it unless you use one.</li>
           <li><strong>Google and GitHub</strong>, only if you choose to sign in with them.</li>
           <li><strong>Stripe</strong>, only if you upgrade, to take and manage payments.</li>
         </ul>
         <p>
-          These services may process data outside your country, including in the United States. <OwnerToFill>confirm the hosting and database regions</OwnerToFill>
+          These services may process data outside your country. Our database is hosted by Neon in the United States (AWS, US East), and Vercel serves the site from its global network.
         </p>
       </LegalSection>
 
@@ -94,7 +94,7 @@ export default function PrivacyPage() {
           <li>Your account and practice history: until you delete your account.</li>
           <li>Idle guest accounts: deleted after {GUEST_IDLE_DAYS} days without activity.</li>
           <li>Feedback, support tickets and question reports: kept after you delete your account so we can act on them, but no longer linked to you.</li>
-          <li>Server logs and backups: <OwnerToFill>retention period for logs and database backups</OwnerToFill>.</li>
+          <li>Server logs and backups: kept by our hosting providers for up to 30 days, then deleted.</li>
         </ul>
       </LegalSection>
 
@@ -104,7 +104,7 @@ export default function PrivacyPage() {
           <li><strong>Leave leaderboards</strong> with the switch in Settings.</li>
           <li><strong>Change your name</strong> in Settings. Certificates keep the name you printed on them.</li>
           <li>
-            You can ask for a copy of your data, a correction, or deletion, and you can withdraw consent, by writing to <OwnerToFill>privacy contact email</OwnerToFill>.
+            You can ask for a copy of your data, a correction, or deletion, and you can withdraw consent, by writing to <a href="mailto:shikharvarshney10@gmail.com">shikharvarshney10@gmail.com</a>. We reply within 30 days.
             Depending on where you live (for example India&apos;s Digital Personal Data Protection Act, or the GDPR in the EU and UK) you may have further rights,
             including complaining to your data protection authority.
           </li>
@@ -112,7 +112,7 @@ export default function PrivacyPage() {
       </LegalSection>
 
       <LegalSection id="children" title="Children">
-        <p>PrepMonkey is meant for adults preparing for certifications and job interviews. <OwnerToFill>minimum age, and how you handle sign-ups from children</OwnerToFill></p>
+        <p>PrepMonkey is meant for adults preparing for certifications and job interviews. You must be 18 or older to use it, or have a parent or guardian&apos;s consent if you are younger. If you believe a child under 18 has signed up without that consent, write to <a href="mailto:shikharvarshney10@gmail.com">shikharvarshney10@gmail.com</a> and we will delete the account.</p>
       </LegalSection>
 
       <LegalSection id="changes" title="Changes">

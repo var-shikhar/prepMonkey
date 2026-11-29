@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { LegalPage, LegalSection, OwnerToFill } from '@/components/legal/legal-page';
+import { LegalPage, LegalSection } from '@/components/legal/legal-page';
 import { GUEST_IDLE_DAYS } from '@/server/guests';
 
 export const metadata: Metadata = {
@@ -14,8 +14,7 @@ export default function TermsPage() {
     <LegalPage title="Terms" intro="The rules for using PrepMonkey. By creating an account or using the site as a guest, you agree to them." updated="29 November 2026">
       <LegalSection id="who" title="Who you are dealing with">
         <p>
-          PrepMonkey (prepmonkey.in) is run by <OwnerToFill>legal name of the person or company that runs PrepMonkey</OwnerToFill>,{' '}
-          <OwnerToFill>registered address</OwnerToFill>. Contact: <OwnerToFill>support contact email</OwnerToFill>.
+          PrepMonkey (prepmonkey.in) is an independent project run by Shikhar Varshney, an individual based in India. Contact: <a href="mailto:shikharvarshney10@gmail.com">shikharvarshney10@gmail.com</a>.
         </p>
       </LegalSection>
 
@@ -66,9 +65,9 @@ export default function TermsPage() {
       <LegalSection id="plans" title="Plans and payment">
         <ul>
           <li>The Free plan includes every exam, drill and explanation. Pro adds unlimited full mocks, a larger planner and more AI requests.</li>
-          <li>Pro is a subscription billed through Stripe at the price shown when you upgrade. It renews each period until you cancel, which you can do at any time from Manage billing in Settings. On cancelling, <OwnerToFill>whether Pro ends at once or at the end of the paid period (set in the Stripe customer portal)</OwnerToFill></li>
-          <li>Refunds: <OwnerToFill>refund policy, including any cooling-off period that applies</OwnerToFill></li>
-          <li>Prices include or exclude taxes as follows: <OwnerToFill>GST / VAT treatment</OwnerToFill></li>
+          <li>Pro is a subscription billed through Stripe at the price shown when you upgrade. It renews each period until you cancel, which you can do at any time from Manage billing in Settings. On cancelling, Pro stays active until the end of the period you have already paid for, as shown in Manage billing</li>
+          <li>Refunds: if you were charged by mistake or Pro didn&apos;t work for you, write to <a href="mailto:shikharvarshney10@gmail.com">shikharvarshney10@gmail.com</a>. We review every request fairly and always give refunds the law requires.</li>
+          <li>Any taxes that apply are shown before you pay.</li>
         </ul>
       </LegalSection>
 
@@ -89,9 +88,9 @@ export default function TermsPage() {
       <LegalSection id="liability" title="Liability and law">
         <p>
           PrepMonkey is provided as it is, to help you practise. To the extent the law allows, we are not responsible for exam results, hiring decisions or other
-          outcomes that depend on how you use it. <OwnerToFill>limitation of liability wording reviewed by a lawyer</OwnerToFill>
+          outcomes that depend on how you use it. PrepMonkey is not affiliated with any exam vendor, and our mocks, scores and readiness estimates are practice tools, not official results.
         </p>
-        <p>These terms are governed by <OwnerToFill>governing law and courts</OwnerToFill>.</p>
+        <p>These terms are governed by the laws of India, and disputes are handled by the courts of India.</p>
         <p>If we change these terms in a way that matters, we&apos;ll update this page and the date at the top. Using PrepMonkey after that means you accept the new terms.</p>
       </LegalSection>
     </LegalPage>
