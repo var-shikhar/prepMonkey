@@ -22,6 +22,7 @@ export const BADGES: BadgeDef[] = [
   { id: 'ice-cold', name: 'Ice cold', description: 'Save your streak with a streak freeze.', emoji: '🧊' },
   { id: 'podium', name: 'On the podium', description: 'Finish in the top 3 of a weekly leaderboard with 5 or more learners.', emoji: '🏅' },
   { id: 'contributor', name: 'Contributor', description: 'Have a resource, question or interview experience you shared approved.', emoji: '🤝' },
+  { id: 'climber', name: 'Climber', description: 'Get promoted in a weekly league.', emoji: '🧗' },
 ];
 
 export const badgeById = (id: string) => BADGES.find((b) => b.id === id);

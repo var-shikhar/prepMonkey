@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { BookOpen, CalendarDays, Globe, Infinity as InfinityIcon, Trophy } from 'lucide-react';
+import { BookOpen, CalendarDays, Globe, Infinity as InfinityIcon, Sprout, Trophy } from 'lucide-react';
 import { ExamSwitcher } from '@/components/admin/exam-switcher';
 import { TabNav } from '@/components/admin/tab-nav';
 import { Button } from '@/components/ui/button';
@@ -9,10 +9,13 @@ import { cn } from '@/lib/utils';
 import { getGlobalLeaderboard, getLeaderboard, leaderboardExams, type Period } from '@/server/leaderboard';
 import { getOrCreateProfile } from '@/server/profile';
 import { requireUser } from '@/server/session';
+import { LeagueBoard } from '@/components/leagues/league-board';
+import { getMyLeague } from '@/server/leagues';
 
 export const metadata: Metadata = { title: 'Leaderboards', robots: { index: false } };
 
 const SCOPES = [
+  { key: 'league', label: 'My league', icon: Sprout },
   { key: 'global', label: 'Global', icon: Globe },
   { key: 'exam', label: 'By exam', icon: BookOpen },
 ] as const;
@@ -30,8 +33,9 @@ interface Entry { key: string; rank: number; name: string; me: boolean; value: n
 export default async function LeaderboardPage({ searchParams }: { searchParams: Promise<{ scope?: string; exam?: string; period?: string }> }) {
   const user = await requireUser('/leaderboard');
   const [{ scope: scopeParam, exam: examParam, period: periodParam }, exams, prof] = await Promise.all([searchParams, leaderboardExams(user.id), getOrCreateProfile(user.id)]);
-  // A link to a specific exam opens that exam's board; otherwise the global one.
-  const scope: Scope = scopeParam === 'exam' || (scopeParam !== 'global' && examParam) ? 'exam' : 'global';
+  // A link to a specific exam opens that exam's board; otherwise your league (guests: the global board).
+  const scope: Scope = scopeParam === 'exam' || (!scopeParam && examParam) ? 'exam'
+    : scopeParam === 'global' || user.isAnonymous ? 'global' : 'league';
   const period: Period = periodParam === 'all' ? 'all' : 'week';
   const viewer = user.isAnonymous ? null : user.id;
   const exam = exams.find((e) => e.id === examParam) ?? exams.find((e) => e.id === prof.primaryExamId) ?? exams.find((e) => e.mine) ?? exams[0];
@@ -41,7 +45,8 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
     const p = patch.period ?? period;
     const qs = new URLSearchParams();
     if (s === 'exam') { qs.set('scope', 'exam'); if (exam) qs.set('exam', exam.id); }
-    if (p === 'all') qs.set('period', 'all');
+    if (s === 'global') qs.set('scope', 'global');
+    if (p === 'all' && s !== 'league') qs.set('period', 'all');
     const q = qs.toString();
     return `/leaderboard${q ? `?${q}` : ''}`;
   };
@@ -54,6 +59,7 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
   let emptyCta = 'Find an exam';
   let caption = '';
 
+  const leagueView = scope === 'league' && viewer ? await getMyLeague(viewer).catch(() => null) : null;
   if (scope === 'global') {
     const g = await getGlobalLeaderboard(period, viewer);
     const toEntry = (r: (typeof g.top)[number]): Entry => {
@@ -71,7 +77,7 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
     emptyTitle = period === 'week' ? 'No XP earned this week yet' : 'No one has earned XP yet';
     emptyHref = '/dashboard#daily';
     emptyCta = 'Answer today’s question';
-  } else if (exam) {
+  } else if (scope === 'exam' && exam) {
     const b = await getLeaderboard(exam.id, period, viewer);
     if (b) {
       const toEntry = (r: (typeof b.top)[number]): Entry => ({
@@ -98,7 +104,9 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
       <div>
         <h1 className="flex items-center gap-2 font-heading text-3xl font-semibold tracking-[-0.03em]"><Trophy className="size-7 text-primary" /> Leaderboards</h1>
         <p className="mt-1 text-muted-foreground">
-          {scope === 'global'
+          {scope === 'league'
+            ? 'Your weekly group of up to 30 learners. Earn XP to climb; the top moves up a league every Monday.'
+            : scope === 'global'
             ? 'Everyone, across every exam, ranked by XP from practice, mocks and the daily question.'
             : 'Best full mock score on one exam.'}{' '}
           Weekly boards start fresh every Monday (UTC).
@@ -107,7 +115,7 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
 
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         <TabNav label="Board" tabs={[...SCOPES]} current={scope} hrefFor={(k) => href({ scope: k })} />
-        <TabNav label="Period" tabs={[...PERIODS]} current={period} hrefFor={(k) => href({ period: k })} />
+        {scope !== 'league' && <TabNav label="Period" tabs={[...PERIODS]} current={period} hrefFor={(k) => href({ period: k })} />}
         {scope === 'exam' && exam && (
           <div className="sm:ml-auto"><ExamSwitcher exams={exams.map(({ id, code, title }) => ({ id, code, title }))} value={exam.id} /></div>
         )}
@@ -123,7 +131,9 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
         <div className="glass rounded-2xl px-4 py-3 text-sm">You&apos;re hidden from leaderboards. <Link href="/settings" className="text-primary underline-offset-2 hover:underline">Show me again</Link></div>
       )}
 
-      {scope === 'exam' && !exam ? (
+      {scope === 'league' ? (
+        <LeagueBoard current={leagueView?.current ?? null} last={leagueView?.last ?? null} />
+      ) : scope === 'exam' && !exam ? (
         <Empty title="No exam boards yet" body="Exam boards appear once someone finishes a full mock exam." href="/explore" cta="Find an exam" />
       ) : participants === 0 ? (
         <Empty title={emptyTitle} body={scope === 'global' ? 'Any practice earns XP and puts you on the board.' : 'Finish a full mock exam to take the top spot.'} href={emptyHref} cta={emptyCta} />
@@ -163,30 +173,32 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
         </>
       )}
 
-      <section className="rounded-3xl border p-5 text-sm">
-        {scope === 'global' ? (
-          <>
-            <h2 className="mb-2 font-semibold">Levels</h2>
-            <p className="mb-3 text-muted-foreground">Your level comes from all the XP you have ever earned.</p>
-            <ul className="flex flex-wrap gap-2">
-              {XP_LEVELS.map((l) => <li key={l.label}><Chip emoji={l.emoji} label={`${l.label} · ${l.min.toLocaleString()}+ XP`} /></li>)}
-            </ul>
-          </>
-        ) : (
-          <>
-            <h2 className="mb-2 font-semibold">How tiers work</h2>
-            <ul className="grid gap-2 sm:grid-cols-2">
-              {(['platinum', 'gold', 'silver', 'bronze'] as ScoreTier[]).map((t) => (
-                <li key={t} className="flex items-center gap-2"><Chip emoji={TIERS[t].emoji} label={TIERS[t].label} /> <span className="text-muted-foreground">{TIERS[t].hint}</span></li>
-              ))}
-            </ul>
-          </>
-        )}
-        <p className="mt-3 text-xs text-muted-foreground">
-          {scope === 'exam' && 'Only finished full mocks count; attempts with a lot of tab switching don’t. '}
-          Names are shown as first name and last initial; you can hide yourself in <Link href="/settings" className="underline-offset-2 hover:underline">Settings</Link>.
-        </p>
-      </section>
+      {scope !== 'league' && (
+        <section className="rounded-3xl border p-5 text-sm">
+          {scope === 'global' ? (
+            <>
+              <h2 className="mb-2 font-semibold">Levels</h2>
+              <p className="mb-3 text-muted-foreground">Your level comes from all the XP you have ever earned.</p>
+              <ul className="flex flex-wrap gap-2">
+                {XP_LEVELS.map((l) => <li key={l.label}><Chip emoji={l.emoji} label={`${l.label} · ${l.min.toLocaleString()}+ XP`} /></li>)}
+              </ul>
+            </>
+          ) : (
+            <>
+              <h2 className="mb-2 font-semibold">How tiers work</h2>
+              <ul className="grid gap-2 sm:grid-cols-2">
+                {(['platinum', 'gold', 'silver', 'bronze'] as ScoreTier[]).map((t) => (
+                  <li key={t} className="flex items-center gap-2"><Chip emoji={TIERS[t].emoji} label={TIERS[t].label} /> <span className="text-muted-foreground">{TIERS[t].hint}</span></li>
+                ))}
+              </ul>
+            </>
+          )}
+          <p className="mt-3 text-xs text-muted-foreground">
+            {scope === 'exam' && 'Only finished full mocks count; attempts with a lot of tab switching don’t. '}
+            Names are shown as first name and last initial; you can hide yourself in <Link href="/settings" className="underline-offset-2 hover:underline">Settings</Link>.
+          </p>
+        </section>
+      )}
     </div>
   );
 }

@@ -28,6 +28,8 @@ import { dailyExamFor, getDaily } from '@/server/daily';
 import { getMyRanks } from '@/server/leaderboard';
 import { getFirstWeekQuest } from '@/server/quest';
 import { MascotMood } from '@/components/brand/mascot-mood';
+import { LeagueCard } from '@/components/leagues/league-card';
+import { getMyLeague } from '@/server/leagues';
 
 export const metadata: Metadata = { title: 'Home' };
 
@@ -56,10 +58,11 @@ export default async function DashboardPage() {
   const primary = myExams.find((e) => e.id === profile.primaryExamId) ?? myExams[0] ?? null;
   // A goal plan takes over from the free 7-day plan.
   const dailyExamId = dailyExam ?? primary?.id ?? null;
-  const [plan, daily, ranks] = await Promise.all([
+  const [plan, daily, ranks, myLeague] = await Promise.all([
     primary && !goal ? getStudyPlan(user.id, primary.id) : null,
     dailyExamId ? getDaily(user.id, dailyExamId) : null,
     primary && !user.isAnonymous ? getMyRanks(primary.id, user.id) : null,
+    user.isAnonymous || !profile.leaderboardOptIn ? null : getMyLeague(user.id).catch(() => null),
   ]);
 
   return (
@@ -175,6 +178,7 @@ export default async function DashboardPage() {
             </section>
           </Reveal>
           {plan && <Reveal delay={0.12} className="order-3"><TodayPlan plan={plan} /></Reveal>}
+          {myLeague && <Reveal delay={0.125} className="order-3"><LeagueCard current={myLeague.current} last={myLeague.last} /></Reveal>}
           {primary && ranks?.all && (
             <Reveal delay={0.13} className="order-3">
               <Link href={`/leaderboard?exam=${primary.id}`} className="glass group flex items-center gap-4 rounded-3xl p-5 transition hover:border-primary/40">

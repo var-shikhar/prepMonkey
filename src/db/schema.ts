@@ -673,3 +673,21 @@ export const interviewExperience = pgTable('interview_experience', {
   tips: text(),
   ...reviewColumns(),
 }, (t) => [index().on(t.examId, t.status), index().on(t.status, t.createdAt), index().on(t.contributorId)]);
+
+// ---------------------------------------------------------------- leagues
+
+/**
+ * Weekly league membership: one row per learner per week they earned XP. `cohort` is the group
+ * within the tier; `rank` and `outcome` are filled in once the week has ended.
+ */
+export const leagueMember = pgTable('league_member', {
+  /** Monday (UTC) that starts the week */
+  week: date().notNull(),
+  userId: text().notNull().references(() => user.id, { onDelete: 'cascade' }),
+  tier: integer().notNull(),
+  cohort: integer().notNull(),
+  rank: integer(),
+  xp: integer(),
+  outcome: text().$type<'promoted' | 'demoted' | 'stayed'>(),
+  joinedAt: createdAt(),
+}, (t) => [primaryKey({ columns: [t.week, t.userId] }), index().on(t.week, t.tier, t.cohort), index().on(t.userId, t.week)]);

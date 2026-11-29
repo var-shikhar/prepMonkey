@@ -3,6 +3,7 @@ import { and, desc, eq, lt, sql } from 'drizzle-orm';
 import type { DB, Tx } from '@/db';
 import { activityDay, profile, streakFreeze } from '@/db/schema';
 import { computeStreak, dayKey, FREEZE_EVERY, MAX_FREEZES, missedDays } from '@/lib/streak';
+import { ensureLeagueMember } from './leagues';
 
 type Executor = DB | Tx;
 
@@ -30,6 +31,11 @@ export async function recordActivity(
   }).returning({ firstToday: sql<boolean>`(xmax = 0)` });
   // Freezes are settled once a day, on the first practice.
   if (row?.firstToday && items > 0) await settleFreezes(tx, userId, day);
+  // The first XP of the day also makes sure the learner is in this week's league. It runs in its
+  // own savepoint: a league problem is logged and never stops an answer from being saved.
+  if (row?.firstToday && delta.xp > 0) {
+    await tx.transaction((sp) => ensureLeagueMember(sp, userId)).catch((err) => console.error('[leagues]', err));
+  }
   if (delta.xp) {
     await tx.insert(profile).values({ userId, xp: delta.xp }).onConflictDoUpdate({
       target: profile.userId,

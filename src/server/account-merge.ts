@@ -18,6 +18,7 @@ const KEYED: [table: string, keys: string[]][] = [
   ['ai_usage', ['day']],
   ['streak_freeze', ['day']],
   ['daily_answer', ['exam_id', 'day']],
+  ['league_member', ['week']],
 ];
 
 /** tables where a user simply owns rows */
