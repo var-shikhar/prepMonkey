@@ -335,13 +335,18 @@ export async function saveProgress(userId: string, attemptId: string, patch: Pro
   } : undefined;
 
   // JSONB `||` merges atomically, so rapid saves never overwrite each other.
-  await db.update(attempt).set({
+  const changes = {
     ...(Object.keys(responses).length ? { responses: sql`${attempt.responses} || ${JSON.stringify(responses)}::jsonb` } : {}),
     ...(Object.keys(flags).length ? { flags: sql`${attempt.flags} || ${JSON.stringify(flags)}::jsonb` } : {}),
     ...(Object.keys(timeSpent).length ? { timeSpent: sql`${attempt.timeSpent} || ${JSON.stringify(timeSpent)}::jsonb` } : {}),
     ...(current !== undefined ? { current } : {}),
     ...(integrity ? { integrity } : {}),
-  }).where(and(eq(attempt.id, a.id), eq(attempt.status, 'active')));
+  };
+  // Everything may have been filtered out (say, an answer to a drill item that is already locked).
+  // An empty UPDATE is an error, and the player would retry it forever, so just acknowledge it.
+  if (Object.keys(changes).length) {
+    await db.update(attempt).set(changes).where(and(eq(attempt.id, a.id), eq(attempt.status, 'active')));
+  }
   return { ok: true as const, deadline: a.deadline?.toISOString() ?? null, serverNow: new Date().toISOString() };
 }
 
