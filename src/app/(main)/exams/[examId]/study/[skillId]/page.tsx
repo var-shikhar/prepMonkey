@@ -5,6 +5,7 @@ import { Suspense } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, ExternalLink, Lightbulb, Zap } from 'lucide-react';
 import { Reveal } from '@/components/common/reveal';
 import { RichText } from '@/components/player/rich-text';
+import { SkillResources } from '@/components/resources/skill-resources';
 import { StartButton } from '@/components/results/start-button';
 import { Breadcrumbs } from '@/components/seo/breadcrumbs';
 import { JsonLd } from '@/components/seo/json-ld';
@@ -109,6 +110,8 @@ export default async function StudyNotePage({ params }: { params: Promise<{ exam
           </section>
         </Reveal>
       )}
+
+      <Reveal><SkillResources examId={ex.id} skillId={skill.id} skillName={skill.name} /></Reveal>
 
       <Reveal>
         <section className="glass flex flex-col items-stretch justify-between gap-4 rounded-[1.75rem] border-primary/25 p-6 sm:flex-row sm:items-center">

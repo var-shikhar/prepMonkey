@@ -29,6 +29,9 @@ const OWNED: [table: string, column: string][] = [
   ['question_report', 'user_id'],
   ['feedback', 'user_id'],
   ['challenge', 'creator_id'],
+  ['resource', 'contributor_id'],
+  ['question_submission', 'contributor_id'],
+  ['interview_experience', 'contributor_id'],
 ];
 
 export async function mergeGuestIntoUser(guestId: string, userId: string) {

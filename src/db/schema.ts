@@ -173,11 +173,23 @@ export const caseStudy = pgTable('case_study', {
   createdAt: createdAt(),
 });
 
+export type ResourceKind = 'docs' | 'article' | 'video' | 'course' | 'cheatsheet' | 'tool' | 'book';
+
+export interface CuratedResource {
+  kind: ResourceKind;
+  title: string;
+  url: string;
+  /** one line on why it is worth the learner's time */
+  description?: string;
+}
+
 export interface StudyNote {
   summary: string;
   points: string[];
   traps?: string[];
   docs?: { title: string; url: string }[];
+  /** curated further reading beyond the official docs (articles, guides, videos, cheat sheets) */
+  resources?: CuratedResource[];
   /** 'ai' when generated on demand for the goal planner and not yet reviewed */
   source?: 'ai';
 }
@@ -582,3 +594,82 @@ export const dailyAnswer = pgTable('daily_answer', {
   correct: boolean().notNull(),
   createdAt: createdAt(),
 }, (t) => [primaryKey({ columns: [t.userId, t.examId, t.day] }), index().on(t.examId, t.day)]);
+
+// ---------------------------------------------------------------- community contributions
+
+/**
+ * Learner contributions wait for review by an admin or author. Rows outlive the account
+ * (contributor_id is set null), and approved items then show as "a community member".
+ * `anonymous` hides the contributor's name on public pages only; reviewers still see who sent it.
+ */
+export type ContributionStatus = 'pending' | 'approved' | 'rejected';
+export type ResourceOrigin = 'curated' | 'community';
+
+const reviewColumns = () => ({
+  contributorId: text().references(() => user.id, { onDelete: 'set null' }),
+  anonymous: boolean().notNull().default(false),
+  status: text().$type<ContributionStatus>().notNull().default('pending'),
+  reviewNote: text(),
+  reviewedBy: text().references(() => user.id, { onDelete: 'set null' }),
+  reviewedAt: timestamp({ withTimezone: true }),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+/** Learning resources for an exam, optionally narrowed to a skill or a single question. Only http(s) URLs. */
+export const resource = pgTable('resource', {
+  id: text().primaryKey().default(sql`gen_random_uuid()`),
+  examId: text().notNull().references(() => exam.id, { onDelete: 'cascade' }),
+  skillId: text(),
+  questionId: text().references(() => question.id, { onDelete: 'cascade' }),
+  kind: text().$type<ResourceKind>().notNull(),
+  title: text().notNull(),
+  url: text().notNull(),
+  description: text(),
+  origin: text().$type<ResourceOrigin>().notNull().default('community'),
+  ...reviewColumns(),
+}, (t) => [
+  index().on(t.examId, t.status),
+  index().on(t.questionId),
+  index().on(t.contributorId),
+  index().on(t.status, t.createdAt),
+]);
+
+/** What a learner typed into the question form, in the bank's question format (ids assigned, validated). */
+export interface ContributedQuestion {
+  type: 'single' | 'multi' | 'truefalse';
+  difficulty: 1 | 2 | 3 | 4;
+  select: number;
+  stem: string;
+  options: QuestionOption[];
+  explanation: string;
+  reference?: string | null;
+}
+
+/** A proposed question. Approval copies it into the bank as a draft (source 'community') for an author to polish. */
+export const questionSubmission = pgTable('question_submission', {
+  id: text().primaryKey().default(sql`gen_random_uuid()`),
+  examId: text().notNull().references(() => exam.id, { onDelete: 'cascade' }),
+  skillId: text().notNull(),
+  draft: jsonb().$type<ContributedQuestion>().notNull(),
+  /** the draft question created on approval */
+  questionId: text().references(() => question.id, { onDelete: 'set null' }),
+  ...reviewColumns(),
+}, (t) => [index().on(t.status, t.createdAt), index().on(t.contributorId)]);
+
+export type InterviewOutcome = 'offer' | 'rejected' | 'pending' | 'withdrew' | 'unknown';
+
+/** A learner's account of a real interview, shown on the exam page once approved. */
+export const interviewExperience = pgTable('interview_experience', {
+  id: text().primaryKey().default(sql`gen_random_uuid()`),
+  examId: text().notNull().references(() => exam.id, { onDelete: 'cascade' }),
+  company: text(),
+  role: text().notNull(),
+  level: text().notNull(),
+  /** one entry per round, e.g. "Phone screen: 45 min on closures and the event loop" */
+  rounds: jsonb().$type<string[]>().notNull().default([]),
+  questions: jsonb().$type<string[]>().notNull().default([]),
+  outcome: text().$type<InterviewOutcome>().notNull().default('unknown'),
+  tips: text(),
+  ...reviewColumns(),
+}, (t) => [index().on(t.examId, t.status), index().on(t.status, t.createdAt), index().on(t.contributorId)]);

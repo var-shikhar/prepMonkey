@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { Activity, FileQuestion, Flag, LayoutDashboard, LifeBuoy, Sparkles, Upload, Users } from 'lucide-react';
+import { Activity, FileQuestion, Flag, HeartHandshake, LayoutDashboard, LifeBuoy, Sparkles, Upload, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const ITEMS = [
@@ -11,6 +11,7 @@ const ITEMS = [
   { href: '/admin/questions', label: 'Questions', icon: FileQuestion },
   { href: '/admin/generate', label: 'AI drafts', icon: Sparkles },
   { href: '/admin/reports', label: 'Reports', icon: Flag, badge: 'reports' as const },
+  { href: '/admin/contributions', label: 'Contributions', icon: HeartHandshake, badge: 'contributions' as const },
   { href: '/admin/import', label: 'Import & export', icon: Upload },
   { href: '/admin/learners', label: 'Learners', icon: Activity, adminOnly: true },
   { href: '/admin/feedback', label: 'Feedback', icon: LifeBuoy, adminOnly: true, badge: 'tickets' as const },
@@ -18,7 +19,7 @@ const ITEMS = [
 ];
 
 /** A sidebar from lg up; below that a tab strip that scrolls sideways inside itself. */
-export function AdminNav({ openReports, openTickets = 0, isAdmin }: { openReports: number; openTickets?: number; isAdmin: boolean }) {
+export function AdminNav({ openReports, openTickets = 0, pendingContributions = 0, isAdmin }: { openReports: number; openTickets?: number; pendingContributions?: number; isAdmin: boolean }) {
   const pathname = usePathname();
   const params = useSearchParams();
   const exam = params.get('exam');
@@ -58,7 +59,7 @@ export function AdminNav({ openReports, openTickets = 0, isAdmin }: { openReport
             <item.icon className={cn('size-4', active && 'text-primary')} />
             {item.label}
             {(() => {
-              const n = item.badge === 'reports' ? openReports : item.badge === 'tickets' ? openTickets : 0;
+              const n = item.badge === 'reports' ? openReports : item.badge === 'tickets' ? openTickets : item.badge === 'contributions' ? pendingContributions : 0;
               return n > 0 && <span className="ml-auto rounded-full bg-primary px-1.5 py-px text-[0.65rem] font-semibold text-primary-foreground tabular-nums">{n}</span>;
             })()}
           </Link>

@@ -34,6 +34,7 @@ import { TutorButton } from '@/components/tutor/tutor-sheet';
 import { MascotMood } from '@/components/brand/mascot-mood';
 import { isComboMilestone, reactionLine } from '@/lib/cheers';
 import { playCue, setSoundOn, useSoundOn } from '@/lib/sound';
+import { QuestionResources } from '@/components/resources/question-resources';
 
 const TIME_COMMIT_MS = 30_000;
 const NO_RESPONSE: string[] = [];
@@ -328,7 +329,7 @@ export function ExamPlayer({ initial }: { initial: PlayerState }) {
                       </h3>
                     </div>
                     <RichText text={revealed.explanation} className="text-sm" />
-                    {revealed.reference && <p className="text-xs text-muted-foreground">Reference: {revealed.reference}</p>}
+                    <QuestionResources questionId={item.id} reference={revealed.reference} />
                     {state.aiTutor && <div className="pt-1"><TutorButton questionId={item.id} attemptId={state.id} wasCorrect={revealed.correct} /></div>}
                   </motion.section>
                 )}

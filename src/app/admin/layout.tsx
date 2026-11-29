@@ -7,6 +7,7 @@ import { Logo } from '@/components/brand/logo';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { openReportCount } from '@/server/admin/moderation';
+import { pendingContributionCount } from '@/server/contributions';
 import { openTicketCount } from '@/server/feedback';
 import { requireRole } from '@/server/session';
 
@@ -25,7 +26,7 @@ const TOUCH_TARGETS = [
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   // The count reveals nothing on its own and is only rendered once the role check passes, so both share a round trip.
-  const [user, openReports, openTickets] = await Promise.all([requireRole('author', 'admin'), openReportCount(), openTicketCount()]);
+  const [user, openReports, openTickets, pendingContributions] = await Promise.all([requireRole('author', 'admin'), openReportCount(), openTicketCount(), pendingContributionCount()]);
   return (
     <div className={`min-h-dvh ${TOUCH_TARGETS}`}>
       <header className="sticky top-0 z-40 border-b border-hairline bg-background/75 backdrop-blur-xl">
@@ -43,7 +44,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       </header>
       <div className="mx-auto grid max-w-7xl gap-4 px-4 py-5 sm:gap-6 sm:px-6 sm:py-6 lg:grid-cols-[13rem_1fr]">
         <aside className="min-w-0 lg:sticky lg:top-20 lg:self-start">
-          <Suspense><AdminNav openReports={openReports} openTickets={user.role === 'admin' ? openTickets : 0} isAdmin={user.role === 'admin'} /></Suspense>
+          <Suspense><AdminNav openReports={openReports} openTickets={user.role === 'admin' ? openTickets : 0} pendingContributions={pendingContributions} isAdmin={user.role === 'admin'} /></Suspense>
         </aside>
         <main className="min-w-0">{children}</main>
       </div>

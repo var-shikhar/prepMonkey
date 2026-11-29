@@ -5,6 +5,7 @@ import { cache, Suspense } from 'react';
 import { ArrowRight, CalendarClock, ChevronRight, Clock, ExternalLink, FileQuestion, Layers, Play, Target, Trophy } from 'lucide-react';
 import { MascotMark } from '@/components/brand/mascot';
 import { Reveal } from '@/components/common/reveal';
+import { ExamCommunity } from '@/components/community/exam-community';
 import { ExamFaq } from '@/components/exam-hub/exam-faq';
 import { ExamDateButton, GuestDiagnosticButton, OpenSetupButton } from '@/components/exam-hub/hub-actions';
 import { PracticeOptions } from '@/components/exam-hub/practice-options';
@@ -155,6 +156,8 @@ export default async function ExamHubPage({ params, searchParams }: { params: Pr
       <Suspense fallback={null}>
         <ExamBoardPreview examId={ex.id} code={ex.code} />
       </Suspense>
+
+      <ExamCommunity examId={ex.id} code={ex.code} interview={ex.category === 'interview'} />
 
       <Reveal>
         <ExamFaq faqs={faqs} />

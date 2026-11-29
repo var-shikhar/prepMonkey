@@ -21,12 +21,15 @@ export async function evaluateBadges(userId: string, _timeZone?: string): Promis
       .from(attempt).where(and(eq(attempt.userId, userId), eq(attempt.status, 'submitted'))).orderBy(desc(attempt.finishedAt)).limit(300),
     db.select({ n: count() }).from(interview).where(and(eq(interview.userId, userId), eq(interview.status, 'completed'))),
     questFacts(userId),
-    db.execute<{ frozen: boolean; week_exams: string[] | null }>(sql`
+    db.execute<{ frozen: boolean; week_exams: string[] | null; contributed: boolean }>(sql`
       SELECT EXISTS (SELECT 1 FROM streak_freeze WHERE user_id = ${userId}) AS frozen,
         (SELECT array_agg(DISTINCT exam_id) FROM attempt WHERE user_id = ${userId} AND kind = 'full' AND status = 'submitted'
-          AND finished_at >= date_trunc('week', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC') AS week_exams`),
+          AND finished_at >= date_trunc('week', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC') AS week_exams,
+        (EXISTS (SELECT 1 FROM resource WHERE contributor_id = ${userId} AND status = 'approved')
+          OR EXISTS (SELECT 1 FROM question_submission WHERE contributor_id = ${userId} AND status = 'approved')
+          OR EXISTS (SELECT 1 FROM interview_experience WHERE contributor_id = ${userId} AND status = 'approved')) AS contributed`),
   ]);
-  const { frozen, week_exams: weekExams } = extra.rows[0] ?? { frozen: false, week_exams: null };
+  const { frozen, week_exams: weekExams, contributed } = extra.rows[0] ?? { frozen: false, week_exams: null, contributed: false };
   // Podium: top 3 of a weekly board with at least 5 learners. Only checked until earned.
   let podium = false;
   if (!have.has('podium')) {
@@ -57,6 +60,7 @@ export async function evaluateBadges(userId: string, _timeZone?: string): Promis
     'daily-habit': quest.dailyAnswers >= 7,
     'ice-cold': frozen,
     podium,
+    contributor: Boolean(contributed),
   };
   const fresh = BADGES.filter((b) => earned[b.id] && !have.has(b.id));
   if (fresh.length) {
