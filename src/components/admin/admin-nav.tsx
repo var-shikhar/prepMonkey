@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { Activity, FileQuestion, Flag, HeartHandshake, LayoutDashboard, LifeBuoy, Sparkles, Upload, Users } from 'lucide-react';
+import { Activity, BadgeIndianRupee, FileQuestion, Flag, HeartHandshake, LayoutDashboard, LifeBuoy, Sparkles, Upload, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const ITEMS = [
@@ -15,6 +15,7 @@ const ITEMS = [
   { href: '/admin/import', label: 'Import & export', icon: Upload },
   { href: '/admin/learners', label: 'Learners', icon: Activity, adminOnly: true },
   { href: '/admin/feedback', label: 'Feedback', icon: LifeBuoy, adminOnly: true, badge: 'tickets' as const },
+  { href: '/admin/pricing-survey', label: 'Pricing survey', icon: BadgeIndianRupee, adminOnly: true },
   { href: '/admin/users', label: 'Users & roles', icon: Users, adminOnly: true },
 ];
 

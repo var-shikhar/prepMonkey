@@ -691,3 +691,14 @@ export const leagueMember = pgTable('league_member', {
   outcome: text().$type<'promoted' | 'demoted' | 'stayed'>(),
   joinedAt: createdAt(),
 }, (t) => [primaryKey({ columns: [t.week, t.userId] }), index().on(t.week, t.tier, t.cohort), index().on(t.userId, t.week)]);
+
+// ---------------------------------------------------------------- surveys
+
+/** Answers to in-app surveys (e.g. the pricing survey): one response per learner per survey, editable. */
+export const surveyResponse = pgTable('survey_response', {
+  surveyId: text().notNull(),
+  userId: text().notNull().references(() => user.id, { onDelete: 'cascade' }),
+  answers: jsonb().$type<Record<string, unknown>>().notNull(),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+}, (t) => [primaryKey({ columns: [t.surveyId, t.userId] }), index().on(t.surveyId, t.createdAt)]);
