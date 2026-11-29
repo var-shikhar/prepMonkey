@@ -21,6 +21,10 @@ import { ChallengeButton } from '@/components/challenges/challenge-button';
 import { recentBadges } from '@/server/gamification';
 import { ReviewPrompt } from '@/components/feedback/review-prompt';
 import { shouldAskForReview } from '@/server/feedback';
+import { SessionComplete, type SessionStats } from '@/components/results/session-complete';
+import { sessionHeadline } from '@/lib/cheers';
+import { XP } from '@/server/activity';
+import { getOrCreateProfile, getStreak } from '@/server/profile';
 
 export const metadata: Metadata = { title: 'Your results' };
 
@@ -29,7 +33,7 @@ const fmtDuration = (ms: number) => {
   return m < 60 ? `${Math.max(1, m)} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
 };
 
-export default async function ResultPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ResultPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ done?: string }> }) {
   const { id } = await params;
   const user = await requireUser(`/attempt/${id}/result`);
   const [result, fresh, askReview] = await Promise.all([getResult(user.id, id).catch((err) => {
@@ -43,6 +47,18 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
   const kind = KINDS[result.kind];
   const scored = kind.scored;
   const percent = summary.itemCount ? Math.round((summary.correctCount / summary.itemCount) * 100) : 0;
+  // Straight after finishing (?done=1): the session-complete moment, with the XP the server just awarded.
+  const justFinished = (await searchParams).done === '1';
+  const [streakNow, prof] = justFinished ? await Promise.all([getStreak(user.id), getOrCreateProfile(user.id)]) : [null, null];
+  const sessionStats: SessionStats | null = streakNow && prof ? {
+    ...sessionHeadline({ scored, passed: scored ? summary.passed : null, percent }),
+    xp: summary.answeredCount * XP.answered + summary.correctCount * XP.correct + (scored ? XP.finishedMock : 0) + (scored && summary.passed ? XP.passedMock : 0),
+    percent, correct: summary.correctCount, total: summary.itemCount,
+    streak: streakNow.current,
+    streakNote: streakNow.current <= 1 ? 'Streak started. Come back tomorrow to grow it!' : `Streak kept: ${streakNow.current} days in a row.`,
+    goal: { done: streakNow.today.items, target: prof.dailyGoal },
+    badges: fresh,
+  } : null;
   const domains = [...summary.byDomain].sort((a, b) => (a.percent ?? 0) - (b.percent ?? 0));
   const weakest = domains.find((d) => (d.percent ?? 100) < 70) ?? null;
   const wrong = result.items.filter((i) => !i.correct).length;
@@ -105,6 +121,7 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
         </section>
       </Reveal>
 
+      {sessionStats && <SessionComplete stats={sessionStats} />}
       <BadgeCelebration badges={fresh} />
       {result.kind === 'full' && ranks?.week?.rank && (
         <Link href={`/leaderboard?exam=${result.examId}`} className="glass flex items-center justify-between gap-3 rounded-2xl px-4 py-3 text-sm transition hover:border-primary/40">

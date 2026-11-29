@@ -27,6 +27,7 @@ import { MAX_FREEZES } from '@/lib/streak';
 import { dailyExamFor, getDaily } from '@/server/daily';
 import { getMyRanks } from '@/server/leaderboard';
 import { getFirstWeekQuest } from '@/server/quest';
+import { MascotMood } from '@/components/brand/mascot-mood';
 
 export const metadata: Metadata = { title: 'Home' };
 
@@ -152,12 +153,14 @@ export default async function DashboardPage() {
             <section className="glass rounded-3xl p-5">
               <div className="flex items-center gap-4">
                 <GoalRing done={streak.today.items} goal={profile.dailyGoal} />
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <p className="text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">Today</p>
                   <p className="mt-1 font-heading text-lg leading-snug font-semibold">
                     {streak.today.items >= profile.dailyGoal ? 'Daily goal done.' : `${profile.dailyGoal - streak.today.items} questions to go`}
                   </p>
                 </div>
+                {/* The monkey keeps you company: asleep until you start, happy once you do, delighted at the goal. */}
+                <MascotMood mood={streak.today.items >= profile.dailyGoal ? 'celebrate' : streak.today.items > 0 ? 'happy' : 'sleepy'} className="size-12 shrink-0" />
               </div>
               <div className="mt-4 grid grid-cols-3 gap-2">
                 <Stat icon={<Flame className={cn('size-4', streak.activeToday ? 'fill-banana/70 text-primary' : 'text-muted-foreground')} />} value={streak.current} label="day streak" />

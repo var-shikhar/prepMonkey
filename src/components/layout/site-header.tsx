@@ -34,7 +34,7 @@ export async function SiteHeader() {
         <div className="ml-auto flex items-center gap-1.5 md:ml-0">
           {user && streak && profile ? (
             <>
-              <StreakChip days={streak.current} activeToday={streak.activeToday} todayItems={streak.today.items} goal={profile.dailyGoal} />
+              <StreakChip days={streak.current} activeToday={streak.activeToday} todayItems={streak.today.items} goal={profile.dailyGoal} pending={streak.pending} freezes={streak.freezes} />
               <ThemeToggle />
               <UserMenu user={{ name: user.name, email: user.email, image: user.image, role: user.role as string, isAnonymous: user.isAnonymous }} />
             </>
