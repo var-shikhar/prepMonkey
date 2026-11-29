@@ -13,6 +13,7 @@ import { and, eq, sql } from 'drizzle-orm';
 import { db, usingPglite } from '@/db';
 import { caseStudy, exam, question, studyNote } from '@/db/schema';
 import { loadAllExams, loadExamBundle, type ContentQuestion } from '@/lib/content/load';
+import { validateStudyNote } from '@/lib/content/validate';
 
 const BATCH = 200;
 
@@ -85,6 +86,9 @@ async function seedExam(id: string) {
     });
   }
 
+  // Study notes carry links shown on public pages, so a bad URL stops the seed instead of shipping.
+  const linkErrors = Object.entries(bundle.study).flatMap(([skillId, note]) => validateStudyNote(note, `${config.id}/study/${skillId}`));
+  if (linkErrors.length) throw new Error(`Study note problems:\n  ${linkErrors.join('\n  ')}`);
   for (const [skillId, content] of Object.entries(bundle.study)) {
     await db.insert(studyNote).values({ examId: config.id, skillId, content })
       .onConflictDoUpdate({ target: [studyNote.examId, studyNote.skillId], set: { content, updatedAt: new Date() } });

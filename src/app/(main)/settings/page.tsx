@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ContributeCallout } from '@/components/community/contribute-callout';
 import { PageHeader } from '@/components/layout/page-header';
 import { SettingsForm } from '@/components/settings/settings-form';
 import { getOrCreateProfile } from '@/server/profile';
@@ -25,6 +26,7 @@ export default async function SettingsPage() {
           billing: billingEnabled(),
         }}
       />
+      {!user.isAnonymous && <ContributeCallout userId={user.id} />}
     </div>
   );
 }

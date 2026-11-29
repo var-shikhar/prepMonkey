@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ContributeCallout } from '@/components/community/contribute-callout';
 import { SupportCenter } from '@/components/feedback/support-center';
 import { myFeedback } from '@/server/feedback';
 import { requireUser } from '@/server/session';
@@ -16,6 +17,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
         <p className="mt-1 text-muted-foreground">Stuck, found a bug, or have an idea? Tell us. A real person reads every message.</p>
       </div>
       <SupportCenter initial={mine} isGuest={Boolean(user.isAnonymous)} defaultTab={defaultTab} />
+      <ContributeCallout />
     </div>
   );
 }

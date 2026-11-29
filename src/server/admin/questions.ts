@@ -245,7 +245,7 @@ export interface QuestionDraft extends Question {
   pool: QuestionPool;
 }
 
-function newQuestionId(examCode: string, skill: string) {
+export function newQuestionId(examCode: string, skill: string) {
   const prefix = examCode.toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '');
   const skillCode = skill.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) || 'GEN';
   const rand = crypto.getRandomValues(new Uint32Array(1))[0].toString(36).toUpperCase().padStart(6, '0').slice(0, 6);

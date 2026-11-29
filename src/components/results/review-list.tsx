@@ -13,6 +13,7 @@ import { RichText } from '@/components/player/rich-text';
 import { api } from '@/lib/api';
 import type { ResultItem } from '@/lib/dto';
 import { TutorButton } from '@/components/tutor/tutor-sheet';
+import { QuestionResources } from '@/components/resources/question-resources';
 import { cn } from '@/lib/utils';
 
 type Filter = 'all' | 'incorrect' | 'flagged' | 'unanswered';
@@ -104,7 +105,7 @@ export function ReviewList({ items, attemptId, aiTutor = false }: { items: Resul
                       <div className="rounded-2xl border border-hairline bg-wash p-4">
                         <h4 className="mb-1.5 text-sm font-semibold">Explanation</h4>
                         <RichText text={item.explanation} className="text-sm" />
-                        {item.reference && <p className="mt-2 text-xs text-muted-foreground">Reference: {item.reference}</p>}
+                        <QuestionResources questionId={item.id} reference={item.reference} />
                       </div>
                       <div className="flex flex-wrap gap-2">
                         <Button

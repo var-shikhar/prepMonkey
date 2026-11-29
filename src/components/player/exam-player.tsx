@@ -31,6 +31,7 @@ import { RichText } from './rich-text';
 import { SaveIndicator } from './save-indicator';
 import { useAttempt } from './use-attempt';
 import { TutorButton } from '@/components/tutor/tutor-sheet';
+import { QuestionResources } from '@/components/resources/question-resources';
 
 const TIME_COMMIT_MS = 30_000;
 const NO_RESPONSE: string[] = [];
@@ -294,7 +295,7 @@ export function ExamPlayer({ initial }: { initial: PlayerState }) {
                       {revealed.correct ? 'Correct!' : 'Not quite'}
                     </h3>
                     <RichText text={revealed.explanation} className="text-sm" />
-                    {revealed.reference && <p className="text-xs text-muted-foreground">Reference: {revealed.reference}</p>}
+                    <QuestionResources questionId={item.id} reference={revealed.reference} />
                     {state.aiTutor && <div className="pt-1"><TutorButton questionId={item.id} attemptId={state.id} wasCorrect={revealed.correct} /></div>}
                   </motion.section>
                 )}

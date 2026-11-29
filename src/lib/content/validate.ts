@@ -4,6 +4,8 @@
 
 import { skillAllocation, skillById } from '@/lib/engine/blueprint';
 import type { ExamConfig, Question } from '@/lib/engine/types';
+import { RESOURCE_KIND_IDS, safeHttpUrl, urlKey } from '@/lib/resources';
+import type { StudyNote } from '@/db/schema';
 
 const ALLOWED_FIELDS = new Set([
   'id', 'domain', 'skill', 'difficulty', 'type', 'select', 'stem', 'options', 'explanation', 'reference', 'source',
@@ -151,4 +153,37 @@ export function coverageReport(exam: ExamConfig, questions: Pick<Question, 'skil
     const byLevel = [1, 2, 3, 4].map((d) => mine.filter((q) => q.difficulty === d).length);
     return { skill: s.id, domain: s.domain, perForm: need[s.id], inBank: mine.length, byLevel, ok: mine.length >= need[s.id] };
   });
+}
+
+const RESOURCE_FIELDS = new Set(['kind', 'title', 'url', 'description']);
+
+/**
+ * Checks a study note's links: every `docs` and `resources` URL must be an absolute http(s)
+ * address, curated resources need a known kind and a title, and nothing may repeat a docs link.
+ */
+export function validateStudyNote(note: StudyNote, where: string): string[] {
+  const errors: string[] = [];
+  const err = (m: string) => errors.push(`${where}: ${m}`);
+  if (typeof note?.summary !== 'string' || !note.summary.trim()) err('summary missing');
+  if (!Array.isArray(note?.points) || !note.points.length) err('points missing');
+  const seen = new Set<string>();
+  for (const d of note?.docs ?? []) {
+    if (!safeHttpUrl(d.url)) err(`docs link "${d.url}" must be an absolute http(s) URL`);
+    if (!d.title?.trim()) err(`docs link ${d.url} needs a title`);
+    seen.add(urlKey(d.url));
+  }
+  if (note?.resources !== undefined && !Array.isArray(note.resources)) { err('resources must be a list'); return errors; }
+  for (const [i, r] of (note?.resources ?? []).entries()) {
+    const at = `resources[${i}]`;
+    if (!r || typeof r !== 'object') { err(`${at} is not an object`); continue; }
+    for (const k of Object.keys(r)) if (!RESOURCE_FIELDS.has(k)) err(`${at} has unknown field "${k}"`);
+    if (!RESOURCE_KIND_IDS.includes(r.kind)) err(`${at} kind must be one of ${RESOURCE_KIND_IDS.join(', ')}`);
+    if (typeof r.title !== 'string' || r.title.trim().length < 3 || r.title.length > 140) err(`${at} needs a title of 3 to 140 characters`);
+    if (r.description !== undefined && (typeof r.description !== 'string' || r.description.length > 300)) err(`${at} description must be text of at most 300 characters`);
+    if (!safeHttpUrl(r.url)) { err(`${at} url "${r.url}" must be an absolute http(s) URL`); continue; }
+    const key = urlKey(r.url);
+    if (seen.has(key)) err(`${at} repeats ${r.url}, which is already linked from this note`);
+    seen.add(key);
+  }
+  return errors;
 }
