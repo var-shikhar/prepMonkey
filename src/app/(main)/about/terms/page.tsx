@@ -1,35 +1,99 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
+import { LegalPage, LegalSection, OwnerToFill } from '@/components/legal/legal-page';
+import { GUEST_IDLE_DAYS } from '@/server/guests';
 
 export const metadata: Metadata = {
   title: 'Terms',
-  description: 'The ground rules for using PrepMonkey, an independent practice platform not affiliated with any exam vendor.',
+  description: 'The rules for using PrepMonkey, an independent practice platform not affiliated with any exam vendor.',
   alternates: { canonical: '/about/terms' },
 };
 
-export default function Page() {
+export default function TermsPage() {
   return (
-    <article className="mx-auto max-w-3xl space-y-6 px-4 py-10 sm:px-6">
-      <header className="space-y-2">
-        <h1 className="text-[2rem] leading-[1.08] font-semibold tracking-[-0.035em] sm:text-5xl">Terms</h1>
-        <p className="text-muted-foreground">The ground rules for using PrepMonkey.</p>
-      </header>
-      <section className="space-y-2">
-        <h2 className="font-heading text-xl font-semibold tracking-[-0.02em] sm:text-2xl">Practice, not certification</h2>
-        <p className="leading-relaxed text-muted-foreground">PrepMonkey is an independent practice platform. It is not affiliated with any exam vendor, and readiness certificates are not official credentials.</p>
-      </section>
-      <section className="space-y-2">
-        <h2 className="font-heading text-xl font-semibold tracking-[-0.02em] sm:text-2xl">Fair use</h2>
-        <p className="leading-relaxed text-muted-foreground">Use the questions for your own preparation. Do not scrape, resell or republish the question banks, and do not use AI features to generate harmful content.</p>
-      </section>
-      <section className="space-y-2">
-        <h2 className="font-heading text-xl font-semibold tracking-[-0.02em] sm:text-2xl">Accuracy</h2>
-        <p className="leading-relaxed text-muted-foreground">We work hard to keep questions correct and current, but mistakes happen. Use the Report button on any question and we will review it.</p>
-      </section>
-      <section className="space-y-2">
-        <h2 className="font-heading text-xl font-semibold tracking-[-0.02em] sm:text-2xl">Accounts</h2>
-        <p className="leading-relaxed text-muted-foreground">Keep your sign-in details safe. We may suspend accounts that abuse the service.</p>
-      </section>
-      <p className="text-xs text-muted-foreground">This summary is a starting template. Have it reviewed before you launch publicly.</p>
-    </article>
+    <LegalPage title="Terms" intro="The rules for using PrepMonkey. By creating an account or using the site as a guest, you agree to them." updated="29 November 2026">
+      <LegalSection id="who" title="Who you are dealing with">
+        <p>
+          PrepMonkey (prepmonkey.in) is run by <OwnerToFill>legal name of the person or company that runs PrepMonkey</OwnerToFill>,{' '}
+          <OwnerToFill>registered address</OwnerToFill>. Contact: <OwnerToFill>support contact email</OwnerToFill>.
+        </p>
+      </LegalSection>
+
+      <LegalSection id="practice" title="Practice, not certification">
+        <p>
+          PrepMonkey is an independent practice platform. It is not affiliated with, endorsed by or sponsored by any exam vendor, and the names of
+          exams and products belong to their owners. Our questions are written to follow each exam&apos;s published guide; they are not real exam questions.
+        </p>
+        <p>
+          Scores, readiness and predicted scores are estimates (see <Link href="/about/scoring" className="text-primary hover:underline">how scoring works</Link>).
+          A PrepMonkey readiness certificate confirms a passing score on one of our full practice exams. It is not an official credential and does not guarantee you will pass the real exam.
+        </p>
+      </LegalSection>
+
+      <LegalSection id="accounts" title="Accounts and guests">
+        <ul>
+          <li>Give a real name if you want it on certificates, keep your sign-in details safe, and tell us if you think someone else is using your account.</li>
+          <li>Guest accounts are for trying the site. A browser keeps one guest, and guests idle for {GUEST_IDLE_DAYS} days are deleted with their progress. Create an account to keep it.</li>
+          <li>You can delete your account at any time in <Link href="/settings" className="text-primary hover:underline">Settings</Link>.</li>
+        </ul>
+      </LegalSection>
+
+      <LegalSection id="fair-use" title="Fair use">
+        <p>Use PrepMonkey for your own preparation, or your team&apos;s. Please don&apos;t:</p>
+        <ul>
+          <li>copy, scrape, resell or republish the question banks, explanations or study notes;</li>
+          <li>use bots or scripts against the site, or try to get around plan limits or security;</li>
+          <li>use AI features to produce harmful, unlawful or abusive content, or to harass anyone;</li>
+          <li>use names on leaderboards, challenges, teams or feedback to impersonate or abuse others.</li>
+        </ul>
+        <p>We may suspend or close accounts that break these rules.</p>
+      </LegalSection>
+
+      <LegalSection id="integrity" title="Timed mocks">
+        <p>
+          Timed mocks run like the real exam, without hints. While one runs we count how often you leave the tab or window and exit full screen.
+          The counts are shown on your result and, for team assignments, to your team&apos;s managers. They don&apos;t change your score.
+        </p>
+      </LegalSection>
+
+      <LegalSection id="ai" title="AI features">
+        <p>
+          The AI tutor and mock interviews are generated by a language model. They can be wrong, so check anything important against the official documentation.
+          AI interview scores are practice feedback, not a hiring assessment. Daily limits apply and are higher on Pro.
+        </p>
+      </LegalSection>
+
+      <LegalSection id="plans" title="Plans and payment">
+        <ul>
+          <li>The Free plan includes every exam, drill and explanation. Pro adds unlimited full mocks, a larger planner and more AI requests.</li>
+          <li>Pro is a subscription billed through Stripe at the price shown when you upgrade. It renews each period until you cancel, which you can do at any time from Manage billing in Settings. On cancelling, <OwnerToFill>whether Pro ends at once or at the end of the paid period (set in the Stripe customer portal)</OwnerToFill></li>
+          <li>Refunds: <OwnerToFill>refund policy, including any cooling-off period that applies</OwnerToFill></li>
+          <li>Prices include or exclude taxes as follows: <OwnerToFill>GST / VAT treatment</OwnerToFill></li>
+        </ul>
+      </LegalSection>
+
+      <LegalSection id="accuracy" title="Accuracy and availability">
+        <p>
+          We work to keep questions correct and current, but mistakes happen and exams change. Use the Report button on any question and we&apos;ll review it.
+          We may add, change or retire exams and features, and the site may sometimes be unavailable.
+        </p>
+      </LegalSection>
+
+      <LegalSection id="content" title="What you send us">
+        <p>
+          You keep ownership of what you write (feedback, tickets, interview answers). You let us store and use it to run and improve PrepMonkey,
+          and to show the parts that are meant to be shown, such as your name on a leaderboard or a certificate you share.
+        </p>
+      </LegalSection>
+
+      <LegalSection id="liability" title="Liability and law">
+        <p>
+          PrepMonkey is provided as it is, to help you practise. To the extent the law allows, we are not responsible for exam results, hiring decisions or other
+          outcomes that depend on how you use it. <OwnerToFill>limitation of liability wording reviewed by a lawyer</OwnerToFill>
+        </p>
+        <p>These terms are governed by <OwnerToFill>governing law and courts</OwnerToFill>.</p>
+        <p>If we change these terms in a way that matters, we&apos;ll update this page and the date at the top. Using PrepMonkey after that means you accept the new terms.</p>
+      </LegalSection>
+    </LegalPage>
   );
 }

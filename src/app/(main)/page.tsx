@@ -17,13 +17,18 @@ import { Button } from '@/components/ui/button';
 import { serif } from '@/lib/fonts';
 import { LANDING_FAQ } from '@/lib/landing-faq';
 import { FREE_FEATURES, PRO_FEATURES } from '@/lib/plans';
-import { examListLd, faqLd, graph } from '@/lib/seo';
+import { examListLd, faqLd, graph, LANDING_DESCRIPTION, LANDING_TITLE } from '@/lib/seo';
 import { cn } from '@/lib/utils';
 import { getProPrice } from '@/server/billing';
 import { listExams } from '@/server/exams';
 import { getUser } from '@/server/session';
 
-export const metadata: Metadata = { alternates: { canonical: '/' } };
+// No openGraph here: the share card and its title follow from the root layout and this title.
+export const metadata: Metadata = {
+  title: { absolute: LANDING_TITLE },
+  description: LANDING_DESCRIPTION,
+  alternates: { canonical: '/' },
+};
 
 const CATEGORY_LABEL = { certification: 'Certifications', quiz: 'Subject quizzes', interview: 'Interview prep' } as const;
 

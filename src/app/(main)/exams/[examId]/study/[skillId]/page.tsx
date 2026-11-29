@@ -9,7 +9,7 @@ import { StartButton } from '@/components/results/start-button';
 import { Breadcrumbs } from '@/components/seo/breadcrumbs';
 import { JsonLd } from '@/components/seo/json-ld';
 import { Button } from '@/components/ui/button';
-import { breadcrumbLd, clip, graph, studyNoteLd } from '@/lib/seo';
+import { breadcrumbLd, clip, examLabel, graph, HOME_CRUMB, pageOpenGraph, studyNoteLd, studyNoteTitle } from '@/lib/seo';
 import { getReadiness } from '@/server/analytics';
 import { getExam, getStudyNotes } from '@/server/exams';
 import { getUser } from '@/server/session';
@@ -29,11 +29,11 @@ export async function generateMetadata({ params }: { params: Promise<{ examId: s
   const found = await loadNote(examId, skillId);
   if (!found) return { title: 'Study notes not found', robots: { index: false } };
   const { ex, note, skill } = found;
-  const title = `${skill.name}: ${ex.code} study notes`;
+  const title = studyNoteTitle(ex, skill.name);
   const description = clip(note.summary);
   const path = `/exams/${ex.id}/study/${skill.id}`;
   return {
-    title, description, alternates: { canonical: path }, openGraph: { title, description, url: path, type: 'article' },
+    title, description, alternates: { canonical: path }, openGraph: pageOpenGraph({ title, description, path, type: 'article' }),
     // AI-written notes stay out of search until an admin has reviewed them.
     ...(note.source === 'ai' ? { robots: { index: false } } : {}),
   };
@@ -55,11 +55,11 @@ export default async function StudyNotePage({ params }: { params: Promise<{ exam
     <div className="mx-auto max-w-3xl space-y-10 px-4 pt-5 pb-12 sm:space-y-12 sm:px-6 sm:pt-8">
       <JsonLd data={graph(
         studyNoteLd(ex, skill, note.summary),
-        breadcrumbLd([{ name: 'Explore', path: '/explore' }, { name: ex.code, path: `/exams/${ex.id}` }, { name: skill.name, path }]),
+        breadcrumbLd([HOME_CRUMB, { name: examLabel(ex), path: `/exams/${ex.id}` }, { name: skill.name, path }]),
       )} />
 
       <Reveal className="space-y-4">
-        <Breadcrumbs items={[{ name: ex.code, href: `/exams/${ex.id}` }, ...(domain ? [{ name: domain.name }] : [])]} />
+        <Breadcrumbs items={[{ name: examLabel(ex), href: `/exams/${ex.id}` }, ...(domain ? [{ name: domain.name }] : [])]} />
         <div className="flex items-center gap-2 text-sm font-medium text-primary"><BookOpen className="size-4" /> Study notes · {skill.weight}% of the exam</div>
         <h1 className="text-[2rem] leading-[1.08] font-semibold tracking-[-0.035em] text-balance sm:text-5xl">{skill.name}</h1>
         <p className="text-lg text-muted-foreground">{note.summary}</p>

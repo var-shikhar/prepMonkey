@@ -8,7 +8,7 @@ import { Breadcrumbs } from '@/components/seo/breadcrumbs';
 import { JsonLd } from '@/components/seo/json-ld';
 import { Button } from '@/components/ui/button';
 import type { Question } from '@/lib/engine/types';
-import { breadcrumbLd, graph, sampleQuestionsTitle, sampleQuizLd } from '@/lib/seo';
+import { breadcrumbLd, examLabel, graph, HOME_CRUMB, pageOpenGraph, sampleQuestionsDescription, sampleQuestionsTitle, sampleQuizLd } from '@/lib/seo';
 import { getExam, getPoolCounts, getSampleQuestions } from '@/server/exams';
 
 const LETTERS = 'ABCDEFGH';
@@ -26,9 +26,9 @@ export async function generateMetadata({ params }: { params: Promise<{ examId: s
   if (!found) return { title: 'Sample questions not found', robots: { index: false } };
   const { ex, questions } = found;
   const title = sampleQuestionsTitle(ex);
-  const description = `${questions.length} free ${ex.code} practice questions with the correct answer and an explanation for every option.`;
+  const description = sampleQuestionsDescription(ex, questions.length);
   const path = `/exams/${ex.id}/sample-questions`;
-  return { title, description, alternates: { canonical: path }, openGraph: { title, description, url: path } };
+  return { title, description, alternates: { canonical: path }, openGraph: pageOpenGraph({ title, description, path }) };
 }
 
 export default async function SampleQuestionsPage({ params }: { params: Promise<{ examId: string }> }) {
@@ -38,16 +38,17 @@ export default async function SampleQuestionsPage({ params }: { params: Promise<
   const pools = await getPoolCounts(ex.id);
   const domainName = new Map(ex.config.domains.map((d) => [d.id, d.name]));
   const path = `/exams/${ex.id}/sample-questions`;
+  const label = examLabel(ex);
 
   return (
     <div className="mx-auto max-w-3xl space-y-8 px-4 py-8 sm:px-6 sm:py-10">
       <JsonLd data={graph(
         sampleQuizLd(ex, questions),
-        breadcrumbLd([{ name: 'Explore', path: '/explore' }, { name: ex.code, path: `/exams/${ex.id}` }, { name: 'Sample questions', path }]),
+        breadcrumbLd([HOME_CRUMB, { name: examLabel(ex), path: `/exams/${ex.id}` }, { name: 'Sample questions', path }]),
       )} />
 
       <Reveal className="space-y-4">
-        <Breadcrumbs items={[{ name: 'Explore', href: '/explore' }, { name: ex.code, href: `/exams/${ex.id}` }, { name: 'Sample questions' }]} />
+        <Breadcrumbs items={[{ name: HOME_CRUMB.name, href: HOME_CRUMB.path }, { name: label, href: `/exams/${ex.id}` }, { name: 'Sample questions' }]} />
         <h1 className="text-[2rem] leading-[1.08] font-semibold tracking-[-0.035em] sm:text-5xl">{sampleQuestionsTitle(ex)}</h1>
         <p className="text-lg text-muted-foreground">
           {questions.length} questions from the {ex.title} practice bank, spread across its domains. Pick your answer, then open the explanation to see why each option is right or wrong.
@@ -60,10 +61,10 @@ export default async function SampleQuestionsPage({ params }: { params: Promise<
 
       <section className="flex flex-col items-start justify-between gap-4 rounded-3xl border border-primary/25 bg-gradient-to-br from-primary/[0.08] via-banana/[0.08] to-transparent p-6 sm:flex-row sm:items-center">
         <div>
-          <h2 className="font-semibold">Practise all {pools.bank.toLocaleString('en-US')} {ex.code} questions</h2>
+          <h2 className="font-semibold">Practise all {pools.bank.toLocaleString('en-US')} {label} questions</h2>
           <p className="text-sm text-muted-foreground">Start with the free 15-question diagnostic. It shows where to focus, and your results carry over if you sign up.</p>
         </div>
-        <Button asChild variant="premium" size="xl"><Link href={`/exams/${ex.id}`}>Go to {ex.code} <ArrowRight data-icon="inline-end" /></Link></Button>
+        <Button asChild variant="premium" size="xl"><Link href={`/exams/${ex.id}`}>Go to {label} <ArrowRight data-icon="inline-end" /></Link></Button>
       </section>
     </div>
   );

@@ -2,10 +2,19 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BadgeCheck, ShieldX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { certificateShareTitle } from '@/components/seo/certificate-og';
+import { SITE_NAME } from '@/lib/site';
 import { getCertificate } from '@/server/certificates';
 
-// A result about one person: useful to whoever holds the code, not to search engines.
-export const metadata: Metadata = { title: 'Certificate verification', robots: { index: false, follow: true } };
+// A result about one person: useful to whoever holds the code, not to search engines. The share
+// title (what LinkedIn and WhatsApp show above the card) names them as "Ada L." at most.
+export async function generateMetadata({ params }: { params: Promise<{ code: string }> }): Promise<Metadata> {
+  const share = await certificateShareTitle((await params).code);
+  const robots = { index: false, follow: true };
+  if (!share) return { title: 'Certificate verification', robots };
+  const description = `Verified PrepMonkey readiness certificate: ${share.cert.scaled} on a full ${share.cert.examCode} practice exam (pass mark ${share.cert.passing}).`;
+  return { title: share.title, description, robots, openGraph: { title: share.title, description, siteName: SITE_NAME, type: 'website' } };
+}
 
 export default async function VerifyCodePage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
