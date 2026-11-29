@@ -65,7 +65,7 @@ export function useAttempt(initial: PlayerState) {
     if (ended.current) return;
     ended.current = true;
     if (message) toast.info(message);
-    router.replace(`/attempt/${initial.id}/result`);
+    router.replace(`/attempt/${initial.id}/result?done=1`);
     router.refresh();
   }, [initial.id, router]);
 

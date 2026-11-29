@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
-  ArrowLeft, ArrowRight, Bookmark, BookOpen, Check, ChevronDown, CircleHelp, Ellipsis, Flag, LayoutGrid, LogOut, Maximize, OctagonAlert, Trash2, X,
+  ArrowLeft, ArrowRight, Bookmark, BookOpen, ChevronDown, CircleHelp, Ellipsis, Flag, LayoutGrid, LogOut, Maximize, OctagonAlert, Trash2, Volume2, VolumeX,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -31,6 +31,9 @@ import { RichText } from './rich-text';
 import { SaveIndicator } from './save-indicator';
 import { useAttempt } from './use-attempt';
 import { TutorButton } from '@/components/tutor/tutor-sheet';
+import { MascotMood } from '@/components/brand/mascot-mood';
+import { isComboMilestone, reactionLine } from '@/lib/cheers';
+import { playCue, setSoundOn, useSoundOn } from '@/lib/sound';
 
 const TIME_COMMIT_MS = 30_000;
 const NO_RESPONSE: string[] = [];
@@ -43,6 +46,10 @@ export function ExamPlayer({ initial }: { initial: PlayerState }) {
   const [reportOpen, setReportOpen] = useState(false);
   const [discardOpen, setDiscardOpen] = useState(false);
   const [direction, setDirection] = useState(1);
+  // Answers right in a row during this sitting (drills only); and the combo each item was checked at.
+  const [combo, setCombo] = useState(0);
+  const [comboAt, setComboAt] = useState<Record<string, number>>({});
+  const sound = useSoundOn();
   // Server time minus device time, measured once when the attempt loads.
   const [offsetMs] = useState(() => new Date(initial.serverNow).getTime() - Date.now());
 
@@ -102,8 +109,16 @@ export function ExamPlayer({ initial }: { initial: PlayerState }) {
 
   const doCheck = useCallback(() => {
     if (!hasAnswer || revealed || check.isPending) return;
-    check.mutate({ questionId: item.id, response });
-  }, [hasAnswer, revealed, check, item.id, response]);
+    const id = item.id;
+    check.mutate({ questionId: id, response }, {
+      onSuccess: (r) => {
+        const next = r.correct ? combo + 1 : 0;
+        setCombo(next);
+        setComboAt((m) => ({ ...m, [id]: next }));
+        playCue(!r.correct ? 'wrong' : isComboMilestone(next) ? 'combo' : 'correct');
+      },
+    });
+  }, [hasAnswer, revealed, check, item.id, response, combo]);
 
   const primary = useCallback(() => {
     if (isDrill && !revealed) return doCheck();
@@ -203,6 +218,7 @@ export function ExamPlayer({ initial }: { initial: PlayerState }) {
                 <DropdownMenuItem onSelect={enterFullscreen}><Maximize /> Enter full screen</DropdownMenuItem>
               )}
               <DropdownMenuItem onSelect={() => setReportOpen(true)}><OctagonAlert /> Report this question</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setSoundOn(!sound)}>{sound ? <VolumeX /> : <Volume2 />} Sound effects: {sound ? 'on' : 'off'}</DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem variant="destructive" onSelect={() => setDiscardOpen(true)}><Trash2 /> Discard attempt</DropdownMenuItem>
             </DropdownMenuContent>
@@ -251,6 +267,21 @@ export function ExamPlayer({ initial }: { initial: PlayerState }) {
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-heading text-sm font-semibold text-muted-foreground">Question {index + 1} <span className="font-normal">of {total}</span></span>
                 {isDrill && <span className="rounded-full border border-hairline bg-wash px-2.5 py-0.5 text-xs text-muted-foreground">{item.skillName}</span>}
+                <AnimatePresence>
+                  {isDrill && combo >= 2 && (
+                    <motion.span
+                      key={combo}
+                      initial={reduceMotion ? false : { scale: 0.6, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ type: 'spring', stiffness: 500, damping: 18 }}
+                      className="rounded-full bg-gradient-brand px-2.5 py-0.5 text-xs font-semibold text-white shadow-sm"
+                      aria-live="polite"
+                    >
+                      🔥 {combo} in a row
+                    </motion.span>
+                  )}
+                </AnimatePresence>
                 <div className="ml-auto flex items-center gap-1">
                   <Button variant="ghost" size="sm" onClick={toggleFlag} aria-pressed={flagged} className={cn(flagged && 'text-cocoa dark:text-banana')}>
                     <Flag className={cn(flagged && 'fill-banana')} /> <span className="hidden sm:inline">{flagged ? 'Flagged' : 'Flag'}</span>
@@ -289,10 +320,13 @@ export function ExamPlayer({ initial }: { initial: PlayerState }) {
                     animate={{ opacity: 1, y: 0 }}
                     className={cn('glass space-y-2 rounded-3xl p-4 sm:p-5', revealed.correct ? 'border-success/40 bg-success/[0.06]' : 'border-destructive/30 bg-destructive/[0.05]')}
                   >
-                    <h3 className={cn('flex items-center gap-2 text-base font-semibold', revealed.correct ? 'text-success' : 'text-destructive')}>
-                      {revealed.correct ? <Check className="size-5" /> : <X className="size-5" />}
-                      {revealed.correct ? 'Correct!' : 'Not quite'}
-                    </h3>
+                    <div className="flex items-center gap-3">
+                      <MascotMood mood={revealed.correct ? (isComboMilestone(comboAt[item.id] ?? 0) ? 'celebrate' : 'happy') : 'oops'} className="size-12 shrink-0" />
+                      <h3 className={cn('text-base font-semibold', revealed.correct ? 'text-success' : 'text-destructive')}>
+                        <span className="sr-only">{revealed.correct ? 'Correct. ' : 'Incorrect. '}</span>
+                        {reactionLine(revealed.correct, comboAt[item.id] ?? (revealed.correct ? 1 : 0), item.id)}
+                      </h3>
+                    </div>
                     <RichText text={revealed.explanation} className="text-sm" />
                     {revealed.reference && <p className="text-xs text-muted-foreground">Reference: {revealed.reference}</p>}
                     {state.aiTutor && <div className="pt-1"><TutorButton questionId={item.id} attemptId={state.id} wasCorrect={revealed.correct} /></div>}
