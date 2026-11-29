@@ -1,4 +1,7 @@
-// Loads content/exams/* into the database.
+// Loads content/exams/* into the database. Pass exam ids to seed only those:
+//   npm run db:seed -- typescript vcs
+// Only content tables are written (exam, case_study, question, study_note), with inserts or
+// updates; user data is never touched, and questions edited in the admin area are left alone.
 //
 //   npm run db:seed              upsert every exam folder
 //   npm run db:seed -- ccdv-f    just one exam
@@ -99,11 +102,37 @@ async function seedExam(id: string) {
   console.log(`  ${config.code.padEnd(8)} ${bundle.questions.length} bank + ${bundle.imported.length} imported items, ${Object.keys(bundle.study).length} study notes → ${count} published in DB`);
 }
 
+/** Bad content stops the seed; everything else (a dropped connection, a timeout) is worth another go. */
+const isContentError = (err: unknown) => err instanceof Error && err.message.startsWith('Study note problems');
+const ATTEMPTS = 3;
+
+async function seedWithRetry(id: string): Promise<boolean> {
+  for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
+    try {
+      await seedExam(id);
+      return true;
+    } catch (err) {
+      if (isContentError(err)) throw err;
+      const cause = err instanceof Error && err.cause instanceof Error ? err.cause.message : '';
+      const reason = cause || (err instanceof Error && !err.message.startsWith('Failed query') ? err.message.split('\n')[0] : 'the database connection dropped or refused the query');
+      console.warn(`  ${id}: attempt ${attempt} of ${ATTEMPTS} failed (${reason.slice(0, 160)})`);
+      // Every write is an insert-or-update, so running the whole exam again is safe.
+      if (attempt < ATTEMPTS) await new Promise((r) => setTimeout(r, 2_000 * attempt));
+    }
+  }
+  return false;
+}
+
 async function main() {
-  const only = process.argv[2];
-  const ids = only ? [only] : loadAllExams().map((b) => b.config.id);
+  const only = process.argv.slice(2);
+  const ids = only.length ? only : loadAllExams().map((b) => b.config.id);
   console.log(`Seeding ${ids.length} exam(s) into ${usingPglite() ? 'local PGlite' : 'Neon'}:`);
-  for (const id of ids) await seedExam(id);
+  const failed: string[] = [];
+  for (const id of ids) if (!(await seedWithRetry(id))) failed.push(id);
+  if (failed.length) {
+    console.error(`\nNot seeded after ${ATTEMPTS} tries: ${failed.join(', ')}. Run again with: npm run db:seed -- ${failed.join(' ')}`);
+    process.exit(1);
+  }
   process.exit(0);
 }
 
