@@ -1,8 +1,6 @@
 import { BookOpenCheck, Gauge, Timer } from 'lucide-react';
 import { MascotFace } from '@/components/brand/mascot-face';
 import { Logo } from '@/components/brand/logo';
-import { serif } from '@/lib/fonts';
-import { cn } from '@/lib/utils';
 
 const POINTS = [
   { icon: Timer, text: 'Mocks with the official blueprint, timer and scoring' },
@@ -36,7 +34,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <p className="mt-8 text-5xl leading-[1.02] font-semibold tracking-[-0.045em]">
             Prep like it&apos;s
             <br />
-            <span className={cn(serif.className, 'text-ember pr-2 text-[1.08em] font-normal tracking-[-0.02em]')}>exam day.</span>
+            <span className="text-primary">exam day.</span>
           </p>
           <ul className="mt-8 space-y-3">
             {POINTS.map((p) => (

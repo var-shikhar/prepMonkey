@@ -10,7 +10,6 @@ import { StartButton } from '@/components/results/start-button';
 import { Button } from '@/components/ui/button';
 import { KINDS } from '@/lib/attempt-kinds';
 import { daysUntil } from '@/lib/dates';
-import { serif } from '@/lib/fonts';
 import { cn } from '@/lib/utils';
 import { getMyExams, type DashboardExam } from '@/server/analytics';
 import { getActiveAttempts, listAttempts } from '@/server/attempts';
@@ -77,7 +76,7 @@ export default async function DashboardPage() {
           </p>
           <h1 className="mt-2 text-[2.1rem] leading-[1.05] font-semibold tracking-[-0.04em] sm:text-5xl">
             {greeting(profile.timezone)},{' '}
-            <span className={cn(serif.className, 'text-ember pr-1 font-normal tracking-[-0.01em]')}>{firstName || 'there'}.</span>
+            <span className="text-primary">{firstName || 'there'}.</span>
           </h1>
         </div>
         {user.isAnonymous && (

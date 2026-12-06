@@ -10,7 +10,6 @@ import { StartButton } from '@/components/results/start-button';
 import { Button } from '@/components/ui/button';
 import { KINDS } from '@/lib/attempt-kinds';
 import type { ResultState } from '@/lib/dto';
-import { serif } from '@/lib/fonts';
 import { cn } from '@/lib/utils';
 import { getResult } from '@/server/attempts';
 import { AppError } from '@/server/errors';
@@ -185,9 +184,9 @@ export default async function ResultPage({ params, searchParams }: { params: Pro
   );
 }
 
-/** The serif, ember-tinted words a headline leans on. */
+/** The words a headline leans on, in the accent colour. */
 function Accent({ children }: { children: React.ReactNode }) {
-  return <span className={cn(serif.className, 'text-ember pr-1 font-normal tracking-[-0.01em]')}>{children}</span>;
+  return <span className="text-primary">{children}</span>;
 }
 
 function Stat({ icon: Icon, label, value }: { icon: React.ComponentType<{ className?: string }>; label: string; value: string }) {

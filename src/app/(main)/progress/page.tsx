@@ -9,7 +9,6 @@ import { Reveal } from '@/components/common/reveal';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { KINDS } from '@/lib/attempt-kinds';
-import { serif } from '@/lib/fonts';
 import { cn } from '@/lib/utils';
 import { getProgressData } from '@/server/analytics';
 import { listAttempts } from '@/server/attempts';
@@ -176,9 +175,9 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
   );
 }
 
-/** The serif, ember-tinted words a headline leans on. */
+/** The words a headline leans on, in the accent colour. */
 function Accent({ children }: { children: React.ReactNode }) {
-  return <span className={cn(serif.className, 'text-ember pr-1 font-normal tracking-[-0.01em]')}>{children}</span>;
+  return <span className="text-primary">{children}</span>;
 }
 
 function Tile({ label, value, hint }: { label: string; value: string; hint?: string }) {

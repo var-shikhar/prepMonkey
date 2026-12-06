@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import {
-  AnimatePresence, MotionConfig, motion, useInView, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue,
+  AnimatePresence, MotionConfig, motion, useInView,
 } from 'motion/react';
 import { BookOpenCheck, CalendarClock, Check, Clock, Flame, Gauge, MessagesSquare, X, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -38,153 +38,47 @@ const STORIES: { kind: Kind; icon: LucideIcon; eyebrow: string; title: string; b
 ];
 
 /**
- * "How it works" as a horizontal journey. On wide screens the section pins and
- * vertical scrolling slides a row of cards sideways; inside each card the big
- * step number, the copy and the demo drift at different speeds (parallax).
- * Each demo starts the first time its card arrives. Phones get a simple vertical list instead.
+ * "How it works" as five numbered steps. Each is a row: the step and its copy on
+ * the left, a small working demo on the right (stacked on phones). The page
+ * scrolls normally; each demo plays once, the first time it comes into view.
  */
 export function FeatureStories() {
   return (
     <MotionConfig reducedMotion="user">
-      <div className="hidden lg:block"><HorizontalStories /></div>
-      <div className="space-y-14 lg:hidden">
-        {STORIES.map((s) => <StackedStory key={s.kind} story={s} />)}
-      </div>
+      <ol className="divide-y border-y">
+        {STORIES.map((s, i) => <Step key={s.kind} story={s} index={i} />)}
+      </ol>
     </MotionConfig>
   );
 }
 
-const N = STORIES.length;
-
-function HorizontalStories() {
-  const sectionRef = useRef<HTMLDivElement>(null);
-  const viewportRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const [distance, setDistance] = useState(0);
-  const [active, setActive] = useState(0);
-  const [reached, setReached] = useState(0);
-
-  // How far the track must slide so the last card ends where the first began.
-  useEffect(() => {
-    const track = trackRef.current;
-    const viewport = viewportRef.current;
-    if (!track || !viewport) return;
-    const measure = () => setDistance(Math.max(0, track.scrollWidth - viewport.clientWidth));
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(track);
-    ro.observe(viewport);
-    return () => ro.disconnect();
-  }, []);
-
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end end'] });
-  const p = useSpring(scrollYProgress, { stiffness: 110, damping: 28, restDelta: 0.0005 });
-  const x = useTransform(p, (v) => -v * distance);
-  useMotionValueEvent(p, 'change', (v) => {
-    const i = Math.min(N - 1, Math.max(0, Math.round(v * (N - 1))));
-    setActive(i);
-    setReached((r) => Math.max(r, i));
-  });
-
-  return (
-    <div ref={sectionRef} className="relative" style={{ height: `${N * 70 + 30}vh` }}>
-      <div ref={viewportRef} className="sticky top-14 flex h-[calc(100svh-3.5rem)] flex-col justify-center overflow-hidden">
-
-        <motion.div ref={trackRef} style={{ x }} className="flex w-max gap-8 px-[calc((100vw-min(66rem,80vw))/2)]">
-          {STORIES.map((s, i) => (
-            <HorizontalCard key={s.kind} story={s} index={i} p={p} active={active === i} mounted={i <= reached} />
-          ))}
-        </motion.div>
-
-        <div className="mx-auto mt-10 flex w-full max-w-[min(66rem,80vw)] items-center gap-5">
-          <span className="font-mono text-xs text-muted-foreground tabular-nums">0{active + 1} <span className="opacity-50">/ 0{N}</span></span>
-          <div className="h-px flex-1 bg-border">
-            <motion.div className="bg-gradient-brand h-full origin-left" style={{ scaleX: p }} />
-          </div>
-          <div className="flex gap-1.5">
-            {STORIES.map((s, i) => (
-              <span key={s.kind} className={cn('h-1.5 rounded-full transition-all duration-500', i === active ? 'w-6 bg-primary' : 'w-1.5 bg-hairline-strong')} />
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function HorizontalCard({ story, index, p, active, mounted }: {
-  story: (typeof STORIES)[number]; index: number; p: MotionValue<number>; active: boolean; mounted: boolean;
-}) {
-  // -1 when the card is one step to the right, 0 when centred, 1 when one step past.
-  const local = useTransform(p, (v) => v * (N - 1) - index);
-  const numberX = useTransform(local, (l) => l * -140);
-  const copyX = useTransform(local, (l) => l * -40);
-  const demoX = useTransform(local, (l) => l * 70);
-  const tilt = useTransform(local, (l) => Math.max(-6, Math.min(6, l * -6)));
+function Step({ story, index }: { story: (typeof STORIES)[number]; index: number }) {
   const Icon = story.icon;
-
   return (
-    <motion.article
-      style={{ rotateY: tilt, transformPerspective: 1400 }}
-      className={cn(
-        'glass relative grid h-[min(32rem,62svh)] w-[min(66rem,80vw)] shrink-0 grid-cols-[1fr_1.15fr] gap-10 overflow-hidden rounded-[2rem] p-10 transition-[border-color] duration-500',
-        active && 'border-primary/25',
-      )}
-    >
-      <div aria-hidden className={cn('absolute -bottom-32 -left-24 size-96 rounded-full bg-primary/20 blur-3xl transition-opacity duration-700', active ? 'opacity-100' : 'opacity-0')} />
-      <motion.span
-        aria-hidden
-        style={{ x: numberX }}
-        className="pointer-events-none absolute -top-6 left-6 font-heading text-[11rem] leading-none font-semibold tracking-[-0.06em] text-foreground/[0.05]"
-      >
-        0{index + 1}
-      </motion.span>
-      <motion.div style={{ x: copyX }} className="relative flex flex-col justify-end">
-        <div className="flex items-center gap-2 text-sm font-semibold text-primary">
-          <span className="grid size-8 place-items-center rounded-xl border border-primary/25 bg-primary/10"><Icon className="size-4" /></span>
+    <li className="grid gap-8 py-12 lg:grid-cols-[3rem_1fr_1.15fr] lg:gap-12 lg:py-16">
+      <span className="font-mono text-sm text-muted-foreground tabular-nums lg:pt-1">{String(index + 1).padStart(2, '0')}</span>
+      <div className="space-y-3 lg:max-w-md">
+        <div className="flex items-center gap-2 text-sm font-medium text-primary">
+          <Icon className="size-4" aria-hidden />
           {story.eyebrow}
         </div>
-        <h3 className="mt-4 text-4xl leading-[1.05] font-semibold tracking-[-0.035em] text-balance">{story.title}</h3>
-        <p className="mt-4 max-w-sm text-muted-foreground">{story.body}</p>
-      </motion.div>
-      <motion.div style={{ x: demoX }} className="relative min-h-0">
-        <div className="h-full overflow-hidden rounded-2xl border border-hairline bg-inset p-6">
-          {mounted && <Demo kind={story.kind} />}
-        </div>
-      </motion.div>
-    </motion.article>
-  );
-}
-
-function StackedStory({ story }: { story: (typeof STORIES)[number] }) {
-  const Icon = story.icon;
-  return (
-    <div className="space-y-3">
-      <div className="flex items-center gap-2 text-sm font-semibold text-primary">
-        <span className="grid size-8 place-items-center rounded-xl border border-primary/25 bg-primary/10"><Icon className="size-4" /></span>
-        {story.eyebrow}
+        <h3 className="text-2xl font-semibold tracking-[-0.03em] text-balance sm:text-3xl">{story.title}</h3>
+        <p className="text-muted-foreground">{story.body}</p>
       </div>
-      <h3 className="text-2xl font-semibold tracking-[-0.03em] text-balance sm:text-3xl">{story.title}</h3>
-      <p className="max-w-md text-muted-foreground">{story.body}</p>
-      <div className="pt-4"><InlineDemo kind={story.kind} /></div>
-    </div>
+      <InlineDemo kind={story.kind} />
+    </li>
   );
 }
 
-/** The phone layout's demo: mounted once it scrolls into view, so its animation plays where it is seen. */
+/** A step's demo: mounted once it scrolls into view, so its animation plays where it is seen. */
 function InlineDemo({ kind }: { kind: Kind }) {
   const ref = useRef<HTMLDivElement>(null);
   const seen = useInView(ref, { once: true, margin: '0px 0px -25% 0px' });
-  return <div ref={ref} className="h-[22rem]"><Panel>{seen && <Demo kind={kind} />}</Panel></div>;
+  return <div ref={ref} className="h-[20rem]"><Panel>{seen && <Demo kind={kind} />}</Panel></div>;
 }
 
 function Panel({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="relative h-full">
-      <div aria-hidden className="absolute inset-x-10 -bottom-6 top-10 -z-10 rounded-full bg-primary/20 blur-3xl" />
-      <div className="glass h-full overflow-hidden rounded-3xl p-6 backdrop-blur-xl">{children}</div>
-    </div>
-  );
+  return <div className="h-full overflow-hidden rounded-2xl border bg-card p-6">{children}</div>;
 }
 
 function Demo({ kind }: { kind: Kind }) {

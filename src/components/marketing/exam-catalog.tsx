@@ -36,9 +36,9 @@ export function ExamCatalog({ exams, limit = 9 }: { exams: ExamCardData[]; limit
                   role="tab"
                   aria-selected={tab === t.id}
                   onClick={() => { setTab(t.id); setExpanded(false); }}
-                  className={cn('relative shrink-0 rounded-full px-4 py-1.5 text-sm font-medium transition-colors', tab === t.id ? 'text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}
+                  className={cn('relative shrink-0 rounded-full px-4 py-1.5 text-sm font-medium transition-colors', tab === t.id ? 'text-background' : 'text-muted-foreground hover:text-foreground')}
                 >
-                  {tab === t.id && <motion.span layoutId="pill" className="bg-gradient-brand absolute inset-0 rounded-full shadow-glow" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
+                  {tab === t.id && <motion.span layoutId="pill" className="absolute inset-0 rounded-full bg-foreground" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
                   <span className="relative">{t.label} <span className="opacity-70">{count}</span></span>
                 </button>
               );
@@ -68,7 +68,7 @@ export function ExamCatalog({ exams, limit = 9 }: { exams: ExamCardData[]; limit
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
-            className="glass rounded-full px-5 py-2.5 text-sm font-medium transition hover:border-primary/40"
+            className="rounded-full border px-5 py-2.5 text-sm font-medium transition hover:bg-wash"
           >
             {expanded ? 'Show fewer' : `Show all ${inTab.length} exams`}
           </button>

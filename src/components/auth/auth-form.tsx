@@ -12,9 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Spinner } from '@/components/ui/spinner';
 import { authClient, signIn, signUp } from '@/lib/auth-client';
-import { serif } from '@/lib/fonts';
 import { safeRedirectPath } from '@/lib/safe-redirect';
-import { cn } from '@/lib/utils';
 
 type Mode = 'sign-in' | 'sign-up';
 
@@ -95,7 +93,7 @@ export function AuthForm({ mode, next, providers, isGuest }: { mode: Mode; next?
         <div className="mb-7 space-y-2 text-center">
           <MascotMark className="mx-auto size-12 lg:hidden" />
           <h1 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.035em] sm:text-3xl">
-            {copy.title} <span className={cn(serif.className, 'text-ember pr-1 font-normal tracking-[-0.01em]')}>{copy.accent}</span>
+            {copy.title} <span className="text-primary">{copy.accent}</span>
           </h1>
           <p className="text-sm text-muted-foreground">{isGuest && mode === 'sign-up' ? 'Keep everything you did as a guest.' : copy.subtitle}</p>
         </div>

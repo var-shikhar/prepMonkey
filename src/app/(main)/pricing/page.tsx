@@ -1,13 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { Check, Sparkles } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { UpgradeButton } from '@/components/billing/billing-buttons';
 import { Reveal } from '@/components/common/reveal';
 import { Button } from '@/components/ui/button';
-import { serif } from '@/lib/fonts';
 import { FREE_FEATURES, PRO_FEATURES } from '@/lib/plans';
-import { cn } from '@/lib/utils';
 import { billingEnabled, getPlan, getProPrice } from '@/server/billing';
 import { getUser } from '@/server/session';
 
@@ -30,7 +28,7 @@ export default async function PricingPage() {
       <Reveal className="mx-auto max-w-2xl space-y-3 text-center">
         <p className="text-xs font-semibold tracking-[0.18em] text-primary uppercase">Pricing</p>
         <h1 className="text-[2.4rem] leading-[1.05] font-semibold tracking-[-0.04em] sm:text-6xl">
-          Simple <span className={cn(serif.className, 'text-ember pr-1 font-normal tracking-[-0.01em]')}>pricing.</span>
+          Simple <span className="text-primary">pricing.</span>
         </h1>
         <p className="text-lg text-muted-foreground">Everything you need to prepare is free. Pro is for people who want to sit mock after mock.</p>
       </Reveal>
@@ -48,10 +46,9 @@ export default async function PricingPage() {
           </div>
         </Reveal>
 
-        <Reveal delay={0.08} className="ring-spin relative rounded-[1.75rem] p-px shadow-glow">
-          <div className="relative flex h-full flex-col overflow-hidden rounded-[calc(1.75rem-1px)] bg-raised p-7">
-          <div aria-hidden className="pointer-events-none absolute -top-20 -right-20 size-56 rounded-full bg-primary/20 blur-3xl" />
-          <h2 className="relative flex items-center gap-2 text-lg font-semibold"><Sparkles className="size-4 text-primary" /> Pro</h2>
+        <Reveal delay={0.08} className="relative rounded-[1.75rem] border-2 border-primary bg-card">
+          <div className="relative flex h-full flex-col p-7">
+          <h2 className="relative text-lg font-semibold">Pro</h2>
           {fmt ? (
             <>
               <p className="relative mt-1 font-heading text-4xl font-semibold tracking-[-0.03em]">{fmt}</p>

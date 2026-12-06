@@ -32,17 +32,12 @@ export function SubjectMarquee({ items }: { items: Item[] }) {
                   <Link
                     href={it.href}
                     tabIndex={copy === 1 ? -1 : undefined}
-                    className="glass group flex items-center gap-3.5 rounded-2xl py-3 pr-6 pl-3 transition duration-300 hover:-translate-y-0.5 hover:border-primary/40"
+                    className="glass group flex items-center gap-3.5 rounded-2xl py-3 pr-6 pl-3 transition duration-300 hover:-translate-y-0.5 hover:border-hairline-strong"
                   >
-                    <span
-                      className="grid size-11 shrink-0 place-items-center rounded-xl font-mono text-[0.65rem] font-bold tracking-tight text-white shadow-sm"
-                      style={{ background: `linear-gradient(135deg, ${it.accent ?? '#ea7a1f'}, oklch(0.42 0.09 45))` }}
-                    >
-                      {it.code.split('-')[0].slice(0, 4)}
-                    </span>
+                    <span aria-hidden className="h-9 w-1.5 shrink-0 rounded-full" style={{ background: it.accent ?? 'var(--primary)' }} />
                     <span className="leading-tight">
                       <span className="block font-heading text-base font-semibold whitespace-nowrap transition-colors group-hover:text-primary">{it.label}</span>
-                      <span className="mt-0.5 block text-xs text-muted-foreground">{it.kind}</span>
+                      <span className="mt-0.5 block text-xs text-muted-foreground"><span className="font-mono">{it.code}</span> · {it.kind}</span>
                     </span>
                   </Link>
                 </li>
