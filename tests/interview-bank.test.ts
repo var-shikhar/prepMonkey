@@ -27,10 +27,12 @@ vi.mock('@/server/ai/client', () => ({
 }));
 
 const { db } = await import('@/db');
-const { interview, interviewPrompt, profile, user } = await import('@/db/schema');
+const { exam, interview, interviewExperience, interviewPrompt, profile, question, studyNote, user } = await import('@/db/schema');
 const { eq } = await import('drizzle-orm');
 const { loadInterviewPrompts } = await import('@/lib/content/interview-prompts');
 const interviews = await import('@/server/ai/interviews');
+const brief = await import('@/server/ai/interview-brief');
+const { loadExamBundle } = await import('@/lib/content/load');
 
 const prompts = loadInterviewPrompts();
 
@@ -81,5 +83,38 @@ describe('AI interviewer with the bank', () => {
     const rows = await db.select({ id: interview.id, promptIds: interview.promptIds }).from(interview);
     expect(rows.find((r) => r.id === a.id)!.promptIds).toEqual([]);
     expect(rows.find((r) => r.id === b.id)!.promptIds).toEqual([]);
+  });
+});
+
+describe('interview brief from existing resources', () => {
+  test('a bank question without notes borrows linked quiz explanations and the skill\'s docs', async () => {
+    const { config } = loadExamBundle('react');
+    await db.insert(exam).values({ id: 'react', code: 'REACT', title: 'React Interview Mock', category: 'interview', config });
+    const skill = config.skills[0]!.id;
+    await db.insert(studyNote).values({ examId: 'react', skillId: skill, content: { summary: 's', points: ['p'], docs: [{ title: 'React docs: Thinking in React', url: 'https://react.dev/learn/thinking-in-react' }] } });
+    await db.insert(question).values({
+      id: 'q-link-1', examId: 'react', domain: 1, skill, difficulty: 1, type: 'single', select: 1, stem: 'What is React?',
+      options: [{ id: 'A', correct: true, text: 'A UI library' }, { id: 'B', correct: false, text: 'A database' }],
+      explanation: 'A strong answer covers three points: a UI library, declarative components and one-way data flow.',
+      reference: 'https://react.dev/learn', provenance: 'interview:rx-what-is-react',
+    });
+    const bare = prompts.find((p) => p.id === 'rx-what-is-react')!;
+    expect(bare.keyPoints).toEqual([]);
+    const [enriched] = await brief.enrichPrompts([{ ...bare, roleLevel: bare.roleLevel as 1 }]);
+    expect(enriched!.keyPoints).toEqual(['A strong answer covers three points: a UI library, declarative components and one-way data flow.']);
+    expect(enriched!.sources!.map((x) => x.url)).toEqual(['https://react.dev/learn/thinking-in-react', 'https://react.dev/learn']);
+    // A prompt that already has its own notes and sources keeps them.
+    const rag = prompts.find((p) => p.id.startsWith('rag-'))!;
+    const [same] = await brief.enrichPrompts([{ ...rag, roleLevel: rag.roleLevel as 1 }]);
+    expect(same!.keyPoints).toEqual(rag.keyPoints);
+  });
+
+  test('approved learner interview experiences feed reported questions; pending ones do not', async () => {
+    await db.insert(interviewExperience).values([
+      { examId: 'react', role: 'Frontend engineer', level: 'mid', questions: ['How does useEffect cleanup work?', 'Explain reconciliation'], status: 'approved', reviewedAt: new Date() },
+      { examId: 'react', role: 'Frontend engineer', level: 'mid', questions: ['Unreviewed question from a pending post'], status: 'pending' },
+    ]);
+    expect(await brief.learnerReportedQuestions(['react', 'javascript'])).toEqual(['How does useEffect cleanup work?', 'Explain reconciliation']);
+    expect(await brief.learnerReportedQuestions([])).toEqual([]);
   });
 });

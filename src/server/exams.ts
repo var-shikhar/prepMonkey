@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { caseStudy, exam, question, studyNote } from '@/db/schema';
@@ -9,10 +10,26 @@ import { cached } from './cache';
 export type ExamRow = typeof exam.$inferSelect;
 export type QuestionRow = typeof question.$inferSelect;
 
-export const getExam = (examId: string): Promise<ExamRow | null> => cached(`catalog:exam:${examId}`, async () => {
+/**
+ * Which exams are visible, read fresh (once per request): the catalogue below is cached per server
+ * instance, and an admin hiding a course only clears the instance that handled the click. Without
+ * this, other instances kept showing a hidden course for up to the cache TTL.
+ */
+const visibility = cache(async (): Promise<Map<string, boolean>> => {
+  const rows = await db.select({ id: exam.id, published: exam.isPublished }).from(exam);
+  return new Map(rows.map((r) => [r.id, r.published]));
+});
+
+const cachedExam = (examId: string) => cached(`catalog:exam:${examId}`, async () => {
   const [row] = await db.select().from(exam).where(eq(exam.id, examId)).limit(1);
   return row ?? null;
 });
+
+export async function getExam(examId: string): Promise<ExamRow | null> {
+  const [row, visible] = await Promise.all([cachedExam(examId), visibility()]);
+  if (!row) return null;
+  return { ...row, isPublished: visible.get(examId) ?? row.isPublished };
+}
 
 export interface ExamCard {
   id: string;
@@ -30,7 +47,13 @@ export interface ExamCard {
   isFree: boolean;
 }
 
-export const listExams = (): Promise<ExamCard[]> => cached('catalog:exams', async () => {
+export async function listExams(): Promise<ExamCard[]> {
+  const [all, visible] = await Promise.all([cachedExamCards(), visibility()]);
+  return all.filter((e) => visible.get(e.id) ?? false);
+}
+
+/** Every exam's card, hidden ones included; listExams filters by fresh visibility. */
+const cachedExamCards = (): Promise<ExamCard[]> => cached('catalog:exam-cards', async () => {
   const rows = await db
     .select({
       id: exam.id, code: exam.code, title: exam.title, vendor: exam.vendor, category: exam.category, meta: exam.meta,
@@ -39,7 +62,6 @@ export const listExams = (): Promise<ExamCard[]> => cached('catalog:exams', asyn
       questionCount: sql<number>`(select count(*)::int from ${question} q where q.exam_id = "exam"."id" and q.status = 'published')`,
     })
     .from(exam)
-    .where(eq(exam.isPublished, true))
     .orderBy(asc(exam.sortOrder), asc(exam.title));
   return rows.map(({ config, ...r }) => ({
     ...r,
