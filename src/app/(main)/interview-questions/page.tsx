@@ -1,11 +1,10 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { ArrowRight, BookOpen, Clock, FileQuestion } from 'lucide-react';
 import { Reveal } from '@/components/common/reveal';
 import { Breadcrumbs } from '@/components/seo/breadcrumbs';
 import { JsonLd } from '@/components/seo/json-ld';
+import { TopicGrid } from '@/components/seo/topic-grid';
 import { breadcrumbLd, collectionLd, examSubject, graph, HOME_CRUMB, INTERVIEW_HUB_TITLE, pageOpenGraph, sampleQuestionsTitle } from '@/lib/seo';
-import { hubExams, type HubExam } from '@/server/hubs';
+import { hubExams } from '@/server/hubs';
 
 const PATH = '/interview-questions';
 const NAME = 'Interview questions';
@@ -52,41 +51,5 @@ export default async function InterviewQuestionsPage() {
       {interviews.length > 0 && <TopicGrid id="interview" title="Interview prep by topic" exams={interviews} />}
       {quizzes.length > 0 && <TopicGrid id="quizzes" title="Subject quizzes" exams={quizzes} />}
     </div>
-  );
-}
-
-function TopicGrid({ id, title, exams }: { id: string; title: string; exams: HubExam[] }) {
-  return (
-    <section aria-labelledby={id} className="space-y-4">
-      <h2 id={id} className="font-heading text-2xl font-semibold tracking-[-0.02em]">{title}</h2>
-      <ul className="grid gap-4 md:grid-cols-2">
-        {exams.map((e) => (
-          <li key={e.id} className="glass flex flex-col gap-4 rounded-3xl p-5 sm:p-6">
-            <div className="space-y-1.5">
-              <h3 className="font-heading text-xl font-semibold tracking-[-0.02em]">
-                <Link href={`/exams/${e.id}`} className="hover:text-primary">{examSubject(e)} {e.category === 'interview' ? 'interview questions' : 'quiz'}</Link>
-              </h3>
-              {e.meta.tagline && <p className="text-sm text-muted-foreground">{e.meta.tagline}</p>}
-            </div>
-            <p className="text-sm text-muted-foreground">
-              <span className="font-medium text-foreground">Covers:</span> {e.config.domains.map((d) => d.name).join(' · ')}
-            </p>
-            <div className="mt-auto flex flex-wrap gap-x-5 gap-y-2 text-sm">
-              {e.samples > 0 && (
-                <Link href={`/exams/${e.id}/sample-questions`} className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline">
-                  <FileQuestion className="size-4" /> {e.samples} questions with answers
-                </Link>
-              )}
-              <Link href={`/exams/${e.id}`} className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline">
-                <Clock className="size-4" /> {e.config.itemCount}-question mock test, {e.config.timeLimitMinutes} min <ArrowRight className="size-3.5" />
-              </Link>
-              {e.notes.length > 0 && (
-                <span className="inline-flex items-center gap-1.5 text-muted-foreground"><BookOpen className="size-4" /> {e.notes.length} study notes</span>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }

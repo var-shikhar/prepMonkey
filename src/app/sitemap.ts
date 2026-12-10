@@ -9,8 +9,8 @@ import { getSampleQuestions } from '@/server/exams';
 export const dynamic = 'force-dynamic';
 
 // Explore, Interviews and Pricing redirect visitors (and crawlers) to the landing page, so they aren't listed.
-const STATIC_PAGES = ['/', '/certifications', '/interview-questions', '/verify', '/about/scoring', '/about/privacy', '/about/terms'];
-const HUBS = new Set(['/certifications', '/interview-questions']);
+const STATIC_PAGES = ['/', '/exams', '/ai-interview-questions', '/certifications', '/interview-questions', '/verify', '/about/scoring', '/about/privacy', '/about/terms'];
+const HUBS = new Set(['/exams', '/ai-interview-questions', '/certifications', '/interview-questions']);
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages: MetadataRoute.Sitemap = STATIC_PAGES.map((p) => ({ url: siteUrl(p), changeFrequency: 'weekly', priority: p === '/' ? 1 : HUBS.has(p) ? 0.8 : 0.6 }));
