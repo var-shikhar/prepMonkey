@@ -250,7 +250,7 @@ function UpNext({ active, exams, primary, plan }: {
     progress = a.itemCount ? Math.round((a.answered / a.itemCount) * 100) : 0;
     action = <Button asChild variant="premium" size="xl"><Link href={`/attempt/${a.id}`}><Play data-icon="inline-start" />Resume</Link></Button>;
   } else if (plan && nextTask) {
-    eyebrow = `Today's plan · ${plan.examCode}`;
+    eyebrow = `Up next · ${plan.examCode}`; // the full day's list is the "Today's plan" card beside it
     title = nextTask.label;
     body = `${nextTask.detail} About ${nextTask.minutes} minutes.`;
     action = <PlanTaskButton examId={plan.examId} task={nextTask} size="xl" variant="premium" label="Start now" />;

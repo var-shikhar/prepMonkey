@@ -22,7 +22,7 @@ export function LeagueCard({ current, last }: { current: LeagueView | null; last
     <Link href="/leaderboard?scope=league" className="glass group flex items-center gap-4 rounded-3xl p-5 transition hover:border-primary/40">
       <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary/12 text-2xl" aria-hidden>{l.emoji}</span>
       <span className="min-w-0 flex-1">
-        <span className="block text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">{l.name} league{current ? ` · ${timeLeft(current.week)} left` : ''}</span>
+        <span className="block text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">Weekly league · {l.name}{current ? ` · ${timeLeft(current.week)} left` : ''}</span>
         <span className="block font-heading font-semibold">{line}</span>
         {last && !current && <span className="block text-xs text-muted-foreground">Last week: {last.outcome === 'promoted' ? 'promoted 🎉' : last.outcome === 'demoted' ? 'moved down' : 'stayed'} (#{last.rank} of {last.size})</span>}
       </span>
