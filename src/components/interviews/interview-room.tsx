@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowUp, ChevronDown, Flag, RotateCcw, Sparkles } from 'lucide-react';
+import { ArrowUp, ChevronDown, ExternalLink, Flag, RotateCcw, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { LogoMark } from '@/components/brand/logo';
 import { RichText } from '@/components/player/rich-text';
@@ -180,6 +180,31 @@ function InterviewReportView({ data }: { data: InterviewData }) {
           <ul className="list-disc space-y-1.5 pl-5 text-sm">{r.improvements.map((s) => <li key={s}>{s}</li>)}</ul>
         </section>
       </div>
+
+      {r.references?.length ? (
+        <section className="glass space-y-3 rounded-3xl p-5">
+          <div>
+            <h2 className="font-semibold">Check your answers</h2>
+            <p className="text-sm text-muted-foreground">These were real interview questions. Read what a strong answer draws on.</p>
+          </div>
+          <ul className="space-y-3">
+            {r.references.map((ref) => (
+              <li key={ref.question} className="space-y-1">
+                <p className="text-sm font-medium">{ref.question}</p>
+                <ul className="space-y-0.5">
+                  {ref.sources.map((src) => (
+                    <li key={src.url}>
+                      <a href={src.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
+                        {src.title} <ExternalLink className="size-3" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section className="glass rounded-3xl">
         <button type="button" onClick={() => setShowTranscript((v) => !v)} className="flex w-full items-center justify-between p-5 text-left font-semibold">
