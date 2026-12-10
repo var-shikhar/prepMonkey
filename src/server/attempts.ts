@@ -71,7 +71,8 @@ const secondsPerItem = (cfg: ExamConfig) => (cfg.timeLimitMinutes * 60) / cfg.it
 
 export async function startAttempt(userId: string, userName: string, input: StartInput): Promise<{ id: string }> {
   const ex = await getExam(input.examId);
-  if (!ex || !ex.isPublished) throw notFound('That exam');
+  if (!ex) throw notFound('That exam');
+  if (!ex.isPublished) throw courseHidden();
   const cfg = ex.config;
 
   const [active] = await db.select({ id: attempt.id, kind: attempt.kind }).from(attempt)
@@ -258,6 +259,7 @@ export async function getPlayerState(userId: string, attemptId: string): Promise
   const a = await settleIfExpired(await loadOwned(userId, attemptId));
   if (a.status !== 'active') return { finished: true, id: a.id };
   const ex = (await getExam(a.examId))!;
+  if (!ex.isPublished) throw courseHidden();
   const cfg = ex.config;
   const names = nameMaps(cfg);
   const [questions, saved] = await Promise.all([
@@ -306,6 +308,21 @@ export async function getPlayerState(userId: string, attemptId: string): Promise
 
 // ---------------------------------------------------------------- progress
 
+/** A course an admin hid: its attempts are frozen (kept, not playable) until it is shown again. */
+const courseHidden = () => new AppError('This course has been taken down for now. Your progress is saved. Find a similar course in Explore.', 410, 'COURSE_HIDDEN');
+
+/** The hidden course behind one of this learner's attempts, for the "taken down" notice. */
+export async function getHiddenCourseFor(userId: string, attemptId: string) {
+  const a = await loadOwned(userId, attemptId);
+  const ex = await getExam(a.examId);
+  return ex && !ex.isPublished ? { code: ex.code, title: ex.title } : null;
+}
+
+async function assertCourseOpen(examId: string) {
+  const ex = await getExam(examId);
+  if (ex && !ex.isPublished) throw courseHidden();
+}
+
 async function loadActive(userId: string, attemptId: string): Promise<AttemptRow> {
   const a = await loadOwned(userId, attemptId);
   if (a.status !== 'active') throw new AppError('This attempt has already ended.', 409, 'ENDED', { status: a.status });
@@ -313,6 +330,7 @@ async function loadActive(userId: string, attemptId: string): Promise<AttemptRow
     await finalize(a, { timedOut: true });
     throw new AppError("Time's up. Your answers were submitted.", 409, 'TIME_UP');
   }
+  await assertCourseOpen(a.examId);
   return a;
 }
 
@@ -542,7 +560,7 @@ export async function getActiveAttempts(userId: string) {
       current: attempt.current, itemIds: attempt.itemIds, responses: attempt.responses, deadline: attempt.deadline, startedAt: attempt.startedAt,
     })
     .from(attempt)
-    .innerJoin(examTable, eq(examTable.id, attempt.examId))
+    .innerJoin(examTable, and(eq(examTable.id, attempt.examId), eq(examTable.isPublished, true)))
     .where(and(eq(attempt.userId, userId), eq(attempt.status, 'active')))
     .orderBy(desc(attempt.startedAt));
   const live = [];

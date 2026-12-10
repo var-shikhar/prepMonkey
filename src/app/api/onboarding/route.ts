@@ -13,6 +13,8 @@ const validZone = (tz?: string) => {
 
 export const POST = route(async ({ req, user }) => {
   const input = await parseBody(req, onboardingSchema);
+  // A hidden course can't become anyone's main course.
+  if (input.examId && !(await getExam(input.examId))?.isPublished) input.examId = undefined;
   await getOrCreateProfile(user.id);
   await db.update(profile).set({
     focus: input.focus,
@@ -22,7 +24,7 @@ export const POST = route(async ({ req, user }) => {
     ...(input.examId ? { primaryExamId: input.examId } : {}),
   }).where(eq(profile.userId, user.id));
 
-  if (input.examId && (await getExam(input.examId))) {
+  if (input.examId) {
     await ensureEnrollment(user.id, input.examId);
     if (input.targetDate !== undefined) {
       await db.update(enrollment).set({ targetDate: input.targetDate ?? null })

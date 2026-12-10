@@ -2,7 +2,7 @@ import 'server-only';
 import { cache } from 'react';
 import { and, asc, count, desc, eq, ilike, inArray, or, sql } from 'drizzle-orm';
 import { db } from '@/db';
-import { exam, question, questionReport, user, type QuestionPool, type QuestionStatus, type Role } from '@/db/schema';
+import { exam, profile, question, questionReport, user, type QuestionPool, type QuestionStatus, type Role } from '@/db/schema';
 import { convertUdemyCsv, parseCsv } from '@/lib/content/csv';
 import { validateQuestion } from '@/lib/content/validate';
 import type { Question } from '@/lib/engine';
@@ -133,12 +133,25 @@ export async function listUsers(search?: string) {
     ? or(ilike(user.email, `%${search.trim()}%`), ilike(user.name, `%${search.trim()}%`))
     : undefined;
   const rows = await db
-    .select({ id: user.id, name: user.name, email: user.email, role: user.role, isAnonymous: user.isAnonymous, createdAt: user.createdAt })
+    .select({
+      id: user.id, name: user.name, email: user.email, role: user.role, isAnonymous: user.isAnonymous, createdAt: user.createdAt,
+      interviewAccess: sql<boolean>`coalesce(${profile.interviewAccess}, false)`,
+    })
     .from(user)
+    .leftJoin(profile, eq(profile.userId, user.id))
     .where(where ? and(where, sql`coalesce(${user.isAnonymous}, false) = false`) : sql`coalesce(${user.isAnonymous}, false) = false`)
     .orderBy(desc(user.createdAt))
     .limit(100);
   return rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() }));
+}
+
+/** Switch AI mock interviews on or off for one learner (admins always have them). */
+export async function setInterviewAccess(userId: string, on: boolean) {
+  const [found] = await db.select({ id: user.id }).from(user).where(eq(user.id, userId)).limit(1);
+  if (!found) throw notFound('That user');
+  await db.insert(profile).values({ userId, interviewAccess: on })
+    .onConflictDoUpdate({ target: profile.userId, set: { interviewAccess: on, updatedAt: new Date() } });
+  return { id: userId, interviewAccess: on };
 }
 
 export async function setUserRole(actorId: string, userId: string, role: Role) {

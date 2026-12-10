@@ -48,10 +48,10 @@ export async function plannerLimits(userId: string): Promise<PlannerLimits> {
 async function assertWithinLimits(userId: string, setup: Pick<PlanSetup, 'subjects' | 'startDate' | 'targetDate'>) {
   const limits = await plannerLimits(userId);
   if (setup.subjects.length > limits.maxSubjects) {
-    throw new AppError(`Free plans cover up to ${limits.maxSubjects} subjects. Upgrade to Pro to plan up to 8 together.`, 402, 'UPGRADE');
+    throw new AppError(`Plans cover up to ${limits.maxSubjects} subjects.`, 402, 'UPGRADE');
   }
   if (daysBetween(setup.startDate, setup.targetDate) > limits.maxDays) {
-    throw new AppError(`Free plans run for up to ${limits.maxDays / 7} weeks. Pick an earlier target date, or upgrade to Pro for plans up to a year.`, 402, 'UPGRADE');
+    throw new AppError(`Plans run for up to ${limits.maxDays / 7} weeks. Pick an earlier target date.`, 402, 'UPGRADE');
   }
 }
 

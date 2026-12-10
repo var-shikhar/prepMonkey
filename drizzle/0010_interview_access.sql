@@ -1,0 +1,1 @@
+ALTER TABLE "profile" ADD COLUMN "interview_access" boolean DEFAULT false NOT NULL;

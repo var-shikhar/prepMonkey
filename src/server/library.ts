@@ -33,7 +33,7 @@ export async function listBookmarks(userId: string, examId?: string) {
     .select({ b: bookmark, q: question, examCode: exam.code, examTitle: exam.title, config: exam.config })
     .from(bookmark)
     .innerJoin(question, eq(question.id, bookmark.questionId))
-    .innerJoin(exam, eq(exam.id, bookmark.examId))
+    .innerJoin(exam, and(eq(exam.id, bookmark.examId), eq(exam.isPublished, true)))
     .where(and(...where))
     .orderBy(desc(bookmark.updatedAt));
   return rows.map(({ b, q, examCode, examTitle, config }) => ({

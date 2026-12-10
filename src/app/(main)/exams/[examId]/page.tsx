@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation';
 import { cache, Suspense } from 'react';
 import { ArrowRight, CalendarClock, ChevronRight, Clock, ExternalLink, FileQuestion, Layers, Play, Target, Trophy } from 'lucide-react';
 import { MascotMark } from '@/components/brand/mascot';
+import { CourseHiddenNotice } from '@/components/exams/course-hidden';
+import { isEnrolled } from '@/server/analytics';
 import { Reveal } from '@/components/common/reveal';
 import { ExamCommunity } from '@/components/community/exam-community';
 import { ExamFaq } from '@/components/exam-hub/exam-faq';
@@ -62,7 +64,15 @@ export default async function ExamHubPage({ params, searchParams }: { params: Pr
   const { examId } = await params;
   const { start } = await searchParams;
   const ex = await publishedExam(examId);
-  if (!ex) notFound(); // before anything streams, so unknown exams get a real 404
+  if (!ex) {
+    // A hidden course is a 404 to everyone except the learners enrolled in it, who get told why.
+    const hidden = await getExam(examId);
+    const viewer = hidden ? await getUser() : null;
+    if (hidden && viewer && (await isEnrolled(viewer.id, hidden.id))) {
+      return <div className="mx-auto max-w-3xl px-4 pt-8 pb-12 sm:px-6"><CourseHiddenNotice courses={[hidden]} /></div>;
+    }
+    notFound(); // before anything streams, so unknown exams get a real 404
+  }
   const cfg = ex.config;
   // Catalogue data is cached in-process, so the public page renders straight into the first HTML
   // (what crawlers read). Only the learner's own progress streams in afterwards.

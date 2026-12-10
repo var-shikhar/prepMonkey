@@ -1,5 +1,5 @@
 import { db } from '@/db';
-import { interview, type InterviewReport, type InterviewTurn } from '@/db/schema';
+import { interview, profile, type InterviewReport, type InterviewTurn } from '@/db/schema';
 import {
   INTERVIEW_FOCUS, INTERVIEW_LEVELS, INTERVIEW_ROLES, RUBRICS, focusLabel, levelLabel, roleLabel,
   type InterviewFocusId,
@@ -106,12 +106,28 @@ async function interviewerTurn(row: InterviewRow): Promise<InterviewTurn> {
   return { role: 'interviewer', content: result.content.trim(), kind, at: new Date().toISOString() };
 }
 
+// ---------------------------------------------------------------- access
+
+/** AI interviews are opened per learner by an admin (Users & roles). Admins always have them. */
+export async function hasInterviewAccess(userId: string, role: string): Promise<boolean> {
+  if (role === 'admin') return true;
+  const [row] = await db.select({ ok: profile.interviewAccess }).from(profile).where(eq(profile.userId, userId)).limit(1);
+  return Boolean(row?.ok);
+}
+
+async function assertInterviewAccess(userId: string, role: string) {
+  if (!(await hasInterviewAccess(userId, role))) {
+    throw new AppError("AI mock interviews aren't switched on for your account yet.", 403, 'NO_INTERVIEW_ACCESS');
+  }
+}
+
 // ---------------------------------------------------------------- lifecycle
 
 export async function startInterview(userId: string, role: string, setup: InterviewSetup) {
   if (!INTERVIEW_ROLES.some((r) => r.id === setup.role) || !INTERVIEW_LEVELS.some((l) => l.id === setup.level) || !INTERVIEW_FOCUS.some((f) => f.id === setup.focus)) {
     throw new AppError('Pick a role, level and focus from the list.', 400);
   }
+  await assertInterviewAccess(userId, role);
   await consumeAiQuota(userId, role, 1);
   // createdAt seeds the real-question shortlist, so the first turn and the stored row must share it.
   const draft = { role: setup.role, level: setup.level, focus: setup.focus, questionTarget: Math.min(10, Math.max(2, setup.questionTarget)), turns: [] as InterviewTurn[], createdAt: new Date() };
@@ -132,6 +148,7 @@ export async function answerInterview(userId: string, role: string, id: string, 
   if (row.status !== 'active') throw new AppError('This interview has finished.', 409, 'ENDED');
   const text = answer.trim().slice(0, MAX_ANSWER);
   if (!text) throw new AppError('Type an answer first.', 400);
+  await assertInterviewAccess(userId, role);
   await consumeAiQuota(userId, role, 1);
   const withAnswer: InterviewRow = { ...row, turns: [...row.turns, { role: 'candidate', content: text, at: new Date().toISOString() }] };
   const next = await interviewerTurn(withAnswer);
@@ -182,6 +199,7 @@ export async function finishInterview(userId: string, role: string, id: string) 
     await db.update(interview).set({ status: 'abandoned', finishedAt: new Date() }).where(eq(interview.id, row.id));
     throw new AppError('Answer at least one question to get feedback.', 400, 'NO_ANSWERS');
   }
+  await assertInterviewAccess(userId, role);
   await consumeAiQuota(userId, role, 1);
   const criteria = RUBRICS[row.focus as InterviewFocusId] ?? RUBRICS.mixed;
   const report: InterviewReport = await jsonCompletion({

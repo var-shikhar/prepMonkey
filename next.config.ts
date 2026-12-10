@@ -23,6 +23,13 @@ const SECURITY_HEADERS = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Payments and the pricing survey are gone from the learner side; old links land somewhere useful.
+  async redirects() {
+    return [
+      { source: '/pricing', destination: '/', permanent: false },
+      { source: '/survey/pricing', destination: '/dashboard', permanent: false },
+    ];
+  },
   async headers() {
     return [
       { source: '/:path*', headers: SECURITY_HEADERS },

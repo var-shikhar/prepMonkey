@@ -10,7 +10,7 @@ import { ensureEnrollment } from '@/server/profile';
 /** Add an exam to "my exams" and optionally set its target date. */
 export const POST = route(async ({ req, user }) => {
   const { examId, targetDate } = await parseBody(req, enrollSchema);
-  if (!(await getExam(examId))) throw notFound('That exam');
+  if (!(await getExam(examId))?.isPublished) throw notFound('That exam');
   await ensureEnrollment(user.id, examId);
   if (targetDate !== undefined) {
     await db.update(enrollment).set({ targetDate: targetDate ?? null })

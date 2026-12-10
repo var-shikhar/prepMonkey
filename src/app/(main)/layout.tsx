@@ -6,15 +6,15 @@ import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
 import { InstallBanner } from '@/components/pwa/install-banner';
 import { firstNameInitial } from '@/lib/leaderboard';
-import { CURRENT_ANNOUNCEMENT } from '@/server/announcements';
+import { CURRENT_ANNOUNCEMENT, CURRENT_ANNOUNCEMENT_SINCE } from '@/server/announcements';
 import { getOrCreateProfile, getStreak } from '@/server/profile';
 import { getUser } from '@/server/session';
 
 export default async function MainLayout({ children }: { children: React.ReactNode }) {
   const user = await getUser();
-  // "What's new" shows once to registered learners who have finished onboarding (the profile is cached per request).
+  // "What's new" shows once to registered learners who onboarded before it launched (the profile is cached per request).
   const profile = user && !user.isAnonymous ? await getOrCreateProfile(user.id) : null;
-  const announce = profile?.onboardedAt && !profile.seenAnnouncements.includes(CURRENT_ANNOUNCEMENT);
+  const announce = profile?.onboardedAt && profile.onboardedAt < CURRENT_ANNOUNCEMENT_SINCE && !profile.seenAnnouncements.includes(CURRENT_ANNOUNCEMENT);
   // Evening nudge (6 pm onwards in the learner's time zone) when a streak would end at midnight.
   const streak = user ? await getStreak(user.id) : null;
   const tz = profile?.timezone ?? 'UTC';
@@ -25,7 +25,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
       <SiteHeader />
       {atRisk && <StreakRisk days={streak.current} day={dayKey(new Date(), tz)} hoursLeft={24 - hour} />}
       <main className={user ? 'flex-1 pb-28 md:pb-0' : 'flex-1'}>{children}</main>
-      {user ? <MobileTabBar /> : <SiteFooter />}
+      {user ? <MobileTabBar interviews={Boolean(profile?.interviewAccess || user.role === 'admin')} /> : <SiteFooter />}
       <InstallBanner aboveTabBar={Boolean(user)} />
       {announce && user && <Announcement id={CURRENT_ANNOUNCEMENT} boardName={firstNameInitial(user.name)} />}
     </div>

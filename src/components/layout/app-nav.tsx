@@ -3,15 +3,15 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion } from 'motion/react';
-import { APP_NAV, isActive } from '@/lib/nav';
+import { appNav, isActive } from '@/lib/nav';
 import { cn } from '@/lib/utils';
 
 /** Desktop top navigation: the main destinations with a sliding active pill. */
-export function AppNav() {
+export function AppNav({ interviews = false }: { interviews?: boolean }) {
   const pathname = usePathname();
   return (
     <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
-      {APP_NAV.map((item) => {
+      {appNav({ interviews }).map((item) => {
         const active = isActive(item, pathname);
         return (
           <Link
@@ -48,12 +48,13 @@ export function AppNav() {
  * sits clear of the screen edge (and the home indicator). A soft pill slides
  * behind whichever tab is active.
  */
-export function MobileTabBar() {
+export function MobileTabBar({ interviews = false }: { interviews?: boolean }) {
   const pathname = usePathname();
+  const items = appNav({ interviews });
   return (
     <nav aria-label="Main" className="pb-safe fixed inset-x-3 bottom-3 z-40 print:hidden md:hidden">
-      <ul className="glass mx-auto grid max-w-md grid-cols-5 rounded-[1.6rem] p-1.5 backdrop-blur-2xl">
-        {APP_NAV.map((item) => {
+      <ul className={cn('glass mx-auto grid max-w-md rounded-[1.6rem] p-1.5 backdrop-blur-2xl', items.length > 5 ? 'grid-cols-6' : 'grid-cols-5')}>
+        {items.map((item) => {
           const active = isActive(item, pathname);
           const Icon = item.icon;
           return (
@@ -62,7 +63,7 @@ export function MobileTabBar() {
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'relative flex flex-col items-center gap-1 rounded-[1.2rem] py-2 text-[0.68rem] font-medium transition-colors',
+                  'relative flex flex-col items-center gap-1 rounded-[1.2rem] py-2 font-medium transition-colors', items.length > 5 ? 'text-[0.62rem]' : 'text-[0.68rem]',
                   active ? 'text-primary' : 'text-muted-foreground',
                 )}
               >

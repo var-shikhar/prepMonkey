@@ -140,6 +140,21 @@ export interface DashboardExam {
 }
 
 /** The exams a learner is working on, most recently active first. */
+/** Courses this learner enrolled in that an admin has since hidden (their data is kept). */
+export async function getHiddenEnrollments(userId: string): Promise<{ id: string; code: string; title: string }[]> {
+  return db
+    .select({ id: exam.id, code: exam.code, title: exam.title })
+    .from(enrollment)
+    .innerJoin(exam, and(eq(exam.id, enrollment.examId), eq(exam.isPublished, false)))
+    .where(eq(enrollment.userId, userId))
+    .orderBy(exam.code);
+}
+
+export async function isEnrolled(userId: string, examId: string): Promise<boolean> {
+  const [row] = await db.select({ id: enrollment.examId }).from(enrollment).where(and(eq(enrollment.userId, userId), eq(enrollment.examId, examId))).limit(1);
+  return Boolean(row);
+}
+
 export async function getMyExams(userId: string, limit = 4): Promise<DashboardExam[]> {
   const rows = await db
     .select({
@@ -147,7 +162,7 @@ export async function getMyExams(userId: string, limit = 4): Promise<DashboardEx
       lastActivity: sql<string | null>`(select max(${attempt.startedAt}) from ${attempt} where ${attempt.userId} = ${userId} and ${attempt.examId} = ${exam.id})`.as('last_activity'),
     })
     .from(enrollment)
-    .innerJoin(exam, eq(exam.id, enrollment.examId))
+    .innerJoin(exam, and(eq(exam.id, enrollment.examId), eq(exam.isPublished, true)))
     .where(eq(enrollment.userId, userId))
     .orderBy(sql`last_activity desc nulls last`, desc(enrollment.createdAt))
     .limit(limit);

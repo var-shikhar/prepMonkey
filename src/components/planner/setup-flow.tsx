@@ -82,9 +82,7 @@ export function SetupFlow({ exams, suggested, today, limits, initialExam }: {
   const toggle = (id: string) => setPicked((p) => {
     if (p[id]) { const { [id]: _, ...rest } = p; return rest; }
     if (Object.keys(p).length >= limits.maxSubjects) {
-      toast.info(limits.pro ? `Up to ${limits.maxSubjects} subjects per plan.` : `Free plans cover up to ${limits.maxSubjects} subjects. Pro plans up to 8.`, {
-        action: limits.pro ? undefined : { label: 'See Pro', onClick: () => router.push('/pricing') },
-      });
+      toast.info(`Up to ${limits.maxSubjects} subjects per plan.`);
       return p;
     }
     const ex = byId.get(id);
@@ -113,7 +111,7 @@ export function SetupFlow({ exams, suggested, today, limits, initialExam }: {
     onSuccess: () => { toast.success('Your plan is ready.'); router.push('/planner'); router.refresh(); },
     onError: (err) => {
       if (err instanceof ApiError && err.code === 'UPGRADE') {
-        toast.info(err.message, { action: { label: 'See Pro', onClick: () => router.push('/pricing') } });
+        toast.info(err.message);
         return;
       }
       toast.error(err instanceof Error ? err.message : 'Could not create the plan.');
@@ -169,12 +167,7 @@ export function SetupFlow({ exams, suggested, today, limits, initialExam }: {
                   ))}
                 </div>
                 {targetDate <= addDays(today, 6) && <p className="text-xs text-destructive">Give yourself at least a week.</p>}
-                {targetDate > maxDate && <p className="text-xs text-destructive">Free plans run for up to {limits.maxDays / 7} weeks. Pick an earlier date, or upgrade to Pro.</p>}
-                {!limits.pro && (
-                  <p className="text-xs text-muted-foreground">
-                    Free plan: up to {limits.maxSubjects} subjects over {limits.maxDays / 7} weeks. <a href="/pricing" className="font-medium text-primary hover:underline">Pro</a> plans up to 8 subjects over a year.
-                  </p>
-                )}
+                {targetDate > maxDate && <p className="text-xs text-destructive">Plans run for up to {limits.maxDays / 7} weeks. Pick an earlier date.</p>}
               </div>
             </>
           )}

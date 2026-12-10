@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 // stores or shares, update this page in the same change.
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy" intro="What PrepMonkey collects, why, who else handles it, and how to delete it." updated="29 November 2026">
+    <LegalPage title="Privacy" intro="What PrepMonkey collects, why, who else handles it, and how to delete it." updated="11 December 2026">
       <LegalSection id="who" title="Who we are">
         <p>
           PrepMonkey (prepmonkey.in) is an independent project run by Shikhar Varshney, an individual based in India. It is not a company.
@@ -34,7 +34,6 @@ export default function PrivacyPage() {
           <li><strong>AI mock interviews:</strong> your answers, the transcript and the scores. Questions you ask the AI tutor are sent to our AI provider to answer, but we don&apos;t save them.</li>
           <li><strong>Feedback and support:</strong> reviews, support tickets and question reports you send, with the page they came from.</li>
           <li><strong>Teams, challenges and certificates:</strong> teams you create or join, challenges you create or take, and certificates you earn (with the name you chose to print on them).</li>
-          <li><strong>Payments:</strong> if you upgrade, your plan and a Stripe customer reference. Card details go to Stripe, never to us.</li>
         </ul>
       </LegalSection>
 
@@ -73,7 +72,6 @@ export default function PrivacyPage() {
           <li><strong>Neon</strong> hosts the Postgres database where everything above is stored.</li>
           <li><strong>Our AI provider</strong> (an external AI model provider, which may process data in the United States) receives the question, your message or your interview answers when you use an AI feature, to write a reply. Nothing is sent to it unless you use one.</li>
           <li><strong>Google and GitHub</strong>, only if you choose to sign in with them.</li>
-          <li><strong>Stripe</strong>, only if you upgrade, to take and manage payments.</li>
         </ul>
         <p>
           These services may process data outside your country. Our database is hosted by Neon in the United States (AWS, US East), and Vercel serves the site from its global network.

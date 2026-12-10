@@ -75,7 +75,6 @@ export function buildLlmsTxt(exams: LlmsExam[]): string {
     '',
     `- [How scoring works](${siteUrl('/about/scoring')}): how mocks are scored like certification exams, and how the readiness and predicted scores are worked out.`,
     `- [AI mock interviews](${siteUrl('/#how-it-works')}): an AI interviewer that asks follow-ups and scores answers against a rubric.`,
-    `- [Pricing](${siteUrl('/#plans')})`,
     `- [Verify a certificate](${siteUrl('/verify')})`,
     `- [Privacy](${siteUrl('/about/privacy')})`,
     `- [Terms](${siteUrl('/about/terms')})`,
