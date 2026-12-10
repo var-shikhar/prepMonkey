@@ -13,7 +13,7 @@ export default async function AdminCoursesPage() {
         <h1 className="text-2xl font-semibold tracking-[-0.03em]">Courses</h1>
         <p className="text-sm text-muted-foreground">
           Hide a course to take it off the catalog without deleting anything. Before you confirm, you&apos;ll see who it affects.
-          Changes reach every server within five minutes.
+          Changes apply straight away.
         </p>
       </div>
       <CoursesTable initial={courses} />

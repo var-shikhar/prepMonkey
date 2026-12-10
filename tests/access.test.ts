@@ -19,6 +19,7 @@ const library = await import('@/server/library');
 const courses = await import('@/server/admin/courses');
 const moderation = await import('@/server/admin/moderation');
 const interviews = await import('@/server/ai/interviews');
+const examsServer = await import('@/server/exams');
 
 const EXAM = 'js-essentials';
 
@@ -69,6 +70,17 @@ describe('hiding a course', () => {
     expect(await analytics.getMyExams('l1')).toHaveLength(1);
     expect(await attempts.getActiveAttempts('l1')).toHaveLength(1);
     await expect(attempts.saveProgress('l1', id, { current: 1 })).resolves.toMatchObject({ ok: true });
+  });
+
+  test('a course hidden by another server instance disappears at once, despite the catalogue cache', async () => {
+    expect((await examsServer.listExams()).map((e) => e.id)).toContain(EXAM); // warms the cache
+    expect((await examsServer.getExam(EXAM))?.isPublished).toBe(true);
+    // What another instance sees: the row changes, but this instance's cache is never cleared.
+    await db.update(exam).set({ isPublished: false }).where(eq(exam.id, EXAM));
+    expect((await examsServer.listExams()).map((e) => e.id)).not.toContain(EXAM);
+    expect((await examsServer.getExam(EXAM))?.isPublished).toBe(false);
+    await db.update(exam).set({ isPublished: true }).where(eq(exam.id, EXAM));
+    expect((await examsServer.listExams()).map((e) => e.id)).toContain(EXAM);
   });
 
   test('admin list shows visibility and enrolments', async () => {
