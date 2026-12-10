@@ -59,7 +59,7 @@ export async function assertCanStartFullMock(userId: string, examId: string) {
     gte(attempt.startedAt, new Date(Date.now() - 30 * 86_400_000)),
   ));
   if ((row?.n ?? 0) >= FREE_FULL_MOCKS_PER_MONTH()) {
-    throw new AppError(`The free plan includes ${FREE_FULL_MOCKS_PER_MONTH()} full mocks per exam every 30 days. Upgrade to Pro for unlimited mocks, or keep practising with drills and quick mocks.`, 402, 'UPGRADE');
+    throw new AppError(`The free plan includes ${FREE_FULL_MOCKS_PER_MONTH()} full mocks per exam every 30 days. Keep practising with drills and quick mocks in the meantime.`, 402, 'UPGRADE');
   }
 }
 

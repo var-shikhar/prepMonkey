@@ -112,6 +112,9 @@ export const importSchema = z.object({
 });
 
 export const setRoleSchema = z.object({ role: z.enum(['learner', 'author', 'admin']) });
+/** One change per request: a new role, or AI interviews on/off. */
+export const updateUserSchema = z.union([setRoleSchema, z.object({ interviewAccess: z.boolean() })]);
+export const examVisibilitySchema = z.object({ published: z.boolean() });
 
 // ---------------------------------------------------------------- AI
 

@@ -5,14 +5,14 @@ import { Reveal } from '@/components/common/reveal';
 import { PageHeader } from '@/components/layout/page-header';
 import { PlanBoard } from '@/components/planner/plan-board';
 import { Button } from '@/components/ui/button';
-import { getPlanView, plannerLimits } from '@/server/goal-plan';
+import { getPlanView } from '@/server/goal-plan';
 import { requireUser } from '@/server/session';
 
 export const metadata: Metadata = { title: 'Goal planner' };
 
 export default async function PlannerPage() {
   const user = await requireUser('/planner');
-  const [limits, plan] = await Promise.all([plannerLimits(user.id), getPlanView(user.id)]);
+  const plan = await getPlanView(user.id);
   if (plan) return <PlanBoard plan={plan} />;
 
   return (
@@ -44,7 +44,6 @@ export default async function PlannerPage() {
             <p className="font-heading text-lg font-semibold">Takes about two minutes</p>
             <p className="text-sm text-muted-foreground">
               You can pause, take a break or start over at any time.
-              {!limits.pro && <> Free plans cover up to {limits.maxSubjects} subjects over {limits.maxDays / 7} weeks; <Link href="/pricing" className="font-medium text-primary hover:underline">Pro</Link> plans up to 8 subjects over a year.</>}
             </p>
           </div>
           <Button asChild variant="premium" size="xl"><Link href="/planner/new">Build my plan <ArrowRight data-icon="inline-end" /></Link></Button>

@@ -20,7 +20,7 @@ export async function SiteHeader() {
         <Logo href={user ? '/dashboard' : '/'} />
         {user ? (
           <div className="flex flex-1 justify-center">
-            <AppNav />
+            <AppNav interviews={Boolean(profile?.interviewAccess || user.role === 'admin')} />
           </div>
         ) : (
           <nav aria-label="Main" className="hidden flex-1 items-center justify-center gap-1 md:flex">

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { ChevronRight, Sparkles } from 'lucide-react';
+import { ChevronRight, Lock, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Reveal } from '@/components/common/reveal';
 import { InterviewSetup } from '@/components/interviews/interview-setup';
@@ -9,7 +9,7 @@ import { PageHeader } from '@/components/layout/page-header';
 import { focusLabel, levelLabel, roleLabel } from '@/lib/interview-presets';
 import { cn } from '@/lib/utils';
 import { aiEnabled } from '@/server/ai/client';
-import { listInterviews } from '@/server/ai/interviews';
+import { hasInterviewAccess, listInterviews } from '@/server/ai/interviews';
 import { getUser } from '@/server/session';
 
 export const metadata: Metadata = {
@@ -23,7 +23,7 @@ export default async function InterviewsPage() {
   // Visitors meet interviews on the landing page.
   if (!user) redirect('/#how-it-works');
   const enabled = aiEnabled();
-  const past = user ? await listInterviews(user.id) : [];
+  const [past, access] = await Promise.all([listInterviews(user.id), hasInterviewAccess(user.id, user.role as string)]);
   return (
     <div className="mx-auto max-w-5xl space-y-8 px-4 pt-6 pb-12 sm:space-y-10 sm:px-6 sm:pt-10">
       <PageHeader
@@ -44,6 +44,20 @@ export default async function InterviewsPage() {
             Until then, sharpen up with a drill.
           </p>
           <Button asChild variant="premium" className="mt-5"><Link href="/explore">Find a drill</Link></Button>
+        </div>
+      ) : !access ? (
+        // Interviews are opened per account from the admin Users page.
+        <div className="glass rounded-3xl p-8 text-center">
+          <span className="mx-auto grid size-12 place-items-center rounded-2xl border border-hairline-strong bg-wash text-muted-foreground"><Lock className="size-5" /></span>
+          <h2 className="mt-4 text-lg font-semibold">AI mock interviews aren&apos;t on your account yet</h2>
+          <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
+            We&apos;re opening the AI interviewer to learners a few at a time. Meanwhile, the interview question banks cover what
+            candidates report being asked in real interviews.
+          </p>
+          <div className="mt-5 flex flex-wrap justify-center gap-2">
+            <Button asChild variant="premium"><Link href="/interview-questions">Browse interview questions</Link></Button>
+            <Button asChild variant="outline"><Link href="/support">Ask for access</Link></Button>
+          </div>
         </div>
       ) : (
         <Reveal delay={0.05}><InterviewSetup signedIn={Boolean(user)} /></Reveal>

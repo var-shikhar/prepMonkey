@@ -12,7 +12,8 @@ import { KINDS } from '@/lib/attempt-kinds';
 import { daysUntil } from '@/lib/dates';
 import { serif } from '@/lib/fonts';
 import { cn } from '@/lib/utils';
-import { getMyExams, type DashboardExam } from '@/server/analytics';
+import { getHiddenEnrollments, getMyExams, type DashboardExam } from '@/server/analytics';
+import { CourseHiddenNotice } from '@/components/exams/course-hidden';
 import { getActiveAttempts, listAttempts } from '@/server/attempts';
 import { getActivityHeatmap, getOrCreateProfile, getStreak } from '@/server/profile';
 import { getStudyPlan, type PlanView } from '@/server/plan';
@@ -30,8 +31,6 @@ import { getFirstWeekQuest } from '@/server/quest';
 import { MascotMood } from '@/components/brand/mascot-mood';
 import { LeagueCard } from '@/components/leagues/league-card';
 import { getMyLeague } from '@/server/leagues';
-import { PricingSurveyCard } from '@/components/surveys/pricing-survey-card';
-import { shouldAskPricingSurvey } from '@/server/surveys';
 
 export const metadata: Metadata = { title: 'Home' };
 
@@ -60,12 +59,12 @@ export default async function DashboardPage() {
   const primary = myExams.find((e) => e.id === profile.primaryExamId) ?? myExams[0] ?? null;
   // A goal plan takes over from the free 7-day plan.
   const dailyExamId = dailyExam ?? primary?.id ?? null;
-  const [plan, daily, ranks, myLeague, askSurvey] = await Promise.all([
+  const [plan, daily, ranks, myLeague, hiddenCourses] = await Promise.all([
     primary && !goal ? getStudyPlan(user.id, primary.id) : null,
     dailyExamId ? getDaily(user.id, dailyExamId) : null,
     primary && !user.isAnonymous ? getMyRanks(primary.id, user.id) : null,
     user.isAnonymous || !profile.leaderboardOptIn ? null : getMyLeague(user.id).catch(() => null),
-    user.isAnonymous ? false : shouldAskPricingSurvey(user.id).catch(() => false),
+    getHiddenEnrollments(user.id),
   ]);
 
   return (
@@ -101,6 +100,7 @@ export default async function DashboardPage() {
       */}
       <div className="mt-7 flex flex-col gap-5 sm:mt-9 lg:grid lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start lg:gap-6">
         <div className="contents lg:flex lg:flex-col lg:gap-6">
+          {hiddenCourses.length > 0 && <Reveal delay={0.04} className="order-1"><CourseHiddenNotice courses={hiddenCourses} /></Reveal>}
           {/* The goal plan leads Home; a running attempt still comes first so it can be resumed. */}
           {(active.length > 0 || !goal) && <Reveal delay={0.05} className="order-1"><UpNext active={active} exams={myExams} primary={primary} plan={plan} /></Reveal>}
           {goal
@@ -181,7 +181,6 @@ export default async function DashboardPage() {
             </section>
           </Reveal>
           {plan && <Reveal delay={0.12} className="order-3"><TodayPlan plan={plan} /></Reveal>}
-          {askSurvey && <Reveal delay={0.12} className="order-3"><PricingSurveyCard /></Reveal>}
           {myLeague && <Reveal delay={0.125} className="order-3"><LeagueCard current={myLeague.current} last={myLeague.last} /></Reveal>}
           {primary && ranks?.all && (
             <Reveal delay={0.13} className="order-3">

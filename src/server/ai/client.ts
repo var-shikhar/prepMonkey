@@ -34,7 +34,7 @@ export async function consumeAiQuota(userId: string, role: string, cost = 1) {
     .returning({ requests: aiUsage.requests });
   if (row.requests > limit) {
     await db.update(aiUsage).set({ requests: sql`${aiUsage.requests} - ${cost}` }).where(and(eq(aiUsage.userId, userId), eq(aiUsage.day, day)));
-    throw new AppError(`You've used today's ${limit} AI requests. They reset at midnight UTC.${billingEnabled() ? ' Pro raises the limit.' : ''}`, 429, 'AI_QUOTA');
+    throw new AppError(`You've used today's ${limit} AI requests. They reset at midnight UTC.`, 429, 'AI_QUOTA');
   }
 }
 

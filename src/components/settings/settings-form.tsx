@@ -17,11 +17,9 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { api } from '@/lib/api';
 import { authClient } from '@/lib/auth-client';
 import { cn } from '@/lib/utils';
-import { ManageBillingButton } from '@/components/billing/billing-buttons';
-import Link from 'next/link';
 import { InstallApp } from '@/components/pwa/install-app';
 
-interface Settings { name: string; email: string; isAnonymous: boolean; dailyGoal: number; timezone: string; leaderboardOptIn: boolean; plan: 'free' | 'pro'; billing: boolean }
+interface Settings { name: string; email: string; isAnonymous: boolean; dailyGoal: number; timezone: string; leaderboardOptIn: boolean }
 
 export function SettingsForm({ initial }: { initial: Settings }) {
   const router = useRouter();
@@ -111,12 +109,6 @@ export function SettingsForm({ initial }: { initial: Settings }) {
           <Switch checked={prefs.leaderboardOptIn} onCheckedChange={(v) => savePrefs.mutate({ leaderboardOptIn: v })} />
         </Label>
       </Section>
-
-      {initial.billing && !initial.isAnonymous && (
-        <Section title="Plan" description={initial.plan === 'pro' ? 'You are on Pro. Thanks for supporting PrepMonkey!' : 'You are on the free plan.'}>
-          {initial.plan === 'pro' ? <ManageBillingButton /> : <Button asChild variant="premium"><Link href="/pricing">See Pro</Link></Button>}
-        </Section>
-      )}
 
       <Section title="Appearance" description="PrepMonkey follows your device by default.">
         <ToggleGroup type="single" variant="outline" value={theme ?? 'system'} onValueChange={(v) => v && setTheme(v)}>

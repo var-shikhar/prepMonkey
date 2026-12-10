@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { ArrowRight, Check, Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { MascotFace } from '@/components/brand/mascot-face';
 import { Reveal } from '@/components/common/reveal';
 import { ExamFaq } from '@/components/exam-hub/exam-faq';
@@ -16,10 +16,8 @@ import { JsonLd } from '@/components/seo/json-ld';
 import { Button } from '@/components/ui/button';
 import { serif } from '@/lib/fonts';
 import { LANDING_FAQ } from '@/lib/landing-faq';
-import { FREE_FEATURES, PRO_FEATURES } from '@/lib/plans';
 import { examListLd, faqLd, graph, LANDING_DESCRIPTION, LANDING_TITLE } from '@/lib/seo';
 import { cn } from '@/lib/utils';
-import { getProPrice } from '@/server/billing';
 import { listExams } from '@/server/exams';
 import { getUser } from '@/server/session';
 
@@ -35,7 +33,7 @@ const CATEGORY_LABEL = { certification: 'Certifications', quiz: 'Subject quizzes
 export default async function LandingPage() {
   const user = await getUser();
   if (user) redirect('/dashboard');
-  const [exams, proPrice] = await Promise.all([listExams(), getProPrice()]);
+  const exams = await listExams();
   const totalQuestions = exams.reduce((a, e) => a + e.questionCount, 0);
 
   return (
@@ -176,39 +174,6 @@ export default async function LandingPage() {
         </section>
       )}
 
-      {/* Plans */}
-      <section id="plans" className="mx-auto max-w-5xl scroll-mt-16 px-4 py-28 sm:py-36 lg:py-44 sm:px-6">
-        <SectionHeading eyebrow="Pricing" title="Free to start. Pro when it counts." className="mb-14 sm:mb-16">
-          Every exam, drill and explanation is free. Upgrade for unlimited full mocks and more AI coaching.
-        </SectionHeading>
-        <div className="grid gap-6 md:grid-cols-2">
-          <Reveal className="glass flex flex-col rounded-3xl p-8">
-            <h3 className="text-lg font-semibold">Free</h3>
-            <p className="mt-1 text-sm text-muted-foreground">Everything you need to practise properly.</p>
-            <ul className="mt-7 flex-1 space-y-3 text-sm">
-              {FREE_FEATURES.map((f) => <li key={f} className="flex gap-2.5"><Check className="mt-0.5 size-4 shrink-0 text-muted-foreground" />{f}</li>)}
-            </ul>
-            <Button asChild variant="ghost" size="xl" className="glass mt-8 w-full"><Link href="/sign-up">Start free</Link></Button>
-          </Reveal>
-          <Reveal delay={0.1} className="ring-spin relative rounded-[1.5rem] p-px">
-            <div className="relative flex h-full flex-col overflow-hidden rounded-[calc(1.5rem-1px)] bg-raised p-8">
-              <div aria-hidden className="absolute -top-24 -right-24 size-64 rounded-full bg-primary/20 blur-3xl" />
-              <h3 className="relative flex items-center gap-2 text-lg font-semibold"><Sparkles className="size-4 text-primary" /> Pro</h3>
-              <p className="relative mt-1 text-sm text-muted-foreground">Practise without limits.</p>
-              {proPrice && (
-                <p className="relative mt-5 font-heading text-4xl font-semibold tracking-[-0.03em]">
-                  {formatPrice(proPrice)}<span className="ml-1 text-sm font-normal text-muted-foreground">/ {proPrice.interval}</span>
-                </p>
-              )}
-              <ul className="relative mt-7 flex-1 space-y-3 text-sm">
-                {PRO_FEATURES.map((f) => <li key={f} className="flex gap-2.5"><Check className="mt-0.5 size-4 shrink-0 text-primary" />{f}</li>)}
-              </ul>
-              <Button asChild variant="premium" size="xl" className="relative mt-8 w-full"><Link href="/sign-up?next=/pricing">Start free, upgrade any time <ArrowRight data-icon="inline-end" /></Link></Button>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
       {/* FAQ */}
       <section id="faq" className="mx-auto max-w-3xl scroll-mt-16 px-4 py-28 sm:py-36 lg:py-44 sm:px-6">
         <Reveal>
@@ -238,9 +203,6 @@ export default async function LandingPage() {
     </div>
   );
 }
-
-const formatPrice = (p: { amount: number; currency: string }) =>
-  new Intl.NumberFormat('en-IN', { style: 'currency', currency: p.currency, maximumFractionDigits: p.amount % 1 ? 2 : 0 }).format(p.amount);
 
 function SectionHeading({ eyebrow, title, children, align = 'center', className }: {
   eyebrow: string; title: string; children?: React.ReactNode; align?: 'center' | 'left'; className?: string;

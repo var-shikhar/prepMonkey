@@ -25,7 +25,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
       <SiteHeader />
       {atRisk && <StreakRisk days={streak.current} day={dayKey(new Date(), tz)} hoursLeft={24 - hour} />}
       <main className={user ? 'flex-1 pb-28 md:pb-0' : 'flex-1'}>{children}</main>
-      {user ? <MobileTabBar /> : <SiteFooter />}
+      {user ? <MobileTabBar interviews={Boolean(profile?.interviewAccess || user.role === 'admin')} /> : <SiteFooter />}
       <InstallBanner aboveTabBar={Boolean(user)} />
       {announce && user && <Announcement id={CURRENT_ANNOUNCEMENT} boardName={firstNameInitial(user.name)} />}
     </div>

@@ -21,9 +21,4 @@ export const LANDING_FAQ: FaqEntry[] = [
     a: 'No platform honestly can. What we can do is show you, with a score based on your recent answers, how close you are and what to practise next, so you book the exam when you are actually ready.',
     link: { href: '/about/scoring', label: 'How scoring works' },
   },
-  {
-    q: 'Is it free?',
-    a: 'Yes. Every exam, drill and explanation is free. Pro adds unlimited full-length mocks and more AI coaching each day.',
-    link: { href: '/#plans', label: 'Compare plans' },
-  },
 ];

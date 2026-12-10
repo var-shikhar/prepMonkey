@@ -83,6 +83,8 @@ export const profile = pgTable('profile', {
   streakFreezes: integer().notNull().default(0),
   /** one-time announcements ("What's new" popups) this learner has seen */
   seenAnnouncements: jsonb().$type<string[]>().notNull().default([]),
+  /** AI mock interviews are granted per learner from the admin Users page; admins always have them */
+  interviewAccess: boolean().notNull().default(false),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
@@ -108,6 +110,7 @@ export const exam = pgTable('exam', {
   category: text().$type<ExamCategory>().notNull().default('certification'),
   config: jsonb().$type<ExamConfig>().notNull(),
   meta: jsonb().$type<ExamMeta>().notNull().default({}),
+  /** false = hidden by an admin: off the catalog and closed to learners, with all their data kept */
   isPublished: boolean().notNull().default(true),
   /** free exams need no Pro plan for full mocks */
   isFree: boolean().notNull().default(true),

@@ -110,8 +110,8 @@ export async function answerDaily(userId: string, examId: string, selected: stri
 export async function dailyExamFor(userId: string): Promise<string | null> {
   const res = await db.execute<{ exam_id: string | null }>(sql`
     SELECT coalesce(
-      (SELECT primary_exam_id FROM profile WHERE user_id = ${userId}),
-      (SELECT exam_id FROM attempt WHERE user_id = ${userId} ORDER BY started_at DESC LIMIT 1)
+      (SELECT p.primary_exam_id FROM profile p JOIN exam x ON x.id = p.primary_exam_id AND x.is_published WHERE p.user_id = ${userId}),
+      (SELECT a.exam_id FROM attempt a JOIN exam x ON x.id = a.exam_id AND x.is_published WHERE a.user_id = ${userId} ORDER BY a.started_at DESC LIMIT 1)
     ) AS exam_id`);
   return res.rows[0]?.exam_id ?? null;
 }

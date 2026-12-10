@@ -26,7 +26,7 @@ export function useStartAttempt() {
         return;
       }
       if (err instanceof ApiError && err.code === 'UPGRADE') {
-        toast.info(err.message, { action: { label: 'See Pro', onClick: () => router.push('/pricing') }, duration: 10000 });
+        toast.info(err.message, { duration: 10000 });
         return;
       }
       if (err instanceof ApiError && err.status === 401) {
