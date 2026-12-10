@@ -5,6 +5,7 @@
 //
 //   npm run db:seed              upsert every exam folder
 //   npm run db:seed -- ccdv-f    just one exam
+//   npm run db:seed -- interview-prompts   just the AI interviewer's question bank
 //
 // Safe to re-run: exams and study notes are upserted, and questions are
 // upserted only while they still come from the seed files. Once a question
@@ -12,9 +13,10 @@
 // alone, so content fixes made in the app are never overwritten.
 
 import 'dotenv/config';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, notInArray, sql } from 'drizzle-orm';
 import { db, usingPglite } from '@/db';
-import { caseStudy, exam, question, studyNote } from '@/db/schema';
+import { caseStudy, exam, interviewPrompt, question, studyNote } from '@/db/schema';
+import { loadInterviewPrompts } from '@/lib/content/interview-prompts';
 import { loadAllExams, loadExamBundle, type ContentQuestion } from '@/lib/content/load';
 import { validateStudyNote } from '@/lib/content/validate';
 
@@ -123,9 +125,35 @@ async function seedWithRetry(id: string): Promise<boolean> {
   return false;
 }
 
+/** The AI interviewer's question bank. Upserted; questions dropped from the files are switched off, not deleted. */
+async function seedInterviewPrompts() {
+  const rows = loadInterviewPrompts();
+  if (!rows.length) { console.log('  interview prompts: none in content/interview-prompts'); return; }
+  for (let i = 0; i < rows.length; i += BATCH) {
+    const chunk = rows.slice(i, i + BATCH).map((p) => ({ ...p, active: true }));
+    await db.insert(interviewPrompt).values(chunk).onConflictDoUpdate({
+      target: interviewPrompt.id,
+      set: {
+        subject: sql`excluded.subject`, roles: sql`excluded.roles`, q: sql`excluded.q`, topic: sql`excluded.topic`,
+        roleLevel: sql`excluded.role_level`, frequency: sql`excluded.frequency`, format: sql`excluded.format`,
+        keyPoints: sql`excluded.key_points`, followUps: sql`excluded.follow_ups`, sources: sql`excluded.sources`,
+        evidence: sql`excluded.evidence`, active: sql`true`, updatedAt: new Date(),
+      },
+    });
+  }
+  const ids = rows.map((r) => r.id);
+  await db.update(interviewPrompt).set({ active: false }).where(notInArray(interviewPrompt.id, ids));
+  const bySubject = rows.reduce<Record<string, number>>((m, r) => ({ ...m, [r.subject]: (m[r.subject] ?? 0) + 1 }), {});
+  console.log(`  interview prompts: ${rows.length} (${Object.entries(bySubject).map(([k, v]) => `${k} ${v}`).join(', ')})`);
+}
+
 async function main() {
   const only = process.argv.slice(2);
-  const ids = only.length ? only : loadAllExams().map((b) => b.config.id);
+  if (!only.length || only.includes('interview-prompts')) {
+    await seedInterviewPrompts();
+    if (only.length === 1) process.exit(0);
+  }
+  const ids = only.length ? only.filter((x) => x !== 'interview-prompts') : loadAllExams().map((b) => b.config.id);
   console.log(`Seeding ${ids.length} exam(s) into ${usingPglite() ? 'local PGlite' : 'Neon'}:`);
   const failed: string[] = [];
   for (const id of ids) if (!(await seedWithRetry(id))) failed.push(id);

@@ -14,6 +14,10 @@ export interface InterviewPrompt {
   roleLevel: RoleLevel;
   frequency: 'very-common' | 'common' | 'occasional';
   format: string;
+  /** what a strong answer covers: for the interviewer to probe gaps, never to read out */
+  keyPoints?: string[];
+  followUps?: string[];
+  sources?: { title: string; url: string }[];
 }
 
 /** Interview-room levels mapped onto question role levels (L1–L5). */

@@ -460,13 +460,42 @@ export interface InterviewTurn {
   /** interviewer turns: a new main question, a follow-up on the last answer, or the closing message */
   kind?: 'question' | 'follow_up' | 'wrap_up';
 }
+export interface InterviewSource { title: string; url: string }
+
 export interface InterviewReport {
   overall: number;
   summary: string;
   rubric: { criterion: string; score: number; evidence: string; improve: string }[];
   strengths: string[];
   improvements: string[];
+  /** the bank questions that were actually asked, with where to check a good answer */
+  references?: { question: string; sources: InterviewSource[] }[];
 }
+
+/**
+ * Real interview questions for the AI interviewer, seeded from content/interview-prompts/*.json.
+ * Each carries what a strong answer covers and sources to check it against, so the interviewer
+ * can probe gaps and the report can point the candidate to the right reading.
+ */
+export const interviewPrompt = pgTable('interview_prompt', {
+  id: text().primaryKey(),
+  subject: text().notNull(),
+  /** interview roles (INTERVIEW_ROLES ids) this question is asked for */
+  roles: jsonb().$type<string[]>().notNull(),
+  q: text().notNull(),
+  topic: text().notNull(),
+  roleLevel: integer().notNull(),
+  frequency: text().$type<'very-common' | 'common' | 'occasional'>().notNull(),
+  format: text().notNull(),
+  keyPoints: jsonb().$type<string[]>().notNull().default([]),
+  followUps: jsonb().$type<string[]>().notNull().default([]),
+  sources: jsonb().$type<InterviewSource[]>().notNull().default([]),
+  /** where candidates reported being asked it */
+  evidence: jsonb().$type<{ url: string; note?: string }[]>().notNull().default([]),
+  active: boolean().notNull().default(true),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
 
 export const interview = pgTable('interview', {
   id: text().primaryKey().default(sql`gen_random_uuid()`),
@@ -478,6 +507,8 @@ export const interview = pgTable('interview', {
   status: text().$type<'active' | 'completed' | 'abandoned'>().notNull().default('active'),
   turns: jsonb().$type<InterviewTurn[]>().notNull().default([]),
   report: jsonb().$type<InterviewReport>(),
+  /** bank questions shortlisted for this interview (interview_prompt ids), fixed at start */
+  promptIds: jsonb().$type<string[]>().notNull().default([]),
   createdAt: createdAt(),
   finishedAt: timestamp({ withTimezone: true }),
 }, (t) => [index().on(t.userId, t.createdAt)]);
