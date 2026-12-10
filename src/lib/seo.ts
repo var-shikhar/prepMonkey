@@ -65,8 +65,11 @@ export const organizationLd = (): Ld => ({
   '@type': 'Organization',
   '@id': siteUrl('/#organization'),
   name: SITE_NAME,
+  // Tells it apart from other products called PrepMonkey.
+  alternateName: ['PrepMonkey.in', 'Prep Monkey'],
+  description: 'Free timed mock tests, certification practice exams and interview questions for developers and AI engineers, with an explanation for every option.',
   url: siteUrl('/'),
-  logo: siteUrl('/apple-icon.png'),
+  logo: siteUrl('/icons/icon-512.png'),
 });
 
 export const websiteLd = (): Ld => ({
@@ -105,6 +108,9 @@ export function courseLd(ex: ExamLike & { isFree: boolean; config: ExamConfig })
     educationalUse: 'assessment',
     isAccessibleForFree: ex.isFree,
     provider: { '@id': siteUrl('/#organization') },
+    // Course info rich results need a price category and how the course is taken.
+    offers: [{ '@type': 'Offer', category: ex.isFree ? 'Free' : 'Partially Free', price: 0, priceCurrency: 'INR' }],
+    hasCourseInstance: [{ '@type': 'CourseInstance', courseMode: 'Online', courseWorkload: `PT${ex.config.timeLimitMinutes}M` }],
     teaches: ex.config.skills.map((s) => s.name),
     // Ties the mock to the real credential it prepares for.
     ...(officialUrl ? {
@@ -208,6 +214,11 @@ export function certificationHubHeading(certs: Pick<ExamLike, 'title'>[]) {
   const first = certs.map((c) => c.title.trim().split(/\s+/)[0]);
   return first.length && first.every((w) => w === first[0]) ? `${first[0]} certification practice exams` : 'Certification practice exams';
 }
+
+/** AI-engineering interview subjects, gathered on /ai-interview-questions (exam tags are too inconsistent to use). */
+export const AI_EXAM_IDS = ['rag', 'llm-fundamentals', 'llm-agents', 'langchain', 'langgraph', 'mcp', 'claude-agent-sdk'] as const;
+export const AI_HUB_TITLE = 'AI engineer interview questions: RAG, LLMs, agents and MCP';
+export const EXAMS_HUB_TITLE = 'Free mock tests and practice exams for developers';
 
 export const INTERVIEW_HUB_TITLE = 'Developer interview questions and answers: mock tests by topic';
 

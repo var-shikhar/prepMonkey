@@ -19,6 +19,11 @@ const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-mono', preload: 
 // No canonical here: it would be inherited by every page. Pages set their own.
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
+  // Search Console / Bing Webmaster Tools ownership checks (DNS verification works too and needs neither).
+  verification: {
+    ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),
+    ...(process.env.BING_SITE_VERIFICATION ? { other: { 'msvalidate.01': process.env.BING_SITE_VERIFICATION } } : {}),
+  },
   title: { default: 'PrepMonkey · Mock exams, quizzes & interview practice', template: '%s · PrepMonkey' },
   description: 'Timed certification mocks, practice drills, readiness analytics and AI mock interviews, all in one place.',
   applicationName: SITE_NAME,

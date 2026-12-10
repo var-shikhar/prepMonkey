@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default async function ExplorePage() {
   // Visitors browse the catalogue on the landing page.
-  if (!(await getUser())) redirect('/#catalogue');
+  if (!(await getUser())) redirect('/exams');
   const exams = await listExams(); // cached catalogue: the full list is in the first HTML
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 pt-6 pb-12 sm:space-y-10 sm:px-6 sm:pt-10">

@@ -26,11 +26,13 @@ export function appNav({ interviews }: { interviews: boolean }): NavItem[] {
   return interviews ? [HOME, PLAN, EXPLORE, INTERVIEWS, RANKS, PROGRESS] : [HOME, PLAN, EXPLORE, RANKS, PROGRESS];
 }
 
-// Visitors get a single page: these jump to its sections. Explore and Interviews
-// are app pages for signed-in people, and send visitors back here.
+// Visitors get real, crawlable hub pages (search engines build sitelinks from these),
+// plus the landing page's FAQ. Explore and Interviews are app pages for signed-in people.
 export const MARKETING_NAV = [
-  { href: '/#how-it-works', label: 'How it works' },
-  { href: '/#catalogue', label: 'Exams' },
+  { href: '/exams', label: 'Mock tests' },
+  { href: '/ai-interview-questions', label: 'AI interviews' },
+  { href: '/interview-questions', label: 'Interview questions' },
+  { href: '/certifications', label: 'Certifications' },
   { href: '/#faq', label: 'FAQ' },
 ];
 

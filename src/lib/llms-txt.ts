@@ -73,6 +73,8 @@ export function buildLlmsTxt(exams: LlmsExam[]): string {
   out.push(
     '## About',
     '',
+    `- [All mock tests](${siteUrl('/exams')}): every certification mock, interview-prep test and quiz on one page.`,
+    `- [AI engineer interview questions](${siteUrl('/ai-interview-questions')}): RAG, LLM fundamentals, agents, LangChain, LangGraph and MCP.`,
     `- [How scoring works](${siteUrl('/about/scoring')}): how mocks are scored like certification exams, and how the readiness and predicted scores are worked out.`,
     `- [AI mock interviews](${siteUrl('/#how-it-works')}): an AI interviewer that asks follow-ups and scores answers against a rubric.`,
     `- [Verify a certificate](${siteUrl('/verify')})`,
