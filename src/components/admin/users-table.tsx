@@ -91,7 +91,7 @@ export function UsersTable({ selfId }: { selfId: string }) {
                       <EmailStatus verified={u.emailVerified} />
                     </span>
                   </td>
-                  <td className="px-4 py-2.5 text-muted-foreground max-md:hidden">{new Date(u.createdAt).toLocaleDateString(undefined, { dateStyle: 'medium' })}</td>
+                  <td className="px-4 py-2.5 whitespace-nowrap text-muted-foreground max-md:hidden">{new Date(u.createdAt).toLocaleDateString(undefined, { dateStyle: 'medium' })}</td>
                   <td className="px-4 py-2.5 max-md:col-start-2 max-md:row-span-2 max-md:row-start-1 max-md:p-0">
                     <Select value={u.role} disabled={u.id === selfId} onValueChange={(role) => setRole.mutate({ id: u.id, role: role as Row['role'] })}>
                       <SelectTrigger className="h-8 w-32" aria-label={`Role for ${u.name}`}><SelectValue /></SelectTrigger>
