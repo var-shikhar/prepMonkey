@@ -81,7 +81,7 @@ export function ResetPasswordForm({ next }: { next?: string }) {
         {email ? (
           <>
             <AuthHeading title="Choose a new" accent="password.">
-              If there&apos;s an account for <span className="font-medium break-all text-foreground">{email}</span>, we&apos;ve emailed it a 6-digit code.
+              If there&apos;s an account for <span className="font-medium wrap-anywhere text-foreground">{email}</span>, we&apos;ve emailed it a 6-digit code.
             </AuthHeading>
             <form onSubmit={onReset} className="grid gap-4">
               <div className="grid gap-2">
