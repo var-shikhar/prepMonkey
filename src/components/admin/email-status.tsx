@@ -18,9 +18,10 @@ export function EmailStatus({ verified, className }: { verified: boolean; classN
   return (
     <span
       title="This account hasn't entered the code we emailed, so it can't sign in yet"
-      className={cn('inline-flex shrink-0 items-center gap-1 rounded-full border border-warning/40 bg-warning/10 px-1.5 py-px text-[0.7rem] font-medium whitespace-nowrap text-warning', className)}
+      // Dark text on the amber tint in light mode: amber text on cream is too faint to read.
+      className={cn('inline-flex shrink-0 items-center gap-1 rounded-full border border-warning/50 bg-warning/15 px-1.5 py-px text-[0.7rem] font-medium whitespace-nowrap text-warning-foreground dark:border-warning/40 dark:bg-warning/10 dark:text-warning', className)}
     >
-      <MailWarning className="size-3" aria-hidden /> Not verified
+      <MailWarning className="size-3 text-warning" aria-hidden /> Not verified
     </span>
   );
 }
