@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, CalendarDays, History, LineChart } from 'lucide-react';
+import { EmailStatus } from '@/components/admin/email-status';
 import { SegmentBadge } from '@/components/admin/learner-charts';
 import { CoursePerformanceCard } from '@/components/admin/learner-performance';
 import { TabNav } from '@/components/admin/tab-nav';
@@ -37,7 +38,11 @@ export default async function AdminLearnerPage({ params, searchParams }: { param
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <h1 className="truncate text-2xl font-semibold tracking-[-0.03em]">{u.name}</h1>
-          <p className="truncate text-sm text-muted-foreground">{u.email} · {u.role} · {u.plan === 'pro' ? 'Pro' : 'Free'} plan</p>
+          <p className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
+            <span className="truncate">{u.email}</span>
+            <EmailStatus verified={u.emailVerified} />
+            <span className="shrink-0">· {u.role} · {u.plan === 'pro' ? 'Pro' : 'Free'} plan</span>
+          </p>
         </div>
         <div className="flex items-center gap-2 text-sm"><SegmentBadge segment={u.segment} /><span className="text-muted-foreground">{SEGMENTS[u.segment].hint}</span></div>
       </div>

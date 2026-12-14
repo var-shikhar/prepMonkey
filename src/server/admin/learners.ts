@@ -218,11 +218,12 @@ export async function listLearners(opts: { q?: string; segment?: Segment; exam?:
 export async function getLearnerDetail(userId: string) {
   const [base, courses, recent, heat] = await Promise.all([
     db.execute<{
-      id: string; name: string; email: string; role: string; joined_at: string; segment: Segment; active_days: number; last_active: string | null;
+      id: string; name: string; email: string; email_verified: boolean; role: string; joined_at: string; segment: Segment; active_days: number; last_active: string | null;
       last_seen: string | null; onboarded_at: string | null; focus: string | null; xp: number | null; plan: string | null; timezone: string | null; interviews: number;
     }>(sql`
       WITH ${BASE}
-      SELECT s.id, s.name, s.email, s.role, ${iso(sql`s.created_at`)} AS joined_at, s.segment, s.active_days,
+      SELECT s.id, s.name, s.email, (SELECT uu.email_verified FROM "user" uu WHERE uu.id = s.id) AS email_verified,
+        s.role, ${iso(sql`s.created_at`)} AS joined_at, s.segment, s.active_days,
         to_char(s.last_day, 'YYYY-MM-DD') AS last_active,
         (SELECT ${iso(sql`max(ss.updated_at)`)} FROM session ss WHERE ss.user_id = s.id) AS last_seen,
         ${iso(sql`p.onboarded_at`)} AS onboarded_at, p.focus, p.xp, p.plan, p.timezone,
@@ -255,7 +256,7 @@ export async function getLearnerDetail(userId: string) {
   if (!u) return null;
   return {
     user: {
-      id: u.id, name: u.name, email: u.email, role: u.role, joinedAt: u.joined_at, segment: u.segment, activeDays: u.active_days,
+      id: u.id, name: u.name, email: u.email, emailVerified: u.email_verified, role: u.role, joinedAt: u.joined_at, segment: u.segment, activeDays: u.active_days,
       lastActive: u.last_active, lastSeen: u.last_seen, onboardedAt: u.onboarded_at, focus: u.focus, xp: u.xp ?? 0,
       plan: u.plan ?? 'free', timezone: u.timezone ?? 'UTC', interviews: u.interviews,
     },

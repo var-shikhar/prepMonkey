@@ -128,21 +128,41 @@ export async function exportQuestions(examId: string, status: QuestionStatus | '
 
 // ---------------------------------------------------------------- users
 
-export async function listUsers(search?: string) {
-  const where = search?.trim()
-    ? or(ilike(user.email, `%${search.trim()}%`), ilike(user.name, `%${search.trim()}%`))
-    : undefined;
+/** Admin's "Email" filter on the users list. */
+export type EmailFilter = 'verified' | 'unverified';
+export const parseEmailFilter = (v: string | null | undefined): EmailFilter | undefined => (v === 'verified' || v === 'unverified' ? v : undefined);
+
+/** Registered accounts (never guests) matching the search, optionally only confirmed or unconfirmed emails. */
+function userWhere(search?: string, email?: EmailFilter) {
+  const q = search?.trim();
+  return and(
+    sql`coalesce(${user.isAnonymous}, false) = false`,
+    q ? or(ilike(user.email, `%${q}%`), ilike(user.name, `%${q}%`)) : undefined,
+    email ? eq(user.emailVerified, email === 'verified') : undefined,
+  );
+}
+
+export async function listUsers(search?: string, email?: EmailFilter) {
   const rows = await db
     .select({
-      id: user.id, name: user.name, email: user.email, role: user.role, isAnonymous: user.isAnonymous, createdAt: user.createdAt,
+      id: user.id, name: user.name, email: user.email, emailVerified: user.emailVerified, role: user.role, isAnonymous: user.isAnonymous, createdAt: user.createdAt,
       interviewAccess: sql<boolean>`coalesce(${profile.interviewAccess}, false)`,
     })
     .from(user)
     .leftJoin(profile, eq(profile.userId, user.id))
-    .where(where ? and(where, sql`coalesce(${user.isAnonymous}, false) = false`) : sql`coalesce(${user.isAnonymous}, false) = false`)
+    .where(userWhere(search, email))
     .orderBy(desc(user.createdAt))
     .limit(100);
   return rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() }));
+}
+
+/** How many accounts match the search, in total and by email status (for the filter's labels). */
+export async function countUsersByEmail(search?: string) {
+  const [row] = await db
+    .select({ all: count(), verified: sql<number>`count(*) filter (where ${user.emailVerified})::int` })
+    .from(user)
+    .where(userWhere(search));
+  return { all: row.all, verified: row.verified, unverified: row.all - row.verified };
 }
 
 /** Switch AI mock interviews on or off for one learner (admins always have them). */

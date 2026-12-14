@@ -110,3 +110,34 @@ describe('AI interview access', () => {
     await expect(moderation.setInterviewAccess('nobody', true)).rejects.toMatchObject({ status: 404 });
   });
 });
+
+describe('admin users list: email verification', () => {
+  test('shows each account’s status, filters by it, and counts both kinds (guests never listed)', async () => {
+    await db.insert(user).values([
+      { id: 'v1', name: 'Vera Verified', email: 'vera@example.com', emailVerified: true },
+      { id: 'u1', name: 'Uma Unverified', email: 'uma@example.com', emailVerified: false },
+      { id: 'g1', name: 'Guest', email: 'temp-x@guest.quizzmonkey.app', emailVerified: false, isAnonymous: true },
+    ]);
+    const all = await moderation.listUsers();
+    expect(all.find((u) => u.id === 'v1')?.emailVerified).toBe(true);
+    expect(all.find((u) => u.id === 'u1')?.emailVerified).toBe(false);
+    expect(all.some((u) => u.id === 'g1')).toBe(false);
+
+    const unverified = await moderation.listUsers(undefined, 'unverified');
+    expect(unverified.every((u) => !u.emailVerified)).toBe(true);
+    expect(unverified.map((u) => u.id)).toContain('u1');
+    const verified = await moderation.listUsers(undefined, 'verified');
+    expect(verified.every((u) => u.emailVerified)).toBe(true);
+    expect(verified.map((u) => u.id)).toContain('v1');
+
+    const counts = await moderation.countUsersByEmail();
+    expect(counts.all).toBe(all.length);
+    expect(counts.verified + counts.unverified).toBe(counts.all);
+    expect(counts.verified).toBe(all.filter((u) => u.emailVerified).length);
+    // Counts follow the search box but not the email filter.
+    expect(await moderation.countUsersByEmail('uma')).toEqual({ all: 1, verified: 0, unverified: 1 });
+    expect(await moderation.listUsers('uma', 'verified')).toEqual([]);
+    expect(moderation.parseEmailFilter('unverified')).toBe('unverified');
+    expect(moderation.parseEmailFilter('nonsense')).toBeUndefined();
+  });
+});
