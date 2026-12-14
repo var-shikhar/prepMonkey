@@ -173,6 +173,9 @@ component with `(await headers()).get('x-nonce')` and pass it to
    whenever the schema changes, and `npm run db:seed` whenever content changes.
 4. For billing, add a Stripe webhook pointing at `/api/billing/webhook` for the
    `checkout.session.completed` and `customer.subscription.*` events.
+5. For email verification and password reset, add your domain in Resend, add
+   the DNS records it shows, then set `RESEND_API_KEY` and `EMAIL_FROM` (an
+   address on that domain). Without a key, sign-up works without a code.
 
 ## Disclaimer
 

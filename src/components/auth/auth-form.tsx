@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
-import { ArrowRight, Eye, EyeOff, UserRound } from 'lucide-react';
+import { ArrowRight, UserRound } from 'lucide-react';
 import { toast } from 'sonner';
 import { MascotMark } from '@/components/brand/mascot';
 import { Button } from '@/components/ui/button';
@@ -12,9 +12,9 @@ import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Spinner } from '@/components/ui/spinner';
 import { authClient, signIn, signUp } from '@/lib/auth-client';
-import { serif } from '@/lib/fonts';
 import { safeRedirectPath } from '@/lib/safe-redirect';
-import { cn } from '@/lib/utils';
+import { AuthHeading, authErrorMessage, FormError, PasswordInput } from './auth-fields';
+import { VerifyEmailStep } from './verify-email-step';
 
 type Mode = 'sign-in' | 'sign-up';
 
@@ -39,33 +39,70 @@ const COPY: Record<Mode, { title: string; accent: string; subtitle: string; cta:
   },
 };
 
-export function AuthForm({ mode, next, providers, isGuest }: { mode: Mode; next?: string; providers: ('google' | 'github')[]; isGuest?: boolean }) {
+/**
+ * Sign in and sign up with email + password, Google/GitHub, or as a guest.
+ * When email is on, a new account (or one that never confirmed its email)
+ * gets a 6-digit code by email and this card switches to the code step.
+ */
+export function AuthForm({ mode, next, providers, isGuest, canResetPassword }: {
+  mode: Mode;
+  next?: string;
+  providers: ('google' | 'github')[];
+  isGuest?: boolean;
+  canResetPassword?: boolean;
+}) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** Set once a code has been emailed to this address: the card shows the code step. */
+  const [verifying, setVerifying] = useState<string | null>(null);
   const copy = COPY[mode];
   const destination = safeRedirectPath(next, '/dashboard');
+  const withNext = (href: string) => (next ? `${href}?next=${encodeURIComponent(next)}` : href);
 
   function done() {
     router.push(destination);
     router.refresh();
   }
 
-  function onSubmit(form: FormData) {
+  function welcome() {
+    toast.success(mode === 'sign-up' ? (isGuest ? 'Account created. Your guest progress came with you.' : 'Welcome to PrepMonkey!') : 'Signed in');
+  }
+
+  // onSubmit, not <form action>: React clears a form after its action runs, which
+  // would wipe the email after a wrong password.
+  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
     setError(null);
     const email = String(form.get('email') ?? '').trim();
     const password = String(form.get('password') ?? '');
     const name = String(form.get('name') ?? '').trim();
     startTransition(async () => {
-      const res = mode === 'sign-up'
-        ? await signUp.email({ email, password, name: name || email.split('@')[0] })
-        : await signIn.email({ email, password });
-      if (res.error) {
-        setError(res.error.message ?? 'Something went wrong. Please try again.');
-        return;
+      if (mode === 'sign-up') {
+        const res = await signUp.email({ email, password, name: name || email.split('@')[0] });
+        if (res.error) {
+          setError(authErrorMessage(res.error));
+          return;
+        }
+        // No session yet means the account has to confirm its email first.
+        if (!res.data.token) {
+          setVerifying(email);
+          return;
+        }
+      } else {
+        const res = await signIn.email({ email, password });
+        if (res.error) {
+          // Right password, unconfirmed email: Better Auth has just emailed a fresh code.
+          if (res.error.code === 'EMAIL_NOT_VERIFIED') {
+            setVerifying(email);
+            return;
+          }
+          setError(authErrorMessage(res.error));
+          return;
+        }
       }
-      toast.success(mode === 'sign-up' ? (isGuest ? 'Account created. Your guest progress came with you.' : 'Welcome to PrepMonkey!') : 'Signed in');
+      welcome();
       done();
     });
   }
@@ -92,93 +129,92 @@ export function AuthForm({ mode, next, providers, isGuest }: { mode: Mode; next?
     // CSS entrance: the form is visible in the server HTML instead of waiting for hydration.
     <div className="reveal w-full max-w-md">
       <div className="glass rounded-[1.75rem] p-6 backdrop-blur-xl sm:p-8">
-        <div className="mb-7 space-y-2 text-center">
-          <MascotMark className="mx-auto size-12 lg:hidden" />
-          <h1 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.035em] sm:text-3xl">
-            {copy.title} <span className={cn(serif.className, 'text-ember pr-1 font-normal tracking-[-0.01em]')}>{copy.accent}</span>
-          </h1>
-          <p className="text-sm text-muted-foreground">{isGuest && mode === 'sign-up' ? 'Keep everything you did as a guest.' : copy.subtitle}</p>
-        </div>
-
-        {providers.length > 0 && (
+        <MascotMark className="mx-auto mb-2 size-12 lg:hidden" />
+        {verifying ? (
+          <VerifyEmailStep
+            email={verifying}
+            reason={mode}
+            onVerified={() => {
+              if (mode === 'sign-in') toast.success('Email confirmed. You’re signed in.');
+              else welcome();
+              done();
+            }}
+            onBack={() => setVerifying(null)}
+          />
+        ) : (
           <>
-            <div className="grid gap-2">
-              {providers.map((p) => (
-                <Button key={p} type="button" variant="outline" size="xl" disabled={pending} onClick={() => social(p)}>
-                  {p === 'google' ? <GoogleIcon /> : <GitHubIcon />}
-                  Continue with {p === 'google' ? 'Google' : 'GitHub'}
+            <AuthHeading title={copy.title} accent={copy.accent}>
+              {isGuest && mode === 'sign-up' ? 'Keep everything you did as a guest.' : copy.subtitle}
+            </AuthHeading>
+
+            {providers.length > 0 && (
+              <>
+                <div className="grid gap-2">
+                  {providers.map((p) => (
+                    <Button key={p} type="button" variant="outline" size="xl" disabled={pending} onClick={() => social(p)}>
+                      {p === 'google' ? <GoogleIcon /> : <GitHubIcon />}
+                      Continue with {p === 'google' ? 'Google' : 'GitHub'}
+                    </Button>
+                  ))}
+                </div>
+                <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
+                  <Separator className="flex-1" /> or with email <Separator className="flex-1" />
+                </div>
+              </>
+            )}
+
+            <form onSubmit={onSubmit} className="grid gap-4">
+              {mode === 'sign-up' && (
+                <div className="grid gap-1.5">
+                  <Label htmlFor="name">Name</Label>
+                  <Input id="name" name="name" autoComplete="name" placeholder="Ada Lovelace" className="h-11" />
+                </div>
+              )}
+              <div className="grid gap-1.5">
+                <Label htmlFor="email">Email</Label>
+                <Input id="email" name="email" type="email" required autoComplete="email" placeholder="you@example.com" className="h-11" />
+              </div>
+              <div className="grid gap-1.5">
+                <div className="flex items-baseline justify-between gap-3">
+                  <Label htmlFor="password">Password</Label>
+                  {mode === 'sign-in' && canResetPassword && (
+                    <Link href={withNext('/forgot-password')} className="text-xs font-medium text-muted-foreground hover:text-primary">
+                      Forgot password?
+                    </Link>
+                  )}
+                </div>
+                <PasswordInput
+                  autoComplete={mode === 'sign-up' ? 'new-password' : 'current-password'}
+                  placeholder={mode === 'sign-up' ? 'At least 8 characters' : '••••••••'}
+                />
+              </div>
+
+              {error && <FormError>{error}</FormError>}
+
+              <Button type="submit" variant="premium" size="xl" disabled={pending} className="mt-1">
+                {pending ? <Spinner /> : null}
+                {copy.cta}
+                {!pending && <ArrowRight data-icon="inline-end" />}
+              </Button>
+            </form>
+
+            {!isGuest && (
+              <>
+                <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
+                  <Separator className="flex-1" /> just looking? <Separator className="flex-1" />
+                </div>
+                <Button type="button" variant="ghost" size="xl" className="w-full" disabled={pending} onClick={guest}>
+                  <UserRound /> Try it as a guest
                 </Button>
-              ))}
-            </div>
-            <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
-              <Separator className="flex-1" /> or with email <Separator className="flex-1" />
-            </div>
-          </>
-        )}
-
-        <form action={onSubmit} className="grid gap-4">
-          {mode === 'sign-up' && (
-            <div className="grid gap-1.5">
-              <Label htmlFor="name">Name</Label>
-              <Input id="name" name="name" autoComplete="name" placeholder="Ada Lovelace" className="h-11" />
-            </div>
-          )}
-          <div className="grid gap-1.5">
-            <Label htmlFor="email">Email</Label>
-            <Input id="email" name="email" type="email" required autoComplete="email" placeholder="you@example.com" className="h-11" />
-          </div>
-          <div className="grid gap-1.5">
-            <Label htmlFor="password">Password</Label>
-            <div className="relative">
-              <Input
-                id="password"
-                name="password"
-                type={showPassword ? 'text' : 'password'}
-                required
-                minLength={8}
-                autoComplete={mode === 'sign-up' ? 'new-password' : 'current-password'}
-                placeholder={mode === 'sign-up' ? 'At least 8 characters' : '••••••••'}
-                className="h-11 pr-10"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((v) => !v)}
-                className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted-foreground hover:text-foreground"
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-              >
-                {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-              </button>
-            </div>
-          </div>
-
-          {error && (
-            <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-              {error}
-            </p>
-          )}
-
-          <Button type="submit" variant="premium" size="xl" disabled={pending} className="mt-1">
-            {pending ? <Spinner /> : null}
-            {copy.cta}
-            {!pending && <ArrowRight data-icon="inline-end" />}
-          </Button>
-        </form>
-
-        {!isGuest && (
-          <>
-            <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
-              <Separator className="flex-1" /> just looking? <Separator className="flex-1" />
-            </div>
-            <Button type="button" variant="ghost" size="xl" className="w-full" disabled={pending} onClick={guest}>
-              <UserRound /> Try it as a guest
-            </Button>
+              </>
+            )}
           </>
         )}
       </div>
 
       <p className="mt-5 text-center text-sm text-muted-foreground">
         {copy.switchText}{' '}
-        <Link href={next ? `${copy.switchHref}?next=${encodeURIComponent(next)}` : copy.switchHref} className="font-medium text-primary hover:underline">
+        <Link href={withNext(copy.switchHref)} className="font-medium text-primary hover:underline">
           {copy.switchLink}
         </Link>
       </p>
