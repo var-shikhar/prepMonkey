@@ -37,7 +37,11 @@ export function ResetPasswordForm({ next }: { next?: string }) {
     return true;
   }
 
-  function onRequest(form: FormData) {
+  // onSubmit, not <form action>: React clears a form after its action runs, which
+  // would wipe the new password after a mistyped code.
+  function onRequest(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
     setError(null);
     const to = String(form.get('email') ?? '').trim();
     startTransition(async () => {
@@ -45,7 +49,9 @@ export function ResetPasswordForm({ next }: { next?: string }) {
     });
   }
 
-  function onReset(form: FormData) {
+  function onReset(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
     if (!email) return;
     setError(null);
     const otp = String(form.get('code') ?? '');
@@ -77,7 +83,7 @@ export function ResetPasswordForm({ next }: { next?: string }) {
             <AuthHeading title="Choose a new" accent="password.">
               If there&apos;s an account for <span className="font-medium break-all text-foreground">{email}</span>, we&apos;ve emailed it a 6-digit code.
             </AuthHeading>
-            <form action={onReset} className="grid gap-4">
+            <form onSubmit={onReset} className="grid gap-4">
               <div className="grid gap-2">
                 <Label htmlFor="code">Code from the email</Label>
                 <CodeInput disabled={pending} />
@@ -115,7 +121,7 @@ export function ResetPasswordForm({ next }: { next?: string }) {
             <AuthHeading title="Forgot your" accent="password?">
               Enter your account&apos;s email and we&apos;ll send you a code to choose a new one.
             </AuthHeading>
-            <form action={onRequest} className="grid gap-4">
+            <form onSubmit={onRequest} className="grid gap-4">
               <div className="grid gap-1.5">
                 <Label htmlFor="email">Email</Label>
                 <Input id="email" name="email" type="email" required autoComplete="email" placeholder="you@example.com" className="h-11" />

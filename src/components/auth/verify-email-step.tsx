@@ -24,7 +24,9 @@ export function VerifyEmailStep({ email, reason, onVerified, onBack }: {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
-  function onSubmit(form: FormData) {
+  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault(); // not <form action>, which clears the form afterwards
+    const form = new FormData(e.currentTarget);
     setError(null);
     const otp = String(form.get('code') ?? '');
     startTransition(async () => {
@@ -55,7 +57,7 @@ export function VerifyEmailStep({ email, reason, onVerified, onBack }: {
         {reason === 'sign-up' ? 'Enter it to finish creating your account.' : 'Enter it to confirm your email and sign in.'}
       </AuthHeading>
 
-      <form action={onSubmit} className="grid gap-4">
+      <form onSubmit={onSubmit} className="grid gap-4">
         <div className="grid gap-2">
           <Label htmlFor="code" className="sr-only">6-digit code</Label>
           <CodeInput submitWhenFull disabled={pending} />

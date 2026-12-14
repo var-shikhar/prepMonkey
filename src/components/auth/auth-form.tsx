@@ -69,7 +69,11 @@ export function AuthForm({ mode, next, providers, isGuest, canResetPassword }: {
     toast.success(mode === 'sign-up' ? (isGuest ? 'Account created. Your guest progress came with you.' : 'Welcome to PrepMonkey!') : 'Signed in');
   }
 
-  function onSubmit(form: FormData) {
+  // onSubmit, not <form action>: React clears a form after its action runs, which
+  // would wipe the email after a wrong password.
+  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
     setError(null);
     const email = String(form.get('email') ?? '').trim();
     const password = String(form.get('password') ?? '');
@@ -159,7 +163,7 @@ export function AuthForm({ mode, next, providers, isGuest, canResetPassword }: {
               </>
             )}
 
-            <form action={onSubmit} className="grid gap-4">
+            <form onSubmit={onSubmit} className="grid gap-4">
               {mode === 'sign-up' && (
                 <div className="grid gap-1.5">
                   <Label htmlFor="name">Name</Label>
