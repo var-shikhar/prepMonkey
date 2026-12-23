@@ -117,7 +117,7 @@ function ExperienceCard({ e }: { e: PublicExperience }) {
         {e.outcome !== 'unknown' && <span className={cn('shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold', OUTCOME_TONE[e.outcome])}>{OUTCOMES[e.outcome]}</span>}
       </div>
       <div>
-        <h4 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{e.rounds.length} round{e.rounds.length === 1 ? '' : 's'}</h4>
+        <h4 className="text-sm font-medium text-foreground">{e.rounds.length} round{e.rounds.length === 1 ? '' : 's'}</h4>
         <ol className="mt-1 list-decimal space-y-0.5 pl-5 text-sm">{e.rounds.map((r, i) => <li key={i} className="break-words">{r}</li>)}</ol>
       </div>
       <details className="group text-sm">

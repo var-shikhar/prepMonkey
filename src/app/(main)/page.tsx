@@ -43,8 +43,6 @@ export default async function LandingPage() {
         <HeroBackdrop />
 
         <div className="relative mx-auto max-w-5xl px-4 pt-24 text-center sm:px-6 sm:pt-36">
-          {/* One warm pool of light behind the headline; it doesn't move. */}
-          <div aria-hidden className="pointer-events-none absolute top-8 left-1/2 h-[26rem] w-[min(48rem,140vw)] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,oklch(0.75_0.17_58/0.16),transparent)]" />
           <Reveal>
             <h1 className="relative text-[3.2rem] leading-[0.95] font-semibold tracking-[-0.045em] sm:text-7xl lg:text-[6.75rem]">
               Prep like it&apos;s
@@ -74,22 +72,17 @@ export default async function LandingPage() {
         </div>
 
         {/* The sequence centres itself in a full-height sticky frame, which already leaves room above it. */}
-        <div className="mt-6 motion-reduce:mt-20">
+        <div className="mt-20 lg:mt-6 lg:motion-reduce:mt-20">
           <ProductSequence />
         </div>
       </section>
 
       {/* How it works */}
-      <section id="how-it-works" className="scroll-mt-16 pt-24 pb-12 sm:pt-32 lg:pb-0">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <SectionHeading title="From first question to exam day." className="mb-10 lg:mb-0">
-            PrepMonkey always shows you one next step, so your time goes into practising, not planning.
-          </SectionHeading>
-        </div>
-        {/* Full width on desktop: the pinned track slides edge to edge. */}
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:max-w-none lg:px-0">
-          <FeatureStories />
-        </div>
+      <section id="how-it-works" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-24 sm:px-6 sm:py-32">
+        <SectionHeading title="From first question to exam day." align="left" className="mb-10 sm:mb-14">
+          PrepMonkey always shows you one next step, so your time goes into practising, not planning.
+        </SectionHeading>
+        <FeatureStories />
       </section>
 
       {/* The guide */}
@@ -138,9 +131,8 @@ export default async function LandingPage() {
         </Reveal>
       </section>
 
-      {/* Final CTA. The negative bottom margin cancels the footer's top margin, so the glow runs into it. */}
+      {/* Final CTA. The negative bottom margin cancels the footer's top margin. */}
       <section id="start" className="relative -mb-24 overflow-hidden pt-24 pb-32 sm:pt-32">
-        <div aria-hidden className="absolute top-1/2 left-1/2 h-[36rem] w-[56rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,oklch(0.72_0.17_55/0.22),transparent)]" />
         <Reveal className="relative mx-auto max-w-3xl px-4 text-center sm:px-6">
           <div className="relative mx-auto size-36 sm:size-44">
             <div aria-hidden className="absolute inset-3 rounded-full border border-primary/25 bg-background/60" />

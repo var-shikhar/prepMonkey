@@ -27,8 +27,7 @@ export default async function InterviewsPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-8 px-4 pt-6 pb-12 sm:space-y-10 sm:px-6 sm:pt-10">
       <PageHeader
-        title="Practise the interview,"
-        accent="not just the quiz."
+        title="Practise the interview, not just the quiz."
         description="An AI interviewer asks one question at a time, follows up when an answer is thin, and scores you against a clear rubric at the end."
       />
 

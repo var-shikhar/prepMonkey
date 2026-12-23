@@ -52,7 +52,7 @@ export function VerifyEmailStep({ email, reason, onVerified, onBack }: {
 
   return (
     <>
-      <AuthHeading title="Check your" accent="inbox.">
+      <AuthHeading title="Check your inbox.">
         We sent a 6-digit code to <span className="font-medium wrap-anywhere text-foreground">{email}</span>.{' '}
         {reason === 'sign-up' ? 'Enter it to finish creating your account.' : 'Enter it to confirm your email and sign in.'}
       </AuthHeading>

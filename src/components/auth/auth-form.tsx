@@ -18,10 +18,9 @@ import { VerifyEmailStep } from './verify-email-step';
 
 type Mode = 'sign-in' | 'sign-up';
 
-const COPY: Record<Mode, { title: string; accent: string; subtitle: string; cta: string; switchText: string; switchLink: string; switchHref: string }> = {
+const COPY: Record<Mode, { title: string; subtitle: string; cta: string; switchText: string; switchLink: string; switchHref: string }> = {
   'sign-in': {
-    title: 'Welcome',
-    accent: 'back.',
+    title: 'Welcome back.',
     subtitle: 'Pick up right where you left off.',
     cta: 'Sign in',
     switchText: "New to PrepMonkey?",
@@ -29,8 +28,7 @@ const COPY: Record<Mode, { title: string; accent: string; subtitle: string; cta:
     switchHref: '/sign-up',
   },
   'sign-up': {
-    title: 'Create your free',
-    accent: 'account.',
+    title: 'Create your free account.',
     subtitle: 'Save your progress, streaks and certificates across devices.',
     cta: 'Create account',
     switchText: 'Already have an account?',
@@ -128,7 +126,7 @@ export function AuthForm({ mode, next, providers, isGuest, canResetPassword }: {
   return (
     // CSS entrance: the form is visible in the server HTML instead of waiting for hydration.
     <div className="reveal w-full max-w-md">
-      <div className="glass rounded-[1.75rem] p-6 backdrop-blur-xl sm:p-8">
+      <div className="glass rounded-3xl p-6 backdrop-blur-xl sm:p-8">
         <MascotMark className="mx-auto mb-2 size-12 lg:hidden" />
         {verifying ? (
           <VerifyEmailStep
@@ -143,7 +141,7 @@ export function AuthForm({ mode, next, providers, isGuest, canResetPassword }: {
           />
         ) : (
           <>
-            <AuthHeading title={copy.title} accent={copy.accent}>
+            <AuthHeading title={copy.title}>
               {isGuest && mode === 'sign-up' ? 'Keep everything you did as a guest.' : copy.subtitle}
             </AuthHeading>
 

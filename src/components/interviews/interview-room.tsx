@@ -87,7 +87,7 @@ export function InterviewRoom({ initial }: { initial: InterviewData }) {
             <motion.div key={`${t.at}-${i}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={cn('flex gap-3', t.role === 'candidate' && 'flex-row-reverse')}>
               {t.role === 'interviewer' ? <LogoMark className="size-8 shrink-0" /> : <span className="grid size-8 shrink-0 place-items-center rounded-full bg-gradient-brand text-xs font-semibold text-on-brand">You</span>}
               <div className={cn('max-w-[85%] rounded-2xl px-4 py-3 text-[0.95rem]', t.role === 'interviewer' ? 'glass rounded-tl-sm' : 'rounded-tr-sm bg-primary text-primary-foreground')}>
-                {t.role === 'interviewer' && t.kind === 'follow_up' && <p className="mb-1 text-[0.7rem] font-semibold tracking-wide text-primary-ink uppercase">Follow-up</p>}
+                {t.role === 'interviewer' && t.kind === 'follow_up' && <p className="mb-1 text-sm font-medium text-muted-foreground">Follow-up</p>}
                 <RichText text={t.content} />
               </div>
             </motion.div>
@@ -137,14 +137,13 @@ function InterviewReportView({ data }: { data: InterviewData }) {
   const [showTranscript, setShowTranscript] = useState(false);
   return (
     <div className="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
-      <section className="glass relative overflow-hidden rounded-[1.75rem] p-6 sm:p-8">
-        <div aria-hidden className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-primary/20 blur-3xl" />
+      <section className="glass relative overflow-hidden rounded-3xl p-6 sm:p-8">
         <div className="relative flex flex-col items-center gap-6 sm:flex-row">
           <div className="grid size-32 shrink-0 place-items-center rounded-full border-8 border-primary/80 bg-background">
             <div className="text-center"><div className="font-heading text-4xl font-bold">{r.overall}</div><div className="text-xs text-muted-foreground">out of 10</div></div>
           </div>
           <div className="space-y-2 text-center sm:text-left">
-            <p className="text-xs font-semibold tracking-wide text-primary-ink uppercase">{roleLabel(data.role)} · {levelLabel(data.level)} · {focusLabel(data.focus)}</p>
+            <p className="text-sm font-medium text-muted-foreground">{roleLabel(data.role)} · {levelLabel(data.level)} · {focusLabel(data.focus)}</p>
             <h1 className="text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">Your interview feedback</h1>
             <p className="text-muted-foreground">{r.summary}</p>
           </div>

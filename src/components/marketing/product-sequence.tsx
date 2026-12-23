@@ -30,19 +30,14 @@ const CAPTIONS = [
   { k: 'Know exactly when to book.', d: 'Book the exam once the trend says you’re ready.' },
 ];
 
-const CALLOUTS = [
-  { at: 0.7, title: 'Blueprint-weighted', body: 'Questions drawn in the official proportions', className: '-top-5 left-16 lg:left-20' },
-  { at: 0.76, title: 'Live readiness', body: 'Recalculated after every answer', className: '-top-5 right-6 lg:right-10' },
-  { at: 0.82, title: 'Real scoring', body: 'Scaled 100–1000, pass mark 720', className: '-bottom-5 left-1/2 -translate-x-1/2' },
-];
-
 const lerp = (a: number, b: number, t: number) => a + (b - a) * Math.min(1, Math.max(0, t));
 const phase = (v: number, from: number, to: number) => (v - from) / (to - from);
 
 /**
- * The hero's product moment, pinned and played by scrolling. The window tips
+ * The hero's product moment. On wide screens it pins briefly and plays by
+ * scrolling; on phones and tablets it plays as it scrolls past. The window tips
  * up flat, an answer is picked, the navigator fills, readiness and the predicted
- * score climb, then callouts point out what matters. Scrolling back rewinds it.
+ * score climb. Scrolling back rewinds it.
  * Under reduced motion it's a static, finished screenshot that doesn't pin.
  */
 export function ProductSequence() {
@@ -67,10 +62,12 @@ export function ProductSequence() {
   const r = reduce ? readouts(1) : v;
 
   return (
-    <div ref={ref} className={cn('relative', !reduce && 'h-[260vh] lg:h-[320vh]')}>
-      <div className={cn(!reduce && 'sticky top-14 flex h-[calc(100svh-3.5rem)] flex-col justify-center')}>
+    <div ref={ref} className={cn('relative', !reduce && 'lg:h-[190vh]')}>
+      <div className={cn(!reduce && 'lg:sticky lg:top-14 lg:flex lg:h-[calc(100svh-3.5rem)] lg:flex-col lg:justify-center')}>
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-          <div className="relative mb-8 h-16 text-center sm:h-[4.5rem]">
+          {/* The caption changes only while the frame is pinned; elsewhere it would flicker past. */}
+          <div className="mb-8 text-center lg:hidden"><Caption {...CAPTIONS[0]} /></div>
+          <div className="relative mb-8 hidden h-[4.5rem] text-center lg:block">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={r.caption}
@@ -80,22 +77,28 @@ export function ProductSequence() {
                 transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                 className="absolute inset-0"
               >
-                <div className="font-heading text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">{CAPTIONS[r.caption].k}</div>
-                <div className="mt-1 text-sm text-muted-foreground sm:text-base">{CAPTIONS[r.caption].d}</div>
+                <Caption {...CAPTIONS[r.caption]} />
               </motion.div>
             </AnimatePresence>
           </div>
 
           <div className="relative" style={{ perspective: '1600px' }}>
-            <div aria-hidden className="absolute inset-x-[12%] top-[15%] bottom-0 rounded-full bg-primary/25 blur-[110px]" />
-            <motion.div style={reduce ? undefined : { rotateX, scale, transformOrigin: '50% 0%' }} className="relative">
+            <motion.div style={{ rotateX, scale, transformOrigin: '50% 0%' }} className="relative">
               <Window r={r} ring={ring} spark={spark} />
-              {CALLOUTS.map((c) => <Callout key={c.title} {...c} p={p} />)}
             </motion.div>
           </div>
         </div>
       </div>
     </div>
+  );
+}
+
+function Caption({ k, d }: (typeof CAPTIONS)[number]) {
+  return (
+    <>
+      <p className="font-heading text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">{k}</p>
+      <p className="mt-1 text-sm text-muted-foreground sm:text-base">{d}</p>
+    </>
   );
 }
 
@@ -129,19 +132,15 @@ function Window({ r, ring, spark }: { r: ReturnType<typeof readouts>; ring: Moti
   });
 
   return (
-    <div className="glass overflow-hidden rounded-[1.4rem] text-left backdrop-blur-xl">
-      <div className="flex items-center gap-3 border-b border-hairline px-4 py-3">
-        <div className="flex gap-1.5">
-          {[0, 1, 2].map((i) => <span key={i} className="size-2.5 rounded-full bg-hairline-strong" />)}
-        </div>
-        <div className="mx-auto min-w-0 truncate rounded-md bg-wash px-3 py-1 font-mono text-[0.7rem] text-muted-foreground">prepmonkey.in/exams/ccdv-f/mock</div>
-        <div className="hidden w-10 sm:block" />
+    <div className="glass overflow-hidden rounded-3xl text-left backdrop-blur-xl">
+      <div className="flex items-center justify-between gap-3 border-b border-hairline px-5 py-3 text-sm">
+        <span className="font-medium">CCDV-F · Full mock</span>
+        <span className="font-mono text-muted-foreground tabular-nums lg:hidden">{clock(r.secs)}</span>
       </div>
 
       <div className="grid md:grid-cols-[13rem_1fr] lg:grid-cols-[13.5rem_1fr_15rem]">
         <aside className="hidden border-r border-hairline p-4 md:block">
-          <div className="text-[0.7rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase">CCDV-F · Full mock</div>
-          <ul className="mt-4 space-y-3">
+          <ul className="space-y-3">
             {domains.map((d) => (
               <li key={d.name} className="space-y-1.5">
                 <div className="flex justify-between gap-2 text-xs">
@@ -184,7 +183,7 @@ function Window({ r, ring, spark }: { r: ReturnType<typeof readouts>; ring: Moti
                   key={o}
                   className={cn(
                     'flex items-start gap-3 rounded-xl border px-3.5 py-3 text-sm transition-all duration-300',
-                    picked ? 'border-primary/60 bg-primary/[0.09] shadow-[0_0_0_4px_oklch(0.74_0.17_58/0.08)]' : 'border-hairline text-muted-foreground',
+                    picked ? 'border-primary/60 bg-primary/[0.09]' : 'border-hairline text-muted-foreground',
                   )}
                 >
                   <span className={cn('grid size-5 shrink-0 place-items-center rounded-md text-[0.65rem] font-semibold transition-colors duration-300', picked ? 'bg-primary text-primary-foreground' : 'border border-hairline-strong')}>
@@ -206,7 +205,7 @@ function Window({ r, ring, spark }: { r: ReturnType<typeof readouts>; ring: Moti
 
         <aside className="hidden flex-col gap-4 border-l border-hairline p-5 lg:flex">
           <div>
-            <div className="text-[0.7rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase">Time left</div>
+            <div className="text-xs text-muted-foreground">Time left</div>
             <div className="mt-1 font-mono text-2xl font-semibold tabular-nums">{clock(r.secs)}</div>
           </div>
           <div className="rounded-xl border border-hairline p-4">
@@ -239,21 +238,5 @@ function Window({ r, ring, spark }: { r: ReturnType<typeof readouts>; ring: Moti
         </aside>
       </div>
     </div>
-  );
-}
-
-function Callout({ at, title, body, className, p }: { at: number; title: string; body: string; className: string; p: MotionValue<number> }) {
-  const opacity = useTransform(p, [at, at + 0.06], [0, 1]);
-  const y = useTransform(p, [at, at + 0.06], [12, 0]);
-  return (
-    <motion.div style={{ opacity, y }} className={cn('pointer-events-none absolute z-10 hidden md:block', className)}>
-      <div className="flex items-start gap-2.5 rounded-2xl border border-primary/30 bg-popover/85 px-3.5 py-2.5 shadow-[0_20px_50px_-24px_oklch(0.2_0.03_45/0.6)] backdrop-blur-xl">
-        <span className="mt-1.5 inline-flex size-2 shrink-0 rounded-full bg-primary" />
-        <span>
-          <span className="block text-sm font-semibold">{title}</span>
-          <span className="block text-xs text-muted-foreground">{body}</span>
-        </span>
-      </div>
-    </motion.div>
   );
 }

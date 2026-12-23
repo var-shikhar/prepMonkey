@@ -87,20 +87,22 @@ export default async function ExamHubPage({ params, searchParams }: { params: Pr
 
       {/* ---------------- header */}
       <Reveal>
-        <section className="glass relative overflow-hidden rounded-[1.75rem] p-5 sm:p-8">
-          <div aria-hidden className="pointer-events-none absolute -top-28 -right-20 size-80 rounded-full bg-primary/20 blur-3xl" />
+        <section className="glass relative overflow-hidden rounded-3xl p-5 sm:p-8">
           <div className="relative">
             <Breadcrumbs items={[{ name: HOME_CRUMB.name, href: HOME_CRUMB.path }, { name: examLabel(ex) }]} />
             <div className="mt-5 flex items-center gap-3">
               <ExamMark code={ex.code} accent={ex.meta.accent} className="size-12 rounded-2xl sm:size-14 [&>span:first-child]:text-xs" />
-              <div className="flex min-w-0 flex-wrap gap-1.5 text-xs">
-                <span className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 font-semibold text-primary-ink">{ex.code}</span>
-                {ex.vendor && ex.category === 'certification' && <span className="rounded-full border border-hairline bg-wash px-2.5 py-1 font-medium">{ex.vendor}</span>}
-                {cfg.blueprintVersion && <span className="rounded-full border border-hairline bg-wash px-2.5 py-1 text-muted-foreground">{cfg.blueprintVersion}</span>}
-              </div>
+              {/* The tile already reads REACT or SQL; only certifications have more to say here. */}
+              {ex.category === 'certification' && (
+                <p className="min-w-0 text-sm text-muted-foreground">
+                  <span className="font-medium text-foreground">{ex.code}</span>
+                  {ex.vendor && ` · ${ex.vendor}`}
+                  {cfg.blueprintVersion && ` · ${cfg.blueprintVersion}`}
+                </p>
+              )}
             </div>
             <h1 className="mt-5 max-w-3xl text-[1.9rem] leading-[1.08] font-semibold tracking-[-0.035em] text-balance sm:text-5xl">{ex.title.replace(' – ', ' – ')}</h1>
-            {ex.meta.description && <p className="mt-3 max-w-3xl text-muted-foreground sm:text-lg">{ex.meta.description}</p>}
+            {ex.meta.description && <p className="mt-3 max-w-[65ch] text-muted-foreground sm:text-lg">{ex.meta.description}</p>}
             <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
               <Spec icon={FileQuestion} value={String(cfg.itemCount)} label="questions" />
               <Spec icon={Clock} value={String(cfg.timeLimitMinutes)} label="minutes" />
@@ -340,8 +342,7 @@ function ProgressCard({ examId, hub, passing, ranks }: { examId: string; hub: Ex
   }
 
   return (
-    <section className="glass relative overflow-hidden rounded-[1.75rem] p-5 sm:p-7">
-      <div aria-hidden className="pointer-events-none absolute -bottom-32 -left-20 size-80 rounded-full bg-primary/15 blur-3xl" />
+    <section className="glass relative overflow-hidden rounded-3xl p-5 sm:p-7">
       <div className="relative grid items-center gap-6 md:grid-cols-[auto_1fr_auto] md:gap-8">
         <ReadinessGauge value={r?.readiness ?? null} />
         <div className="space-y-3">
@@ -379,7 +380,7 @@ function ProgressCard({ examId, hub, passing, ranks }: { examId: string; hub: Ex
 
 function MiniStat({ label, value, good }: { label: string; value: string; good?: boolean }) {
   return (
-    <div className="rounded-2xl border border-hairline bg-wash px-3 py-2.5">
+    <div className="border-l border-hairline-strong pl-3 first:border-l-0 first:pl-0">
       <dt className="text-[0.7rem] text-muted-foreground">{label}</dt>
       <dd className={cn('font-heading text-lg font-semibold tabular-nums', good && 'text-success')}>{value}</dd>
     </div>
@@ -388,8 +389,7 @@ function MiniStat({ label, value, good }: { label: string; value: string; good?:
 
 function VisitorCard({ examId }: { examId: string }) {
   return (
-    <section className="glass relative flex flex-col items-start justify-between gap-5 overflow-hidden rounded-[1.75rem] border-primary/25 p-6 sm:flex-row sm:items-center sm:p-7">
-      <div aria-hidden className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-primary/20 blur-3xl" />
+    <section className="glass relative flex flex-col items-start justify-between gap-5 overflow-hidden rounded-3xl border-primary/25 p-6 sm:flex-row sm:items-center sm:p-7">
       <div className="relative space-y-1.5">
         <h2 className="font-heading text-xl font-semibold tracking-[-0.02em]">Know where you stand in 20 minutes</h2>
         <p className="max-w-xl text-sm text-pretty text-muted-foreground">Take the free 15-question diagnostic. No account needed, and your results carry over if you sign up later.</p>

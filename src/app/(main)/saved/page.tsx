@@ -12,7 +12,7 @@ export default async function SavedPage() {
   const items = await listBookmarks(user.id);
   return (
     <div className="mx-auto max-w-4xl space-y-8 px-4 pt-6 pb-12 sm:space-y-10 sm:px-6 sm:pt-10">
-      <PageHeader title="Saved" accent="questions." description="Your personal revision list, with your own notes. Practise them any time." />
+      <PageHeader title="Saved questions." description="Your personal revision list, with your own notes. Practise them any time." />
       <SavedList initial={items} aiTutor={aiEnabled()} />
     </div>
   );

@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { ArrowRight, Award, CheckCircle2, Clock, EyeOff, RotateCcw, Target, TimerOff, TrendingUp } from 'lucide-react';
-import { MascotMark } from '@/components/brand/mascot';
 import { Reveal } from '@/components/common/reveal';
 import { ReviewList } from '@/components/results/review-list';
 import { ScoreRing } from '@/components/results/score-ring';
@@ -10,7 +9,6 @@ import { StartButton } from '@/components/results/start-button';
 import { Button } from '@/components/ui/button';
 import { KINDS } from '@/lib/attempt-kinds';
 import type { ResultState } from '@/lib/dto';
-import { serif } from '@/lib/fonts';
 import { cn } from '@/lib/utils';
 import { getResult } from '@/server/attempts';
 import { AppError } from '@/server/errors';
@@ -67,17 +65,7 @@ export default async function ResultPage({ params, searchParams }: { params: Pro
     <div className="mx-auto max-w-5xl space-y-10 px-4 pt-5 pb-12 sm:space-y-14 sm:px-6 sm:pt-8">
       {/* ---------------- hero */}
       <Reveal>
-        <section className="glass relative overflow-hidden rounded-[1.75rem] p-6 sm:p-8">
-          <div aria-hidden className={cn('pointer-events-none absolute -top-24 -right-24 size-80 rounded-full blur-3xl', scored && summary.passed ? 'bg-success/20' : 'bg-primary/20')} />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0"
-            style={{
-              backgroundImage: 'linear-gradient(to right, var(--hairline) 1px, transparent 1px), linear-gradient(to bottom, var(--hairline) 1px, transparent 1px)',
-              backgroundSize: '40px 40px',
-              maskImage: 'radial-gradient(ellipse 60% 90% at 100% 0%, black, transparent 70%)',
-            }}
-          />
+        <section className="glass relative overflow-hidden rounded-3xl p-6 sm:p-8">
           <div className="relative grid items-center gap-8 md:grid-cols-[auto_1fr]">
             <div className="mx-auto">
               {scored ? (
@@ -101,8 +89,8 @@ export default async function ResultPage({ params, searchParams }: { params: Pro
               </div>
               <h1 className="text-[2rem] leading-[1.08] font-semibold tracking-[-0.035em] text-balance sm:text-5xl">
                 {scored
-                  ? summary.passed ? <>You <Accent>passed.</Accent></> : <>Not there yet, but <Accent>close enough to see it.</Accent></>
-                  : percent >= 80 ? <>Great <Accent>drill.</Accent></> : percent >= 50 ? <>Good <Accent>progress.</Accent></> : <>Every miss is <Accent>a lesson.</Accent></>}
+                  ? summary.passed ? <>You passed.</> : summary.scaled >= scale.min + (scale.passing - scale.min) * 0.8 ? 'Not there yet, but close enough to see it.' : 'Not there yet.'
+                  : percent >= 80 ? <>Great drill.</> : percent >= 50 ? <>Good progress.</> : <>Every miss is a lesson.</>}
               </h1>
               <p className="text-muted-foreground">
                 {scored
@@ -125,7 +113,7 @@ export default async function ResultPage({ params, searchParams }: { params: Pro
       <BadgeCelebration badges={fresh} />
       {result.kind === 'full' && ranks?.week?.rank && (
         <Link href={`/leaderboard?exam=${result.examId}`} className="glass flex items-center justify-between gap-3 rounded-2xl px-4 py-3 text-sm transition hover:border-primary/40">
-          <span>🏆 You&apos;re <strong className="tabular-nums">#{ranks.week.rank}</strong> of {ranks.week.of} on this week&apos;s {result.examCode} leaderboard.</span>
+          <span>You&apos;re <strong className="tabular-nums">#{ranks.week.rank}</strong> of {ranks.week.of} on this week&apos;s {result.examCode} leaderboard.</span>
           <span className="shrink-0 font-medium text-primary-ink">See the board</span>
         </Link>
       )}
@@ -185,14 +173,10 @@ export default async function ResultPage({ params, searchParams }: { params: Pro
   );
 }
 
-/** The serif, ember-tinted words a headline leans on. */
-function Accent({ children }: { children: React.ReactNode }) {
-  return <span className={cn(serif.className, 'text-ember pr-1 font-normal tracking-[-0.01em]')}>{children}</span>;
-}
 
 function Stat({ icon: Icon, label, value }: { icon: React.ComponentType<{ className?: string }>; label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-hairline bg-wash px-3 py-2.5">
+    <div className="border-l border-hairline-strong pl-3 first:border-l-0 first:pl-0">
       <dt className="flex items-center gap-1 text-[0.7rem] text-muted-foreground"><Icon className="size-3" />{label}</dt>
       <dd className="font-heading text-base font-semibold tabular-nums">{value}</dd>
     </div>
@@ -228,10 +212,9 @@ function NextStep({ result, weakest, wrong }: { result: ResultState; weakest: { 
   }
 
   return (
-    <section className="glass relative flex flex-col items-stretch justify-between gap-5 overflow-hidden rounded-[1.75rem] border-primary/25 p-6 sm:p-7 lg:flex-row lg:items-center">
-      <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-16 size-72 rounded-full bg-primary/15 blur-3xl" />
+    <section className="glass relative flex flex-col items-stretch justify-between gap-5 overflow-hidden rounded-3xl border-primary/25 p-6 sm:p-7 lg:flex-row lg:items-center">
       <div className="relative">
-        <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-primary-ink uppercase"><MascotMark className="size-5" /> Recommended next step</p>
+        <p className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">Recommended next step</p>
         <h2 className="mt-3 font-heading text-xl font-semibold tracking-[-0.02em] text-balance sm:text-2xl">{title}</h2>
         <p className="mt-1.5 text-sm text-muted-foreground">{body}</p>
       </div>

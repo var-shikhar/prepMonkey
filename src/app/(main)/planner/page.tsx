@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, CalendarRange, LifeBuoy, Target } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Reveal } from '@/components/common/reveal';
 import { PageHeader } from '@/components/layout/page-header';
 import { PlanBoard } from '@/components/planner/plan-board';
@@ -18,27 +18,25 @@ export default async function PlannerPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-8 px-4 pt-6 pb-12 sm:px-6 sm:pt-10">
       <PageHeader
-        title="A plan that gets you"
-        accent="there."
+        title="A plan that gets you there."
         description="Tell us the goal, the date and the time you have. You get a day-by-day plan across every subject, and it re-plans with you when a week goes sideways."
       />
       <Reveal delay={0.05}>
-        <ul className="grid gap-3 sm:grid-cols-3">
+        <ul className="divide-y divide-hairline border-y border-hairline">
           {[
-            { icon: Target, title: 'Built around your goal', body: 'Certifications, interview subjects or both, at the level you are aiming for.' },
-            { icon: CalendarRange, title: 'Weekly sprints', body: 'Reading, drills and spaced review each day, with a mini mock closing every week.' },
-            { icon: LifeBuoy, title: 'Recovers with you', body: 'Missed a few days? Preview your options and pick one. Nothing moves without you.' },
+            { title: 'Built around your goal', body: 'Certifications, interview subjects or both, at the level you are aiming for.' },
+            { title: 'Weekly sprints', body: 'Reading, drills and spaced review each day, with a mini mock closing every week.' },
+            { title: 'Recovers with you', body: 'Missed a few days? Preview your options and pick one. Nothing moves without you.' },
           ].map((f) => (
-            <li key={f.title} className="glass rounded-3xl p-5">
-              <span className="grid size-10 place-items-center rounded-xl border border-primary/20 bg-primary/10 text-primary-ink"><f.icon className="size-5" /></span>
-              <p className="mt-3 font-semibold">{f.title}</p>
-              <p className="mt-1 text-sm text-muted-foreground">{f.body}</p>
+            <li key={f.title} className="grid gap-1 py-4 sm:grid-cols-[14rem_1fr] sm:gap-6">
+              <p className="font-semibold">{f.title}</p>
+              <p className="text-muted-foreground">{f.body}</p>
             </li>
           ))}
         </ul>
       </Reveal>
       <Reveal delay={0.1}>
-        <div className="glass flex flex-col items-stretch gap-4 rounded-[1.75rem] border-primary/25 p-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="glass flex flex-col items-stretch gap-4 rounded-3xl border-primary/25 p-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="font-heading text-lg font-semibold">Takes about two minutes</p>
             <p className="text-sm text-muted-foreground">

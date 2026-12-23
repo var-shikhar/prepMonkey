@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, Check, Route } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { MascotMark } from '@/components/brand/mascot';
 import { Button } from '@/components/ui/button';
 import { daysBetween, formatDay } from '@/lib/goal-plan';
@@ -9,21 +9,6 @@ import { GoalTaskButton } from './goal-task-button';
 import { ResumeButton } from './plan-actions';
 import { HEALTH, KIND_ICON } from './plan-board';
 
-const Backdrop = () => (
-  <>
-    <div aria-hidden className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-primary/20 blur-3xl" />
-    <div
-      aria-hidden
-      className="pointer-events-none absolute inset-0"
-      style={{
-        backgroundImage: 'linear-gradient(to right, var(--hairline) 1px, transparent 1px), linear-gradient(to bottom, var(--hairline) 1px, transparent 1px)',
-        backgroundSize: '40px 40px',
-        maskImage: 'radial-gradient(ellipse 70% 90% at 100% 0%, black, transparent 70%)',
-      }}
-    />
-  </>
-);
-
 /** The top of Home for someone on a plan: the next task, how the plan is going, and today's list. */
 export function GoalHero({ plan }: { plan: PlanView }) {
   const next = plan.todayTasks.find((t) => t.status === 'pending') ?? plan.missedTasks[0];
@@ -31,12 +16,11 @@ export function GoalHero({ plan }: { plan: PlanView }) {
   const late = plan.projectedFinish && plan.projectedFinish > plan.targetDate;
 
   return (
-    <section className="glass relative overflow-hidden rounded-[1.75rem] border-primary/25 p-6 sm:p-8">
-      <Backdrop />
+    <section className="glass relative overflow-hidden rounded-3xl border-primary/25 p-6 sm:p-8">
       <div className="relative">
         <div className="flex flex-wrap items-center gap-2">
-          <p className="inline-flex min-w-0 items-center gap-2 text-xs font-semibold tracking-[0.14em] text-primary-ink uppercase">
-            <Route className="size-4 shrink-0" /> <span className="truncate">{plan.name}</span>
+          <p className="inline-flex min-w-0 items-center gap-2 text-sm font-medium text-muted-foreground">
+            <span className="truncate">{plan.name}</span>
           </p>
           {plan.status === 'active' && <span className={cn('rounded-full border px-2 py-0.5 text-[0.7rem] font-semibold', HEALTH[plan.health].tone)}>{HEALTH[plan.health].label}</span>}
         </div>
@@ -64,15 +48,15 @@ export function GoalHero({ plan }: { plan: PlanView }) {
         )}
 
         <dl className="mt-7 grid grid-cols-3 gap-2 sm:max-w-lg">
-          <div className="rounded-2xl border border-hairline bg-wash px-3 py-2.5">
+          <div className="border-l border-hairline-strong pl-3 first:border-l-0 first:pl-0">
             <dt className="text-xs text-muted-foreground">Progress</dt>
             <dd className="font-heading text-lg font-semibold tabular-nums">{plan.progress.percent}%</dd>
           </div>
-          <div className="rounded-2xl border border-hairline bg-wash px-3 py-2.5">
+          <div className="border-l border-hairline-strong pl-3 first:border-l-0 first:pl-0">
             <dt className="text-xs text-muted-foreground">Finish</dt>
             <dd className={cn('font-heading text-lg font-semibold', late && 'text-destructive')}>{plan.projectedFinish ? formatDay(plan.projectedFinish, { day: 'numeric', month: 'short' }) : 'Done'}</dd>
           </div>
-          <div className="rounded-2xl border border-hairline bg-wash px-3 py-2.5">
+          <div className="border-l border-hairline-strong pl-3 first:border-l-0 first:pl-0">
             <dt className="text-xs text-muted-foreground">Days left</dt>
             <dd className="font-heading text-lg font-semibold tabular-nums">{Math.max(0, daysLeft)}</dd>
           </div>
@@ -104,8 +88,7 @@ export function GoalHero({ plan }: { plan: PlanView }) {
 /** Home banner for someone without a plan. */
 export function GoalPlannerPromo({ limits }: { limits: PlannerLimits }) {
   return (
-    <section className="glass relative overflow-hidden rounded-[1.75rem] border-primary/25 p-6 sm:p-7">
-      <Backdrop />
+    <section className="glass relative overflow-hidden rounded-3xl border-primary/25 p-6 sm:p-7">
       <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
         <MascotMark className="size-11 shrink-0" />
         <div className="min-w-0 flex-1">

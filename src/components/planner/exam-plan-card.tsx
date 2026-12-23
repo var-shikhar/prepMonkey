@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, Check, Lock, Route } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatDay } from '@/lib/goal-plan';
 import { cn } from '@/lib/utils';
@@ -18,7 +18,6 @@ export function ExamPlanCard({ examId, examName, status }: { examId: string; exa
   if (!status || status.kind === 'none') {
     return (
       <section className="glass flex flex-col gap-4 rounded-3xl border-primary/25 p-5 sm:flex-row sm:items-center sm:p-6">
-        <span className="grid size-11 shrink-0 place-items-center rounded-2xl border border-primary/20 bg-primary/10 text-primary-ink"><Route className="size-5" /></span>
         <div className="min-w-0 flex-1">
           <h2 className="font-heading text-lg font-semibold tracking-[-0.02em]">Plan for {examName}</h2>
           <p className="text-sm text-muted-foreground">Set your date and the time you have. Get a day-by-day plan that adapts when you fall behind.{!status && ' Needs a free account.'}</p>
@@ -33,7 +32,6 @@ export function ExamPlanCard({ examId, examName, status }: { examId: string; exa
   if (status.kind === 'other_plan') {
     return (
       <section className="glass flex flex-col gap-4 rounded-3xl p-5 sm:flex-row sm:items-center sm:p-6">
-        <span className="grid size-11 shrink-0 place-items-center rounded-2xl border border-hairline bg-wash text-muted-foreground"><Lock className="size-5" /></span>
         <div className="min-w-0 flex-1">
           <h2 className="font-heading text-lg font-semibold tracking-[-0.02em]">You&apos;re on &ldquo;{status.planName}&rdquo;</h2>
           <p className="text-sm text-muted-foreground">One plan at a time keeps it realistic. Finish or drop that plan to plan for {examName}. You can still practise here freely.</p>
@@ -49,7 +47,7 @@ export function ExamPlanCard({ examId, examName, status }: { examId: string; exa
     <section className="glass space-y-4 rounded-3xl border-primary/25 p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-primary-ink uppercase"><Route className="size-4" /> Part of your plan</p>
+          <p className="flex items-center gap-2 text-sm font-medium text-muted-foreground">Part of your plan</p>
           <h2 className="mt-1 truncate font-heading text-lg font-semibold tracking-[-0.02em]">{plan.name}</h2>
         </div>
         {plan.status === 'active'

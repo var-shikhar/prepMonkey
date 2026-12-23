@@ -19,7 +19,7 @@ export function CoachCard({ planId, coach }: { planId: string; coach: GoalCoach 
   if (coach.status === 'pending' && written.isPending) {
     return (
       <section className="glass space-y-3 rounded-3xl p-5 sm:p-6" aria-busy>
-        <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase"><MessageSquareQuote className="size-4 text-primary-ink" /> Coach · Sprint {coach.sprint}</p>
+        <p className="flex items-center gap-2 text-sm font-medium text-muted-foreground"><MessageSquareQuote className="size-4 text-primary-ink" /> Coach · Sprint {coach.sprint}</p>
         <p className="text-sm text-muted-foreground">Reviewing your sprint…</p>
         <Skeleton className="h-5 w-2/3" />
         <Skeleton className="h-4 w-full" />
@@ -33,7 +33,7 @@ export function CoachCard({ planId, coach }: { planId: string; coach: GoalCoach 
   return (
     <section className="glass space-y-4 rounded-3xl border-primary/25 p-5 sm:p-6">
       <div>
-        <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase"><MessageSquareQuote className="size-4 text-primary-ink" /> Coach · Sprint {coach.sprint} review</p>
+        <p className="flex items-center gap-2 text-sm font-medium text-muted-foreground"><MessageSquareQuote className="size-4 text-primary-ink" /> Coach · Sprint {coach.sprint} review</p>
         <h2 className="mt-2 font-heading text-lg font-semibold tracking-[-0.02em] text-balance">{review.headline}</h2>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">

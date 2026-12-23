@@ -63,7 +63,7 @@ export function ReadingNote({ taskId, done, examId, examCode, skillId, skillName
         </section>
       )}
 
-      <section className="glass flex flex-col items-stretch justify-between gap-4 rounded-[1.75rem] border-primary/25 p-6 sm:flex-row sm:items-center">
+      <section className="glass flex flex-col items-stretch justify-between gap-4 rounded-3xl border-primary/25 p-6 sm:flex-row sm:items-center">
         <div>
           <h2 className="font-heading text-lg font-semibold tracking-[-0.02em]">{done ? 'Read. Nice.' : 'Finished reading?'}</h2>
           <p className="text-sm text-muted-foreground">Tick it off, or check yourself with ten questions first.</p>

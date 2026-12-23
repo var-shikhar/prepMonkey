@@ -57,7 +57,7 @@ export function InstallBanner({ aboveTabBar }: { aboveTabBar: boolean }) {
           transition={{ type: 'spring', stiffness: 380, damping: 30 }}
           className={cn('pb-safe fixed inset-x-3 z-50 md:hidden print:hidden', aboveTabBar ? 'bottom-24' : 'bottom-3')}
         >
-          <div className="glass mx-auto flex max-w-md items-start gap-3 rounded-[1.4rem] p-3.5 shadow-lg backdrop-blur-2xl">
+          <div className="glass mx-auto flex max-w-md items-start gap-3 rounded-3xl p-3.5 shadow-lg backdrop-blur-2xl">
             <LogoMark className="size-11 shrink-0" />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold">Get the PrepMonkey app</p>

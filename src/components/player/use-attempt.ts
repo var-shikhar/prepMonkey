@@ -60,6 +60,7 @@ export function useAttempt(initial: PlayerState) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [saveState, setSaveState] = useState<SaveState>('saved');
   const ended = useRef(false);
+  const queue = useRef<Promise<boolean>>(Promise.resolve(true));
 
   const goToResult = useCallback((message?: string) => {
     if (ended.current) return;
@@ -92,12 +93,16 @@ export function useAttempt(initial: PlayerState) {
     },
   });
 
+  /** Saves run one after another, so once this resolves every earlier save has finished too. False if the last one failed. */
   const flush = useCallback(() => {
     if (timer.current) { clearTimeout(timer.current); timer.current = null; }
-    if (isEmptyPatch(pending.current) || ended.current) return Promise.resolve();
-    const patch = pending.current;
-    pending.current = {};
-    return save.mutateAsync(patch).then(() => undefined, () => undefined);
+    queue.current = queue.current.then(async () => {
+      if (isEmptyPatch(pending.current) || ended.current) return true;
+      const patch = pending.current;
+      pending.current = {};
+      return save.mutateAsync(patch).then(() => true, () => false); // onError puts a failed patch back
+    });
+    return queue.current;
   }, [save]);
   const flushRef = useRef(flush);
   useEffect(() => { flushRef.current = flush; }, [flush]);
@@ -167,7 +172,10 @@ export function useAttempt(initial: PlayerState) {
 
   const submit = useMutation({
     mutationFn: async () => {
-      await flush();
+      // Submitting ends the attempt, so an answer still on its way would be refused and lost.
+      const saved = await flush();
+      if (ended.current) return null; // that save found the attempt already over
+      if (!saved) throw new Error("Your last answers haven't saved yet. Check your connection, then submit again.");
       return api.post<{ id: string }>(`${url}/submit`);
     },
     onSuccess: () => goToResult(),

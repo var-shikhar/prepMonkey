@@ -9,7 +9,6 @@ import { Reveal } from '@/components/common/reveal';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { KINDS } from '@/lib/attempt-kinds';
-import { serif } from '@/lib/fonts';
 import { cn } from '@/lib/utils';
 import { getProgressData } from '@/server/analytics';
 import { listAttempts } from '@/server/attempts';
@@ -36,9 +35,9 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
   if (!data.exams.length && !data.certificates.length) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-14 sm:px-6 sm:py-20">
-        <div className="glass rounded-[1.75rem] p-8 text-center sm:p-12">
+        <div className="glass rounded-3xl p-8 text-center sm:p-12">
         <MascotMark className="mx-auto size-16" />
-        <h1 className="mt-5 text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">Your progress <Accent>lives here.</Accent></h1>
+        <h1 className="mt-5 text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">Your progress lives here.</h1>
         <p className="mx-auto mt-2 max-w-md text-muted-foreground">Scores, trends and skill mastery appear after your first drill or mock. The diagnostic is the quickest start.</p>
         <Button asChild variant="premium" size="xl" className="mt-7 w-full sm:w-auto"><Link href="/explore"><Compass data-icon="inline-start" />Pick an exam</Link></Button>
         </div>
@@ -50,8 +49,8 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
     <div className="mx-auto max-w-6xl space-y-6 px-4 pt-6 pb-12 sm:space-y-8 sm:px-6 sm:pt-10">
       <Reveal className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold tracking-[0.18em] text-muted-foreground uppercase">{current ? current.code : 'All exams'}</p>
-          <h1 className="mt-2 text-[2.1rem] leading-[1.05] font-semibold tracking-[-0.04em] sm:text-5xl">Your <Accent>progress.</Accent></h1>
+          <p className="text-sm font-medium text-muted-foreground">{current ? current.code : 'All exams'}</p>
+          <h1 className="mt-2 text-[2.1rem] leading-[1.05] font-semibold tracking-[-0.04em] sm:text-5xl">Your progress.</h1>
           {current && <p className="mt-2 text-muted-foreground">{current.title}</p>}
         </div>
       </Reveal>
@@ -176,10 +175,6 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
   );
 }
 
-/** The serif, ember-tinted words a headline leans on. */
-function Accent({ children }: { children: React.ReactNode }) {
-  return <span className={cn(serif.className, 'text-ember pr-1 font-normal tracking-[-0.01em]')}>{children}</span>;
-}
 
 function Tile({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (

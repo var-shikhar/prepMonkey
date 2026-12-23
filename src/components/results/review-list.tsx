@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { QuestionView } from '@/components/player/question-view';
 import { ReportDialog } from '@/components/player/report-dialog';
-import { RichText } from '@/components/player/rich-text';
+import { RichText, StemPreview } from '@/components/player/rich-text';
 import { api } from '@/lib/api';
 import type { ResultItem } from '@/lib/dto';
 import { TutorButton } from '@/components/tutor/tutor-sheet';
@@ -52,7 +52,7 @@ export function ReviewList({ items, attemptId, aiTutor = false }: { items: Resul
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-heading text-xl font-semibold tracking-[-0.02em] sm:text-2xl">Review your answers</h2>
-        <ToggleGroup type="single" value={filter} onValueChange={(v) => v && setFilter(v as Filter)} variant="outline" size="sm">
+        <ToggleGroup type="single" value={filter} onValueChange={(v) => v && setFilter(v as Filter)} variant="outline" size="sm" className="max-w-full flex-wrap">
           {(['incorrect', 'all', 'flagged', 'unanswered'] as Filter[]).map((f) => (
             <ToggleGroupItem key={f} value={f} disabled={!counts[f]} className="capitalize">
               {f} <span className="ml-1 text-muted-foreground tabular-nums">{counts[f]}</span>
@@ -69,7 +69,7 @@ export function ReviewList({ items, attemptId, aiTutor = false }: { items: Resul
         {visible.map(({ item, index }) => {
           const expanded = open === item.id;
           return (
-            <li key={item.id} className={cn('glass overflow-hidden rounded-3xl transition-shadow', expanded && 'shadow-[0_20px_50px_-35px_oklch(0.38_0.06_45/0.6)]')}>
+            <li key={item.id} className={cn('glass overflow-hidden rounded-3xl transition-shadow')}>
               <button
                 type="button"
                 onClick={() => setOpen(expanded ? null : item.id)}
@@ -92,7 +92,7 @@ export function ReviewList({ items, attemptId, aiTutor = false }: { items: Resul
                     {item.timeMs > 0 && <span className="inline-flex items-center gap-1"><Clock className="size-3" />{fmtTime(item.timeMs)}</span>}
                     {item.flagged && <span className="inline-flex items-center gap-1"><Flag className="size-3 fill-banana text-cocoa" />Flagged</span>}
                   </span>
-                  <span className={cn('mt-1 block text-sm', !expanded && 'line-clamp-2')}>{item.stem.replace(/```[\s\S]*?```/g, '[code]')}</span>
+                  <span className={cn('mt-1 block text-sm', !expanded && 'line-clamp-2')}><StemPreview text={item.stem} /></span>
                 </span>
                 <ChevronDown className={cn('mt-1 size-4 shrink-0 text-muted-foreground transition-transform', expanded && 'rotate-180')} />
               </button>

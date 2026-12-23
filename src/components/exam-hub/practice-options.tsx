@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-import { ArrowRight, BookOpenCheck, CalendarClock, ChevronDown, Gauge, Hourglass, RotateCcw, Timer } from 'lucide-react';
+import { ArrowRight, CalendarClock, ChevronDown, Gauge, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -48,16 +48,16 @@ export function PracticeOptions({ exam, signedIn, defaultName, hasImported, due,
 
   const cards = [
     {
-      key: 'full' as const, icon: Timer, title: KINDS.full.label, when: KINDS.full.when,
-      meta: `${exam.modes.full?.items ?? exam.itemCount} questions · ${exam.modes.full?.minutes ?? exam.timeLimitMinutes} min`, accent: true,
+      key: 'full' as const, title: KINDS.full.label, when: KINDS.full.when,
+      meta: `${exam.modes.full?.items ?? exam.itemCount} questions · ${exam.modes.full?.minutes ?? exam.timeLimitMinutes} min`,
     },
     {
-      key: 'quick' as const, icon: Hourglass, title: KINDS.quick.label,
+      key: 'quick' as const, title: KINDS.quick.label,
       when: `A shorter timed sitting when you only have ${exam.modes.quick?.minutes ?? 45} minutes.`,
       meta: `${exam.modes.quick?.items ?? 20} questions · ${exam.modes.quick?.minutes ?? 45} min`,
     },
     {
-      key: 'practice' as const, icon: BookOpenCheck, title: KINDS.practice.label, when: KINDS.practice.when,
+      key: 'practice' as const, title: KINDS.practice.label, when: KINDS.practice.when,
       meta: 'Pick topics · 5–30 questions · untimed',
     },
   ];
@@ -77,13 +77,10 @@ export function PracticeOptions({ exam, signedIn, defaultName, hasImported, due,
             style={{ '--reveal-delay': `${i * 0.05}s` } as React.CSSProperties}
             className={cn(
               'reveal glass group relative flex items-start gap-4 overflow-hidden rounded-3xl p-4 text-left transition-all hover:-translate-y-0.5 hover:border-primary/40 md:flex-col md:gap-3 md:p-5',
-              c.accent && 'border-primary/30',
             )}
           >
-            {c.accent && <span className="absolute top-0 right-0 rounded-bl-xl bg-gradient-brand px-2.5 py-1 text-xs font-semibold text-on-brand">Exam conditions</span>}
-            <span className="grid size-11 shrink-0 place-items-center rounded-2xl border border-primary/20 bg-primary/10 text-primary-ink"><c.icon className="size-5" /></span>
             <div className="min-w-0 flex-1 md:flex md:w-full md:flex-1 md:flex-col">
-              <div className="pr-20 font-heading text-base font-semibold md:pr-0">{c.title}</div>
+              <div className="font-heading text-lg font-semibold">{c.title}</div>
               <p className="mt-1 text-sm text-muted-foreground">{c.when}</p>
               <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground md:mt-auto md:pt-4">
                 <span>{c.meta}</span>

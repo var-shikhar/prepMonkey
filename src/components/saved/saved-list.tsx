@@ -7,7 +7,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bookmark, ChevronDown, Play, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { QuestionView } from '@/components/player/question-view';
-import { RichText } from '@/components/player/rich-text';
+import { RichText, StemPreview } from '@/components/player/rich-text';
 import { StartButton } from '@/components/results/start-button';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -62,7 +62,7 @@ export function SavedList({ initial, aiTutor = false }: { initial: SavedItem[]; 
 
   if (!items.length) {
     return (
-      <div className="glass rounded-[1.75rem] border-dashed p-10 text-center sm:p-12">
+      <div className="glass rounded-3xl border-dashed p-10 text-center sm:p-12">
         <Bookmark className="mx-auto size-10 text-primary-ink" />
         <p className="mt-3 font-medium">Nothing saved yet</p>
         <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">Tap <b>Save</b> on any question during practice or in your results to keep it here with your own notes.</p>
@@ -93,7 +93,7 @@ export function SavedList({ initial, aiTutor = false }: { initial: SavedItem[]; 
                       <Bookmark className="mt-0.5 size-4 shrink-0 fill-primary text-primary-ink" />
                       <span className="min-w-0 flex-1">
                         <span className="block text-xs text-muted-foreground">{item.skillName} · saved {new Date(item.savedAt).toLocaleDateString(undefined, { dateStyle: 'medium' })}</span>
-                        <span className={cn('mt-1 block text-sm', !expanded && 'line-clamp-2')}>{item.question.stem.replace(/```[\s\S]*?```/g, '[code]')}</span>
+                        <span className={cn('mt-1 block text-sm', !expanded && 'line-clamp-2')}><StemPreview text={item.question.stem} /></span>
                         {!expanded && item.note && <span className="mt-1.5 block truncate text-xs text-primary-ink">Note: {item.note}</span>}
                       </span>
                       <ChevronDown className={cn('mt-1 size-4 shrink-0 text-muted-foreground transition-transform', expanded && 'rotate-180')} />

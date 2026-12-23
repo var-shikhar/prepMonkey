@@ -151,7 +151,7 @@ export function PlanBoard({ plan }: { plan: PlanView }) {
 
           <Reveal delay={0.12}>
             <section className="glass rounded-3xl p-5">
-              <h2 className="mb-3 flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase"><Clock className="size-4 text-primary-ink" /> Your week</h2>
+              <h2 className="mb-3 flex items-center gap-2 text-sm font-medium text-foreground"><Clock className="size-4 text-primary-ink" /> Your week</h2>
               <WeekStrip availability={plan.availability} />
               <p className="mt-3 text-xs text-muted-foreground">Minutes you study each day. To change them, drop this plan and build a new one; your progress on questions is kept.</p>
             </section>
@@ -202,7 +202,7 @@ export function PlanBoard({ plan }: { plan: PlanView }) {
 function Stat({ icon: Icon, label, children }: { icon: typeof Zap; label: string; children: React.ReactNode }) {
   return (
     <div className="glass rounded-3xl p-5">
-      <p className="mb-2 flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase"><Icon className="size-4 text-primary-ink" /> {label}</p>
+      <p className="mb-2 flex items-center gap-2 text-sm font-medium text-muted-foreground"><Icon className="size-4 text-primary-ink" /> {label}</p>
       {children}
     </div>
   );

@@ -30,7 +30,7 @@ export function InterviewSetup({ signedIn }: { signedIn: boolean }) {
   });
 
   return (
-    <section className="glass space-y-6 rounded-[1.75rem] p-5 sm:p-7">
+    <section className="glass space-y-6 rounded-3xl p-5 sm:p-7">
       <div className="space-y-3">
         <h2 className="font-semibold">1. The role</h2>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">

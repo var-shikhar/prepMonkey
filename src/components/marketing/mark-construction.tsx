@@ -27,7 +27,6 @@ export function MarkConstruction({ className }: { className?: string }) {
   return (
     <div ref={ref} className={className}>
       <div className="relative aspect-square">
-        <div aria-hidden className="absolute inset-[18%] rounded-full bg-primary/25 blur-[90px]" />
         <motion.svg viewBox={MARK_VIEWBOX} aria-hidden className="absolute inset-0 size-full overflow-visible" style={reduce ? { opacity: 0.35 } : { opacity: lines }}>
           <motion.g style={reduce ? undefined : { opacity: guides }} className="stroke-foreground/35" strokeWidth="0.12" strokeDasharray="0.6 0.8">
             <line x1="-3.5" x2="67.5" y1="30" y2="30" />

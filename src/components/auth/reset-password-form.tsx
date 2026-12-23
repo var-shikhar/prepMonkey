@@ -76,11 +76,11 @@ export function ResetPasswordForm({ next }: { next?: string }) {
 
   return (
     <div className="reveal w-full max-w-md">
-      <div className="glass rounded-[1.75rem] p-6 backdrop-blur-xl sm:p-8">
+      <div className="glass rounded-3xl p-6 backdrop-blur-xl sm:p-8">
         <MascotMark className="mx-auto mb-2 size-12 lg:hidden" />
         {email ? (
           <>
-            <AuthHeading title="Choose a new" accent="password.">
+            <AuthHeading title="Choose a new password.">
               If there&apos;s an account for <span className="font-medium wrap-anywhere text-foreground">{email}</span>, we&apos;ve emailed it a 6-digit code.
             </AuthHeading>
             <form onSubmit={onReset} className="grid gap-4">
@@ -118,7 +118,7 @@ export function ResetPasswordForm({ next }: { next?: string }) {
           </>
         ) : (
           <>
-            <AuthHeading title="Forgot your" accent="password?">
+            <AuthHeading title="Forgot your password?">
               Enter your account&apos;s email and we&apos;ll send you a code to choose a new one.
             </AuthHeading>
             <form onSubmit={onRequest} className="grid gap-4">

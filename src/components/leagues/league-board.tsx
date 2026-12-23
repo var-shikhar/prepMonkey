@@ -68,7 +68,7 @@ export function LeagueBoard({ current, last }: { current: LeagueView | null; las
       <section className="glass space-y-4 rounded-3xl p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">This week’s league</p>
+            <p className="text-sm font-medium text-muted-foreground">This week’s league</p>
             <h2 className="mt-1 font-heading text-2xl font-semibold tracking-[-0.02em]"><span aria-hidden>{l.emoji}</span> {l.name}</h2>
             {me && <p className="text-sm text-muted-foreground">You’re <strong className="text-foreground">#{me.rank}</strong> of {current.rows.length} with {me.xp.toLocaleString()} XP.</p>}
           </div>

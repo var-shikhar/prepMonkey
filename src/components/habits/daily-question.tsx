@@ -77,7 +77,7 @@ export function DailyQuestion({ initial }: { initial: DailyView }) {
         <CollapsibleTrigger className="group flex w-full items-center gap-3 rounded-3xl p-5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:px-6">
           <span className="min-w-0 flex-1 space-y-1">
             <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-              <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-primary-ink uppercase">
+              <span className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
                 <Sun className="size-4" /> Question of the day · {state.examCode}
               </span>
               {done && (

@@ -45,7 +45,7 @@ export function QuestionResources({ questionId, reference }: { questionId: strin
       )}
       {data && data.items.length > 0 && (
         <div>
-          <p className="mb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+          <p className="mb-1 text-sm font-medium text-muted-foreground">
             Learn more{data.skillName ? ` · ${data.skillName}` : ''}
           </p>
           <ResourceLinks items={data.items.slice(0, 4)} dense />

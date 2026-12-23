@@ -7,14 +7,12 @@ import { Eye, EyeOff, RotateCw } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { CODE_LENGTH } from '@/lib/auth-codes';
-import { serif } from '@/lib/fonts';
-import { cn } from '@/lib/utils';
 
-export function AuthHeading({ title, accent, children }: { title: string; accent: string; children: React.ReactNode }) {
+export function AuthHeading({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="mb-7 space-y-2 text-center">
       <h1 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.035em] sm:text-3xl">
-        {title} <span className={cn(serif.className, 'text-ember pr-1 font-normal tracking-[-0.01em]')}>{accent}</span>
+        {title}
       </h1>
       <p className="text-sm text-muted-foreground">{children}</p>
     </div>

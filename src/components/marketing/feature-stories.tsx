@@ -1,182 +1,88 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import {
-  AnimatePresence, MotionConfig, motion, useInView, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue,
-} from 'motion/react';
-import { BookOpenCheck, CalendarClock, Check, Clock, Flame, Gauge, MessagesSquare, X, type LucideIcon } from 'lucide-react';
+import { AnimatePresence, MotionConfig, motion, useInView } from 'motion/react';
+import { Check, Clock, Flame, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 type Kind = 'diagnose' | 'drill' | 'mock' | 'review' | 'interview';
 
-const STORIES: { kind: Kind; icon: LucideIcon; eyebrow: string; title: string; body: string }[] = [
+const STORIES: { kind: Kind; when: string; title: string; body: string }[] = [
   {
-    kind: 'diagnose', icon: Gauge, eyebrow: 'Day one',
+    kind: 'diagnose', when: 'Day one',
     title: 'Find out where you stand in 15 questions',
     body: 'A short diagnostic samples every skill on the blueprint, then builds a plan around your weakest ones. No guessing where to start.',
   },
   {
-    kind: 'drill', icon: BookOpenCheck, eyebrow: 'Every day',
+    kind: 'drill', when: 'Every day',
     title: 'Drills that explain every option',
     body: 'Pick a skill and practise. Right or wrong, you see why each option is right or wrong, straight away, while it still matters.',
   },
   {
-    kind: 'mock', icon: Clock, eyebrow: 'When you are close',
+    kind: 'mock', when: 'When you are close',
     title: 'Timed mocks that feel like the real thing',
     body: 'Questions are drawn in the official proportions, with the real timer, scaled score and pass mark. Harder questions weigh more.',
   },
   {
-    kind: 'review', icon: CalendarClock, eyebrow: 'A few minutes a day',
+    kind: 'review', when: 'A few minutes a day',
     title: 'Missed questions come back right on time',
     body: 'Spaced review brings back what you got wrong just before you would forget it, and your streak keeps you coming back.',
   },
   {
-    kind: 'interview', icon: MessagesSquare, eyebrow: 'Ready for the job',
+    kind: 'interview', when: 'Ready for the job',
     title: 'AI mock interviews with honest feedback',
     body: 'Pick a role and level. The interviewer asks follow-ups based on your answers and scores you against a clear rubric.',
   },
 ];
 
 /**
- * "How it works" as a horizontal journey. On wide screens the section pins and
- * vertical scrolling slides a row of cards sideways; inside each card the
- * copy and the demo drift at different speeds (parallax).
- * Each demo starts the first time its card arrives. Phones get a simple vertical list instead.
+ * "How it works": the five steps as one list, each with a small live demo.
+ * Wide screens show the chosen step's demo beside the list; phones open it
+ * under the step. Every step's text is always on the page.
  */
 export function FeatureStories() {
+  const [active, setActive] = useState<Kind>('diagnose');
   return (
     <MotionConfig reducedMotion="user">
-      <div className="hidden lg:block"><HorizontalStories /></div>
-      <div className="space-y-14 lg:hidden">
-        {STORIES.map((s) => <StackedStory key={s.kind} story={s} />)}
+      <div className="grid gap-x-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-start">
+        <ol className="divide-y border-y">
+          {STORIES.map((s) => {
+            const on = s.kind === active;
+            return (
+              <li key={s.kind} className="py-1.5">
+                <button
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setActive(s.kind)}
+                  className={cn(
+                    'grid w-full gap-x-6 gap-y-1 rounded-xl px-3 py-4 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring sm:grid-cols-[9rem_1fr] sm:px-4',
+                    on ? 'bg-secondary' : 'hover:bg-wash',
+                  )}
+                >
+                  <span className={cn('text-sm sm:pt-0.5', on ? 'font-medium text-primary-ink' : 'text-muted-foreground')}>{s.when}</span>
+                  <span>
+                    <span className="block font-heading text-lg leading-snug font-semibold tracking-[-0.02em]">{s.title}</span>
+                    <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">{s.body}</span>
+                  </span>
+                </button>
+                {on && <div className="py-3 lg:hidden"><DemoFrame kind={s.kind} /></div>}
+              </li>
+            );
+          })}
+        </ol>
+        <div className="sticky top-24 hidden lg:block"><DemoFrame key={active} kind={active} /></div>
       </div>
     </MotionConfig>
   );
 }
 
-const N = STORIES.length;
-
-function HorizontalStories() {
-  const sectionRef = useRef<HTMLDivElement>(null);
-  const viewportRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const [distance, setDistance] = useState(0);
-  const [active, setActive] = useState(0);
-  const [reached, setReached] = useState(0);
-
-  // How far the track must slide so the last card ends where the first began.
-  useEffect(() => {
-    const track = trackRef.current;
-    const viewport = viewportRef.current;
-    if (!track || !viewport) return;
-    const measure = () => setDistance(Math.max(0, track.scrollWidth - viewport.clientWidth));
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(track);
-    ro.observe(viewport);
-    return () => ro.disconnect();
-  }, []);
-
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end end'] });
-  const p = useSpring(scrollYProgress, { stiffness: 110, damping: 28, restDelta: 0.0005 });
-  const x = useTransform(p, (v) => -v * distance);
-  useMotionValueEvent(p, 'change', (v) => {
-    const i = Math.min(N - 1, Math.max(0, Math.round(v * (N - 1))));
-    setActive(i);
-    setReached((r) => Math.max(r, i));
-  });
-
-  return (
-    <div ref={sectionRef} className="relative" style={{ height: `${N * 70 + 30}vh` }}>
-      <div ref={viewportRef} className="sticky top-14 flex h-[calc(100svh-3.5rem)] flex-col justify-center overflow-hidden">
-
-        <motion.div ref={trackRef} style={{ x }} className="flex w-max gap-8 px-[calc((100vw-min(66rem,80vw))/2)]">
-          {STORIES.map((s, i) => (
-            <HorizontalCard key={s.kind} story={s} index={i} p={p} active={active === i} mounted={i <= reached} />
-          ))}
-        </motion.div>
-
-        <div className="mx-auto mt-10 flex w-full max-w-[min(66rem,80vw)] items-center gap-5">
-          <span className="font-mono text-xs text-muted-foreground tabular-nums">0{active + 1} <span className="opacity-50">/ 0{N}</span></span>
-          <div className="h-px flex-1 bg-border">
-            <motion.div className="bg-gradient-brand h-full origin-left" style={{ scaleX: p }} />
-          </div>
-          <div className="flex gap-1.5">
-            {STORIES.map((s, i) => (
-              <span key={s.kind} className={cn('h-1.5 rounded-full transition-all duration-500', i === active ? 'w-6 bg-primary' : 'w-1.5 bg-hairline-strong')} />
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function HorizontalCard({ story, index, p, active, mounted }: {
-  story: (typeof STORIES)[number]; index: number; p: MotionValue<number>; active: boolean; mounted: boolean;
-}) {
-  // -1 when the card is one step to the right, 0 when centred, 1 when one step past.
-  const local = useTransform(p, (v) => v * (N - 1) - index);
-
-  const copyX = useTransform(local, (l) => l * -40);
-  const demoX = useTransform(local, (l) => l * 70);
-  const tilt = useTransform(local, (l) => Math.max(-6, Math.min(6, l * -6)));
-  const Icon = story.icon;
-
-  return (
-    <motion.article
-      style={{ rotateY: tilt, transformPerspective: 1400 }}
-      className={cn(
-        'glass relative grid h-[min(32rem,62svh)] w-[min(66rem,80vw)] shrink-0 grid-cols-[1fr_1.15fr] gap-10 overflow-hidden rounded-[2rem] p-10 transition-[border-color] duration-500',
-        active && 'border-primary/25',
-      )}
-    >
-      <div aria-hidden className={cn('absolute -bottom-32 -left-24 size-96 rounded-full bg-primary/20 blur-3xl transition-opacity duration-700', active ? 'opacity-100' : 'opacity-0')} />
-
-      <motion.div style={{ x: copyX }} className="relative flex flex-col justify-end">
-        <div className="flex items-center gap-2 text-sm font-semibold text-primary-ink">
-          <span className="grid size-8 place-items-center rounded-xl border border-primary/25 bg-primary/10"><Icon className="size-4" /></span>
-          {story.eyebrow}
-        </div>
-        <h3 className="mt-4 text-4xl leading-[1.05] font-semibold tracking-[-0.035em] text-balance">{story.title}</h3>
-        <p className="mt-4 max-w-sm text-muted-foreground">{story.body}</p>
-      </motion.div>
-      <motion.div style={{ x: demoX }} className="relative min-h-0">
-        <div className="h-full overflow-hidden rounded-2xl border border-hairline bg-inset p-6">
-          {mounted && <Demo kind={story.kind} />}
-        </div>
-      </motion.div>
-    </motion.article>
-  );
-}
-
-function StackedStory({ story }: { story: (typeof STORIES)[number] }) {
-  const Icon = story.icon;
-  return (
-    <div className="space-y-3">
-      <div className="flex items-center gap-2 text-sm font-semibold text-primary-ink">
-        <span className="grid size-8 place-items-center rounded-xl border border-primary/25 bg-primary/10"><Icon className="size-4" /></span>
-        {story.eyebrow}
-      </div>
-      <h3 className="text-2xl font-semibold tracking-[-0.03em] text-balance sm:text-3xl">{story.title}</h3>
-      <p className="max-w-md text-muted-foreground">{story.body}</p>
-      <div className="pt-4"><InlineDemo kind={story.kind} /></div>
-    </div>
-  );
-}
-
-/** The phone layout's demo: mounted once it scrolls into view, so its animation plays where it is seen. */
-function InlineDemo({ kind }: { kind: Kind }) {
+/** A step's demo, mounted once it scrolls into view so its animation plays where it is seen. */
+function DemoFrame({ kind }: { kind: Kind }) {
   const ref = useRef<HTMLDivElement>(null);
-  const seen = useInView(ref, { once: true, margin: '0px 0px -25% 0px' });
-  return <div ref={ref} className="h-[22rem]"><Panel>{seen && <Demo kind={kind} />}</Panel></div>;
-}
-
-function Panel({ children }: { children: React.ReactNode }) {
+  const seen = useInView(ref, { once: true, margin: '0px 0px -15% 0px' });
   return (
-    <div className="relative h-full">
-      <div aria-hidden className="absolute inset-x-10 -bottom-6 top-10 -z-10 rounded-full bg-primary/20 blur-3xl" />
-      <div className="glass h-full overflow-hidden rounded-3xl p-6 backdrop-blur-xl">{children}</div>
+    <div ref={ref} className="glass h-[25rem] overflow-hidden rounded-3xl p-6 sm:p-7 lg:h-[29rem]">
+      {seen && <Demo kind={kind} />}
     </div>
   );
 }
@@ -210,7 +116,7 @@ function DiagnoseDemo() {
           </span>
         </div>
         <div className="space-y-1">
-          <div className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Diagnostic done</div>
+          <div className="text-sm font-medium text-muted-foreground">Diagnostic done</div>
           <div className="font-heading text-lg font-semibold">Your plan focuses on 2 skills</div>
           <div className="text-sm text-muted-foreground">About 3 weeks at 20 minutes a day</div>
         </div>

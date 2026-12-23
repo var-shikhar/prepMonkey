@@ -11,7 +11,6 @@ import { StartButton } from '@/components/results/start-button';
 import { Button } from '@/components/ui/button';
 import { KINDS } from '@/lib/attempt-kinds';
 import { daysUntil } from '@/lib/dates';
-import { serif } from '@/lib/fonts';
 import { cn } from '@/lib/utils';
 import { getHiddenEnrollments, getMyExams, type DashboardExam } from '@/server/analytics';
 import { CourseHiddenNotice } from '@/components/exams/course-hidden';
@@ -72,12 +71,12 @@ export default async function DashboardPage() {
     <div className="mx-auto max-w-6xl px-4 pt-6 pb-10 sm:px-6 sm:pt-10">
       <Reveal className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div>
-          <p className="text-xs font-semibold tracking-[0.18em] text-muted-foreground uppercase">
+          <p className="text-sm font-medium text-muted-foreground">
             {new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', timeZone: profile.timezone })}
           </p>
           <h1 className="mt-2 text-[2.1rem] leading-[1.05] font-semibold tracking-[-0.04em] sm:text-5xl">
             {greeting(profile.timezone)},{' '}
-            <span className={cn(serif.className, 'text-ember pr-1 font-normal tracking-[-0.01em]')}>{firstName || 'there'}.</span>
+            {firstName || 'there'}.
           </h1>
         </div>
         {user.isAnonymous && (
@@ -115,7 +114,7 @@ export default async function DashboardPage() {
               <SectionTitle title="Your exams" action={<Link href="/explore" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary-ink"><Plus className="size-4" /> Add an exam</Link>} />
               {myExams.length === 0 ? (
                 <Link href="/explore" className="glass flex items-center gap-4 rounded-3xl border-dashed p-6 transition hover:border-primary/40">
-                  <span className="grid size-11 place-items-center rounded-2xl bg-primary/12 text-primary-ink"><Compass className="size-5" /></span>
+                  <Compass aria-hidden className="size-5 shrink-0 text-primary-ink" />
                   <span><span className="block font-semibold">Pick your first exam</span><span className="text-sm text-muted-foreground">Browse certifications and quizzes, then take a free diagnostic.</span></span>
                 </Link>
               ) : (
@@ -136,7 +135,7 @@ export default async function DashboardPage() {
                     return (
                       <li key={a.id}>
                         <Link href={`/attempt/${a.id}/result`} className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-wash">
-                          <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-hairline bg-wash font-mono text-[0.62rem] font-bold">{a.examCode.split('-')[0].slice(0, 4)}</span>
+                          <span className="w-16 shrink-0 font-mono text-xs font-semibold">{a.examCode}</span>
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-sm font-medium">{KINDS[a.kind].label}</span>
                             <span className="block text-xs text-muted-foreground">{new Date(a.startedAt).toLocaleDateString(undefined, { dateStyle: 'medium' })}</span>
@@ -161,7 +160,7 @@ export default async function DashboardPage() {
               <div className="flex items-center gap-4">
                 <GoalRing done={streak.today.items} goal={profile.dailyGoal} />
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">Today</p>
+                  <p className="text-sm font-medium text-muted-foreground">Today</p>
                   <p className="mt-1 font-heading text-lg leading-snug font-semibold">
                     {streak.today.items >= profile.dailyGoal ? 'Daily goal done.' : `${profile.dailyGoal - streak.today.items} questions to go`}
                   </p>
@@ -171,12 +170,12 @@ export default async function DashboardPage() {
               </div>
               <div className="mt-4 grid grid-cols-3 gap-2">
                 <Stat icon={<Flame className={cn('size-4', streak.activeToday ? 'fill-banana/70 text-primary-ink' : 'text-muted-foreground')} />} value={streak.current} label="day streak" />
-                <Stat icon={<Snowflake className={cn('size-4', streak.freezes ? 'text-sky-500' : 'text-muted-foreground')} />} value={streak.freezes} label={`freeze${streak.freezes === 1 ? '' : 's'} (max ${MAX_FREEZES})`} />
+                <Stat icon={<Snowflake className={cn('size-4', streak.freezes ? 'text-sky-500' : 'text-muted-foreground')} />} value={streak.freezes} label={`of ${MAX_FREEZES} freezes`} />
                 <Stat icon={<Star className="size-4 text-muted-foreground" />} value={profile.xp} label="XP earned" />
               </div>
               <p className="mt-3 text-xs text-muted-foreground">
                 {streak.pending > 0
-                  ? `🧊 Your streak is safe: ${streak.pending === 1 ? 'a freeze covers' : `${streak.pending} freezes cover`} the missed day${streak.pending === 1 ? '' : 's'}. Practise today to keep it going.`
+                  ? `Your streak is safe: ${streak.pending === 1 ? 'a freeze covers' : `${streak.pending} freezes cover`} the missed day${streak.pending === 1 ? '' : 's'}. Practise today to keep it going.`
                   : 'Every 7-day streak earns a freeze, which saves your streak on a day you miss.'}
               </p>
             </section>
@@ -186,9 +185,9 @@ export default async function DashboardPage() {
           {primary && ranks?.all && (
             <Reveal delay={0.13} className="order-3">
               <Link href={`/leaderboard?exam=${primary.id}`} className="glass group flex items-center gap-4 rounded-3xl p-5 transition hover:border-primary/40">
-                <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary/12 text-primary-ink"><Trophy className="size-5" /></span>
+                <Trophy aria-hidden className="size-5 shrink-0 text-primary-ink" />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">{primary.code} leaderboard</span>
+                  <span className="block text-sm font-medium text-muted-foreground">{primary.code} leaderboard</span>
                   <span className="block font-heading font-semibold">
                     {ranks.week?.rank ? `#${ranks.week.rank} of ${ranks.week.of} this week` : ranks.all.rank ? `#${ranks.all.rank} of ${ranks.all.of} all time` : 'Finish a full mock to get on the board'}
                   </span>
@@ -199,7 +198,7 @@ export default async function DashboardPage() {
           )}
           <Reveal delay={0.15} className="order-6">
             <section className="glass rounded-3xl p-5">
-              <h2 className="mb-4 text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">Activity</h2>
+              <h2 className="mb-4 text-sm font-medium text-foreground">Activity</h2>
               <div className="mx-auto max-w-[19rem] lg:max-w-none">
                 <ActivityHeatmap days={heat} timeZone={profile.timezone} />
               </div>
@@ -222,7 +221,7 @@ function SectionTitle({ title, action }: { title: string; action?: React.ReactNo
 
 function Stat({ icon, value, label }: { icon: React.ReactNode; value: number; label: string }) {
   return (
-    <div className="rounded-2xl border border-hairline bg-wash px-3 py-2.5">
+    <div className="border-l border-hairline-strong pl-3 first:border-l-0 first:pl-0">
       <div className="flex items-center gap-1.5">{icon}<span className="font-heading text-lg font-semibold tabular-nums">{value.toLocaleString()}</span></div>
       <div className="text-xs text-muted-foreground">{label}</div>
     </div>
@@ -283,20 +282,10 @@ function UpNext({ active, exams, primary, plan }: {
   }
 
   return (
-    <section className="glass relative overflow-hidden rounded-[1.75rem] border-primary/25 p-6 sm:p-8">
-      <div aria-hidden className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-primary/20 blur-3xl" />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0"
-        style={{
-          backgroundImage: 'linear-gradient(to right, var(--hairline) 1px, transparent 1px), linear-gradient(to bottom, var(--hairline) 1px, transparent 1px)',
-          backgroundSize: '40px 40px',
-          maskImage: 'radial-gradient(ellipse 70% 90% at 100% 0%, black, transparent 70%)',
-        }}
-      />
+    <section className="glass relative overflow-hidden rounded-3xl border-primary/25 p-6 sm:p-8">
       <div className="relative">
-        <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-primary-ink uppercase">
-          <MascotMark className="size-5" /> {eyebrow}
+        <p className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
+          {eyebrow}
         </p>
         <h2 className="mt-4 text-2xl leading-tight font-semibold tracking-[-0.03em] text-balance sm:text-3xl">{title}</h2>
         <p className="mt-2 max-w-xl text-muted-foreground">{body}</p>

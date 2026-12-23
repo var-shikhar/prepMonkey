@@ -39,7 +39,7 @@ export function Announcement({ id, boardName }: { id: string; boardName: string 
     <Dialog open={open} onOpenChange={(o) => { if (!o) close(); }}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <p className="text-xs font-semibold tracking-[0.14em] text-primary-ink uppercase">What&apos;s new</p>
+          <p className="text-sm font-medium text-muted-foreground">What&apos;s new</p>
           <DialogTitle className="font-heading text-xl tracking-[-0.02em]">More ways to keep going</DialogTitle>
           <DialogDescription>From today, practice earns you a place on the board.</DialogDescription>
         </DialogHeader>

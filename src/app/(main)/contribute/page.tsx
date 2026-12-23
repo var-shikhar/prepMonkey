@@ -26,8 +26,7 @@ export default async function ContributePage({ searchParams }: { searchParams: P
 
   const header = (
     <PageHeader
-      title="Help the next"
-      accent="learner."
+      title="Help the next learner."
       description="Share a resource that made something click, write a question for the bank, or describe a real interview. Our team reviews everything and credits you on the page."
     />
   );

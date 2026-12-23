@@ -31,7 +31,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ code
         <div aria-hidden className="bg-grid mask-fade-b pointer-events-none absolute inset-0" />
         <div className="relative space-y-4">
           <Swords className="mx-auto size-10 text-primary-ink" />
-          <p className="text-sm font-semibold tracking-wide text-primary-ink uppercase">You&apos;ve been challenged</p>
+          <p className="text-sm font-medium text-muted-foreground">You&apos;ve been challenged</p>
           <h1 className="text-[2rem] leading-[1.08] font-semibold tracking-[-0.035em] sm:text-5xl">{c.title}</h1>
           <p className="text-muted-foreground">{c.examTitle}</p>
           <div className="flex flex-wrap justify-center gap-4 text-sm text-muted-foreground">

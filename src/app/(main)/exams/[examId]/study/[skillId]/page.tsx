@@ -114,7 +114,7 @@ export default async function StudyNotePage({ params }: { params: Promise<{ exam
       <Reveal><SkillResources examId={ex.id} skillId={skill.id} skillName={skill.name} /></Reveal>
 
       <Reveal>
-        <section className="glass flex flex-col items-stretch justify-between gap-4 rounded-[1.75rem] border-primary/25 p-6 sm:flex-row sm:items-center">
+        <section className="glass flex flex-col items-stretch justify-between gap-4 rounded-3xl border-primary/25 p-6 sm:flex-row sm:items-center">
           <div>
             <h2 className="font-heading text-lg font-semibold tracking-[-0.02em]">Test yourself on {skill.name}</h2>
             <p className="text-sm text-muted-foreground">Ten questions, with the answer and explanation after each one.</p>

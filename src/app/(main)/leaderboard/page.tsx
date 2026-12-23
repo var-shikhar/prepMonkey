@@ -144,7 +144,7 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
             {podium.map((e) => (
               <li key={e.key} className={cn('glass relative min-w-0 rounded-2xl p-3 text-center sm:rounded-3xl sm:p-5', e.rank === 1 && 'border-banana/60 bg-banana/10 sm:-translate-y-2', e.me && 'ring-2 ring-primary/50')}>
                 <div className="text-2xl sm:text-3xl" aria-hidden>{['🥇', '🥈', '🥉'][e.rank - 1]}</div>
-                <div className="mt-1 text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">#{e.rank}</div>
+                <div className="mt-1 text-sm font-medium text-muted-foreground">#{e.rank}</div>
                 <div className="mt-1 truncate font-heading text-sm font-semibold sm:text-lg">{e.name}{e.me && <span className="ml-1 text-sm font-normal text-primary-ink">(you)</span>}</div>
                 <div className="font-heading text-2xl font-semibold tabular-nums sm:text-3xl">{e.value.toLocaleString()}{e.unit && <span className="ml-1 text-xs font-normal text-muted-foreground">{e.unit}</span>}</div>
                 <div className="mt-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-muted-foreground">{e.chip} <span className="max-sm:hidden">{e.detail}</span></div>

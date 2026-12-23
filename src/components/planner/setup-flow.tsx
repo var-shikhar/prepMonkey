@@ -131,7 +131,7 @@ export function SetupFlow({ exams, suggested, today, limits, initialExam }: {
   return (
     <div className="mx-auto flex max-w-2xl flex-col px-4 pt-6 pb-10 sm:px-6 sm:pt-10">
       <div className="mb-8 flex items-center justify-between gap-4">
-        <p className="text-xs font-semibold tracking-[0.18em] text-muted-foreground uppercase">New plan · {STEPS[step]}</p>
+        <p className="text-sm font-medium text-muted-foreground">New plan · {STEPS[step]}</p>
         <div className="flex gap-1.5" aria-label={`Step ${step + 1} of ${STEPS.length}`}>
           {STEPS.map((s, i) => (
             <span key={s} className={cn('h-1.5 rounded-full transition-all duration-300', i === step ? 'w-8 bg-primary shadow-[0_0_10px_var(--primary)]' : i < step ? 'w-4 bg-primary/50' : 'w-4 bg-hairline-strong')} />
@@ -191,7 +191,7 @@ export function SetupFlow({ exams, suggested, today, limits, initialExam }: {
               )}
               {(['certification', 'interview'] as const).filter((c) => focus === 'both' || focus === c).map((cat) => (
                 <div key={cat} className="space-y-2.5">
-                  <h3 className="text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">{cat === 'certification' ? 'Certifications' : 'Interview subjects'}</h3>
+                  <h3 className="text-sm font-medium text-foreground">{cat === 'certification' ? 'Certifications' : 'Interview subjects'}</h3>
                   <div className="grid gap-2.5 sm:grid-cols-2">
                     {visible.filter((e) => e.category === cat).map((e) => (
                       <Choice key={e.id} selected={Boolean(picked[e.id])} onClick={() => toggle(e.id)} compact>
