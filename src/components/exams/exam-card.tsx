@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ExamMark } from '@/components/exams/exam-mark';
 import { ArrowUpRight, Clock, FileQuestion, Target } from 'lucide-react';
 import { CardSpotlight } from '@/components/ui/card-spotlight';
 import { Badge } from '@/components/ui/badge';
@@ -14,30 +15,25 @@ export function ExamCard({ exam, readiness }: { exam: ExamCardData; readiness?: 
         <div className="flex h-full flex-col gap-4 p-5">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2">
-              <span
-                className="grid size-10 place-items-center rounded-xl text-xs font-bold text-white shadow-sm"
-                style={{ background: `linear-gradient(135deg, ${exam.meta.accent ?? '#ea7a1f'}, oklch(0.45 0.09 45))` }}
-              >
-                {exam.code.split('-')[0].slice(0, 4)}
-              </span>
+              <ExamMark code={exam.code} accent={exam.meta.accent} />
               <div className="leading-tight">
                 <div className="text-xs font-semibold tracking-wide text-muted-foreground">{exam.code}</div>
-                <Badge variant="secondary" className="mt-1 h-5 px-1.5 text-[0.65rem]">{CATEGORY_LABEL[exam.category]}</Badge>
+                <Badge variant="secondary" className="mt-1 h-5 px-1.5 text-xs">{CATEGORY_LABEL[exam.category]}</Badge>
               </div>
             </div>
-            <ArrowUpRight className="size-4 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary" />
+            <ArrowUpRight className="size-4 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary-ink" />
           </div>
 
           <div className="space-y-1.5">
-            <h3 className="font-heading text-lg font-semibold leading-snug">{exam.title}</h3>
+            <h3 className="font-heading text-lg font-semibold leading-snug text-balance">{exam.title.replace(' – ', ' – ')}</h3>
             {exam.meta.tagline && <p className="line-clamp-2 text-sm text-muted-foreground">{exam.meta.tagline}</p>}
           </div>
 
           <div className="mt-auto space-y-3">
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-              <span className="inline-flex items-center gap-1"><FileQuestion className="size-3.5" />{exam.itemCount} items</span>
+              <span className="inline-flex items-center gap-1"><FileQuestion className="size-3.5" />{exam.itemCount} questions</span>
               <span className="inline-flex items-center gap-1"><Clock className="size-3.5" />{exam.timeLimitMinutes} min</span>
-              <span className="inline-flex items-center gap-1"><Target className="size-3.5" />Pass {exam.passing}</span>
+              <span className="inline-flex items-center gap-1"><Target className="size-3.5" />Pass {exam.passing.toLocaleString('en-US')}/{exam.scaleMax.toLocaleString('en-US')}</span>
             </div>
             {readiness != null ? (
               <div className="space-y-1.5">
@@ -45,7 +41,7 @@ export function ExamCard({ exam, readiness }: { exam: ExamCardData; readiness?: 
                 <Progress value={readiness} className="h-1.5" />
               </div>
             ) : exam.questionCount > 0 && (
-              <div className="text-xs text-muted-foreground">{exam.questionCount.toLocaleString()} practice questions</div>
+              <div className="text-xs text-muted-foreground">{exam.questionCount.toLocaleString('en-US')} practice questions</div>
             )}
           </div>
         </div>

@@ -35,7 +35,7 @@ export function Leaderboard({ top, me, optedIn, anonymous }: { top: LeaderRow[];
   return (
     <section className="glass min-w-0 space-y-4 rounded-3xl p-5">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 font-heading text-lg font-semibold tracking-[-0.02em]"><Trophy className="size-4 text-primary" /> This week&apos;s leaderboard</h2>
+        <h2 className="flex items-center gap-2 font-heading text-lg font-semibold tracking-[-0.02em]"><Trophy className="size-4 text-primary-ink" /> This week&apos;s leaderboard</h2>
         <span className="text-xs text-muted-foreground">XP, last 7 days</span>
       </div>
       {top.length === 0 ? (
@@ -44,7 +44,7 @@ export function Leaderboard({ top, me, optedIn, anonymous }: { top: LeaderRow[];
         <ol className="space-y-1">
           {top.map((r) => (
             <li key={r.userId} className={cn('flex items-center gap-3 rounded-xl px-3 py-2 text-sm', r.me && 'bg-primary/10 font-semibold')}>
-              <span className={cn('w-6 text-center font-heading font-bold tabular-nums', r.rank <= 3 && 'text-primary')}>{r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</span>
+              <span className={cn('w-6 text-center font-heading font-bold tabular-nums', r.rank <= 3 && 'text-primary-ink')}>{r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</span>
               <span className="flex-1 truncate">{r.name}{r.me ? ' (you)' : ''}</span>
               <span className="tabular-nums">{r.xp.toLocaleString()} XP</span>
             </li>
@@ -53,9 +53,9 @@ export function Leaderboard({ top, me, optedIn, anonymous }: { top: LeaderRow[];
       )}
       {me && me.rank > top.length && <p className="text-sm">You&apos;re <b>#{me.rank}</b> with {me.xp.toLocaleString()} XP this week.</p>}
       {anonymous ? (
-        <p className="text-xs text-muted-foreground"><Link href="/sign-up" className="text-primary hover:underline">Create an account</Link> to appear on the leaderboard.</p>
+        <p className="text-xs text-muted-foreground"><Link href="/sign-up" className="text-primary-ink hover:underline">Create an account</Link> to appear on the leaderboard.</p>
       ) : !optedIn ? (
-        <p className="text-xs text-muted-foreground">You&apos;re hidden from leaderboards. <Link href="/settings" className="text-primary hover:underline">Change this in settings</Link>.</p>
+        <p className="text-xs text-muted-foreground">You&apos;re hidden from leaderboards. <Link href="/settings" className="text-primary-ink hover:underline">Change this in settings</Link>.</p>
       ) : null}
     </section>
   );
@@ -71,7 +71,7 @@ export function NewBadges({ badges }: { badges: BadgeDef[] }) {
           <span aria-hidden>{b.emoji}</span>{b.name}
         </span>
       ))}
-      <Link href="/progress?tab=achievements" className="ml-auto text-sm font-medium text-primary hover:underline">See all</Link>
+      <Link href="/progress?tab=achievements" className="ml-auto text-sm font-medium text-primary-ink hover:underline">See all</Link>
     </section>
   );
 }

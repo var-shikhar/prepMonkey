@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { MascotFace } from '@/components/brand/mascot-face';
 import { Reveal } from '@/components/common/reveal';
 import { ExamFaq } from '@/components/exam-hub/exam-faq';
@@ -9,9 +9,7 @@ import { ExamCatalog } from '@/components/marketing/exam-catalog';
 import { FeatureStories } from '@/components/marketing/feature-stories';
 import { HeroBackdrop } from '@/components/marketing/hero-backdrop';
 import { MarkConstruction } from '@/components/marketing/mark-construction';
-import { ScrollProgress } from '@/components/marketing/scroll-progress';
 import { ProductSequence } from '@/components/marketing/product-sequence';
-import { SubjectMarquee } from '@/components/marketing/subject-marquee';
 import { JsonLd } from '@/components/seo/json-ld';
 import { Button } from '@/components/ui/button';
 import { serif } from '@/lib/fonts';
@@ -28,7 +26,6 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' },
 };
 
-const CATEGORY_LABEL = { certification: 'Certifications', quiz: 'Subject quizzes', interview: 'Interview prep' } as const;
 
 export default async function LandingPage() {
   const user = await getUser();
@@ -38,31 +35,17 @@ export default async function LandingPage() {
 
   return (
     <div className="relative overflow-x-clip">
-      <ScrollProgress />
       <JsonLd data={graph(examListLd(exams), faqLd(LANDING_FAQ))} />
-      <div aria-hidden className="grain pointer-events-none fixed inset-0 z-[60] opacity-[0.06] mix-blend-overlay" />
 
       {/* Hero */}
       <section className="relative">
         <HeroBackdrop />
 
-        <div className="relative mx-auto max-w-5xl px-4 pt-20 text-center sm:px-6 sm:pt-28">
-          <Reveal className="relative inline-block">
-            {/* The pill is the lamp: a warm cone of light falls from it over the headline. */}
-            <div aria-hidden className="pointer-events-none absolute inset-0">
-              <div className="animate-beam absolute origin-top will-change-[transform,opacity] top-1/2 left-1/2 h-[44rem] w-[min(76rem,200vw)] -translate-x-1/2 bg-[conic-gradient(from_180deg_at_50%_0%,transparent_36%,oklch(0.86_0.12_72/0.2)_50%,transparent_64%)] [mask-image:radial-gradient(farthest-side_at_50%_0%,black_30%,transparent)]" />
-              <div className="animate-beam absolute origin-top will-change-[transform,opacity] top-1/2 left-1/2 h-[30rem] w-[44rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side_at_50%_0%,oklch(0.75_0.17_58/0.35),transparent)]" />
-              <div className="absolute -inset-x-8 -inset-y-4 rounded-full bg-primary/35 blur-2xl" />
-              <div className="absolute top-full left-1/2 h-px w-56 -translate-x-1/2 bg-gradient-to-r from-transparent via-[oklch(0.9_0.1_75)] to-transparent" />
-            </div>
-            <Link href="#how-it-works" className="glass relative inline-flex items-center gap-2 rounded-full py-1 pr-3 pl-1 text-xs font-medium text-muted-foreground transition hover:text-foreground">
-              <span className="rounded-full bg-primary px-2 py-0.5 text-[0.65rem] font-semibold text-primary-foreground">New</span>
-              AI mock interviews, scored against a rubric
-              <ArrowRight className="size-3" />
-            </Link>
-          </Reveal>
-          <Reveal delay={0.05}>
-            <h1 className="mt-8 text-[3.2rem] leading-[0.95] font-semibold tracking-[-0.045em] sm:text-7xl lg:text-[6.75rem]">
+        <div className="relative mx-auto max-w-5xl px-4 pt-24 text-center sm:px-6 sm:pt-36">
+          {/* One warm pool of light behind the headline; it doesn't move. */}
+          <div aria-hidden className="pointer-events-none absolute top-8 left-1/2 h-[26rem] w-[min(48rem,140vw)] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,oklch(0.75_0.17_58/0.16),transparent)]" />
+          <Reveal>
+            <h1 className="relative text-[3.2rem] leading-[0.95] font-semibold tracking-[-0.045em] sm:text-7xl lg:text-[6.75rem]">
               Prep like it&apos;s
               <br />
               <span className={cn(serif.className, 'text-ember pr-3 text-[1.08em] font-normal tracking-[-0.02em]')}>exam day.</span>
@@ -83,49 +66,22 @@ export default async function LandingPage() {
             </Button>
           </Reveal>
           <Reveal delay={0.24}>
-            <p className="mt-6 text-sm text-muted-foreground/80">
+            <p className="mt-6 text-sm text-muted-foreground">
               Free to start · no card needed{totalQuestions > 0 && ` · ${totalQuestions.toLocaleString('en-IN')} questions`}
             </p>
           </Reveal>
         </div>
 
-        <div className="mt-16 sm:mt-20">
+        {/* The sequence centres itself in a full-height sticky frame, which already leaves room above it. */}
+        <div className="mt-6 motion-reduce:mt-20">
           <ProductSequence />
         </div>
       </section>
 
-      {/* Everything you can practise */}
-      {exams.length > 0 && (
-        <section aria-labelledby="practise-for" className="pt-24 pb-12 sm:pt-32 lg:pt-40">
-          <div className="mx-auto mb-12 flex max-w-6xl flex-wrap items-end justify-between gap-6 px-4 sm:px-6">
-            <Reveal>
-              <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">Practise for</p>
-              <h2 id="practise-for" className="mt-3 text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">
-                {exams.length} exams and subjects, <span className="text-muted-foreground">one place.</span>
-              </h2>
-            </Reveal>
-            <Reveal delay={0.08} className="flex flex-wrap gap-2">
-              {(Object.keys(CATEGORY_LABEL) as (keyof typeof CATEGORY_LABEL)[]).map((c) => {
-                const n = exams.filter((e) => e.category === c).length;
-                return n > 0 && (
-                  <span key={c} className="glass rounded-full px-3.5 py-1.5 text-sm">
-                    <span className="font-semibold">{n}</span> <span className="text-muted-foreground">{CATEGORY_LABEL[c]}</span>
-                  </span>
-                );
-              })}
-            </Reveal>
-          </div>
-          <SubjectMarquee
-            items={exams.map((e) => ({ href: `/exams/${e.id}`, label: e.title, code: e.code, kind: { certification: 'Certification', quiz: 'Quiz', interview: 'Interview prep' }[e.category], accent: e.meta.accent }))}
-          />
-        </section>
-      )}
-
-
       {/* How it works */}
-      <section id="how-it-works" className="scroll-mt-16 py-28 sm:py-36 lg:py-44">
+      <section id="how-it-works" className="scroll-mt-16 pt-24 pb-12 sm:pt-32 lg:pb-0">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <SectionHeading eyebrow="How it works" title="From first question to exam day." className="mb-10 lg:mb-0">
+          <SectionHeading title="From first question to exam day." className="mb-10 lg:mb-0">
             PrepMonkey always shows you one next step, so your time goes into practising, not planning.
           </SectionHeading>
         </div>
@@ -136,11 +92,11 @@ export default async function LandingPage() {
       </section>
 
       {/* The guide */}
-      <section id="guide" className="relative scroll-mt-16 border-y bg-section-alt py-28 sm:py-36 lg:py-44">
+      <section id="guide" className="relative scroll-mt-16 border-y bg-section-alt py-24 sm:py-32">
         <div className="mx-auto grid max-w-6xl items-center gap-16 px-4 sm:px-6 md:grid-cols-2 lg:gap-24">
           <MarkConstruction className="mx-auto w-full max-w-sm" />
           <div>
-            <SectionHeading eyebrow="Your guide" title="A tutor on every question." align="left">
+            <SectionHeading title="A tutor on every question." align="left">
               Stuck on a question? Ask the PrepMonkey tutor about the exact one in front of you. It explains the idea behind it and what each option misses, then gets out of the way.
             </SectionHeading>
             <ul className="mt-8 divide-y border-y">
@@ -149,8 +105,8 @@ export default async function LandingPage() {
                 ['Knows your blueprint', 'Answers in terms of the exam and skill you are studying, at your level.'],
                 ['Stays out of mocks', 'Timed mocks run like the real exam, with no hints, so your score means something.'],
               ].map(([t, d], i) => (
-                <Reveal key={t} delay={i * 0.08} className="flex gap-4 py-4">
-                  <span className="mt-0.5 font-mono text-xs text-primary">0{i + 1}</span>
+                <Reveal key={t} delay={i * 0.08} className="flex gap-3.5 py-4">
+                  <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-primary-ink" strokeWidth={2.5} />
                   <div>
                     <div className="font-medium">{t}</div>
                     <div className="mt-0.5 text-sm text-muted-foreground">{d}</div>
@@ -164,9 +120,9 @@ export default async function LandingPage() {
 
       {/* Catalogue */}
       {exams.length > 0 && (
-        <section id="catalogue" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-28 sm:py-36 lg:py-44 sm:px-6">
-          <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
-            <SectionHeading eyebrow="Catalogue" title="What will you prep today?" align="left">
+        <section id="catalogue" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-24 sm:px-6 sm:py-32">
+          <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
+            <SectionHeading title="What will you prep today?" align="left">
               Every exam starts with a free diagnostic.
             </SectionHeading>
           </div>
@@ -175,19 +131,18 @@ export default async function LandingPage() {
       )}
 
       {/* FAQ */}
-      <section id="faq" className="mx-auto max-w-3xl scroll-mt-16 px-4 py-28 sm:py-36 lg:py-44 sm:px-6">
+      <section id="faq" className="mx-auto max-w-3xl scroll-mt-16 px-4 pb-12 sm:px-6 sm:pb-16">
         <Reveal>
           <ExamFaq faqs={LANDING_FAQ} id="landing-faq" title="Questions, answered honestly." titleClassName="mb-12 text-center text-4xl tracking-[-0.04em] text-balance sm:text-5xl" />
         </Reveal>
       </section>
 
       {/* Final CTA. The negative bottom margin cancels the footer's top margin, so the glow runs into it. */}
-      <section id="start" className="relative -mb-24 overflow-hidden pt-36 pb-32 sm:pt-44 lg:pt-52">
+      <section id="start" className="relative -mb-24 overflow-hidden pt-24 pb-32 sm:pt-32">
         <div aria-hidden className="absolute top-1/2 left-1/2 h-[36rem] w-[56rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,oklch(0.72_0.17_55/0.22),transparent)]" />
         <Reveal className="relative mx-auto max-w-3xl px-4 text-center sm:px-6">
           <div className="relative mx-auto size-36 sm:size-44">
-            <div aria-hidden className="ring-glow absolute inset-2 rounded-full opacity-60 blur-2xl" />
-            <div aria-hidden className="absolute inset-3 rounded-full border border-primary/25 bg-background/60 backdrop-blur" />
+            <div aria-hidden className="absolute inset-3 rounded-full border border-primary/25 bg-background/60" />
             <MascotFace className="relative size-full p-4" title="The PrepMonkey guide" />
           </div>
           <h2 className="mt-8 text-5xl leading-[0.95] font-semibold tracking-[-0.045em] sm:text-7xl">
@@ -204,13 +159,12 @@ export default async function LandingPage() {
   );
 }
 
-function SectionHeading({ eyebrow, title, children, align = 'center', className }: {
-  eyebrow: string; title: string; children?: React.ReactNode; align?: 'center' | 'left'; className?: string;
+function SectionHeading({ title, children, align = 'center', className }: {
+  title: string; children?: React.ReactNode; align?: 'center' | 'left'; className?: string;
 }) {
   return (
     <Reveal className={cn(align === 'center' ? 'mx-auto max-w-2xl text-center' : 'max-w-xl', className)}>
-      <p className="text-xs font-semibold tracking-[0.2em] text-primary uppercase">{eyebrow}</p>
-      <h2 className="mt-4 text-4xl leading-[1.02] font-semibold tracking-[-0.04em] text-balance sm:text-5xl">{title}</h2>
+      <h2 className="text-4xl leading-[1.02] font-semibold tracking-[-0.04em] text-balance sm:text-5xl">{title}</h2>
       {children && <p className="mt-4 text-lg leading-relaxed text-muted-foreground">{children}</p>}
     </Reveal>
   );

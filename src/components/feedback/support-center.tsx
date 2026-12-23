@@ -28,7 +28,7 @@ export const CATEGORIES: Record<TicketCategory, string> = {
 };
 export const STATUS_LABEL: Record<FeedbackStatus, string> = { open: 'Open', 'in-progress': 'In progress', resolved: 'Resolved', closed: 'Closed' };
 const STATUS_TONE: Record<FeedbackStatus, string> = {
-  open: 'bg-primary/10 text-primary', 'in-progress': 'bg-warning/20 text-warning-foreground dark:text-warning',
+  open: 'bg-primary/10 text-primary-ink', 'in-progress': 'bg-warning/20 text-warning-foreground dark:text-warning',
   resolved: 'bg-success/15 text-success', closed: 'bg-wash text-muted-foreground',
 };
 const KEY = ['feedback', 'mine'] as const;
@@ -54,7 +54,7 @@ export function SupportCenter({ initial, isGuest, defaultTab }: { initial: MyIte
       <TabsContent value="ticket">
         <section className="glass rounded-3xl p-5 sm:p-6">
           <h2 className="font-semibold">Raise a ticket</h2>
-          <p className="mb-4 text-sm text-muted-foreground">Tell us what happened. Replies show up under <button type="button" className="text-primary underline-offset-2 hover:underline" onClick={() => setTab('mine')}>My tickets</button>.</p>
+          <p className="mb-4 text-sm text-muted-foreground">Tell us what happened. Replies show up under <button type="button" className="text-primary-ink underline-offset-2 hover:underline" onClick={() => setTab('mine')}>My tickets</button>.</p>
           <TicketForm isGuest={isGuest} onDone={() => { refresh(); setTab('mine'); }} />
         </section>
       </TabsContent>
@@ -72,7 +72,7 @@ export function SupportCenter({ initial, isGuest, defaultTab }: { initial: MyIte
             {reviews.map((r) => (
               <li key={r.id} className="glass rounded-2xl p-4 text-sm">
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <span className="flex" aria-label={`${r.rating} of 5 stars`}>{[1, 2, 3, 4, 5].map((n) => <Star key={n} className={n <= (r.rating ?? 0) ? 'size-3.5 fill-primary text-primary' : 'size-3.5 text-muted-foreground/30'} />)}</span>
+                  <span className="flex" aria-label={`${r.rating} of 5 stars`}>{[1, 2, 3, 4, 5].map((n) => <Star key={n} className={n <= (r.rating ?? 0) ? 'size-3.5 fill-primary text-primary-ink' : 'size-3.5 text-muted-foreground/30'} />)}</span>
                   {fmt(r.createdAt)}
                 </div>
                 {r.liked && <p className="mt-2"><span className="text-muted-foreground">Works well: </span>{r.liked}</p>}
@@ -86,7 +86,7 @@ export function SupportCenter({ initial, isGuest, defaultTab }: { initial: MyIte
       <TabsContent value="mine">
         {tickets.length === 0 ? (
           <div className="rounded-3xl border border-dashed p-10 text-center">
-            <LifeBuoy className="mx-auto size-8 text-primary" />
+            <LifeBuoy className="mx-auto size-8 text-primary-ink" />
             <p className="mt-3 font-medium">No tickets yet</p>
             <p className="text-sm text-muted-foreground">If something goes wrong, raise one and we&apos;ll reply here.</p>
           </div>
@@ -102,7 +102,7 @@ export function SupportCenter({ initial, isGuest, defaultTab }: { initial: MyIte
                 <p className="text-sm whitespace-pre-line break-words text-muted-foreground">{t.message}</p>
                 {t.reply && (
                   <div className="rounded-2xl border-l-2 border-primary/60 bg-wash px-4 py-3 text-sm">
-                    <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-primary"><CheckCircle2 className="size-3.5" /> Reply from the PrepMonkey team{t.repliedAt && <span className="font-normal text-muted-foreground"> · {fmt(t.repliedAt)}</span>}</p>
+                    <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-primary-ink"><CheckCircle2 className="size-3.5" /> Reply from the PrepMonkey team{t.repliedAt && <span className="font-normal text-muted-foreground"> · {fmt(t.repliedAt)}</span>}</p>
                     <p className="whitespace-pre-line break-words">{t.reply}</p>
                   </div>
                 )}

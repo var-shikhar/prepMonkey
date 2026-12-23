@@ -94,7 +94,7 @@ export default async function ResultPage({ params, searchParams }: { params: Pro
             </div>
             <div className="space-y-4 text-center md:text-left">
               <div className="flex flex-wrap items-center justify-center gap-2 md:justify-start">
-                <span className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">{result.examCode}</span>
+                <span className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary-ink">{result.examCode}</span>
                 <span className="rounded-full border border-hairline bg-wash px-2.5 py-1 text-xs font-medium">{kind.label}</span>
                 <span className="rounded-full border border-hairline bg-wash px-2.5 py-1 text-xs text-muted-foreground">{result.difficultyLabel}</span>
                 {summary.timedOut && <span className="inline-flex items-center gap-1 rounded-full border border-warning/50 bg-warning/10 px-2.5 py-1 text-xs font-medium"><TimerOff className="size-3" />Time ran out</span>}
@@ -126,7 +126,7 @@ export default async function ResultPage({ params, searchParams }: { params: Pro
       {result.kind === 'full' && ranks?.week?.rank && (
         <Link href={`/leaderboard?exam=${result.examId}`} className="glass flex items-center justify-between gap-3 rounded-2xl px-4 py-3 text-sm transition hover:border-primary/40">
           <span>🏆 You&apos;re <strong className="tabular-nums">#{ranks.week.rank}</strong> of {ranks.week.of} on this week&apos;s {result.examCode} leaderboard.</span>
-          <span className="shrink-0 font-medium text-primary">See the board</span>
+          <span className="shrink-0 font-medium text-primary-ink">See the board</span>
         </Link>
       )}
       {/* Once a learner has finished something, ask what they think (until they answer). */}
@@ -231,7 +231,7 @@ function NextStep({ result, weakest, wrong }: { result: ResultState; weakest: { 
     <section className="glass relative flex flex-col items-stretch justify-between gap-5 overflow-hidden rounded-[1.75rem] border-primary/25 p-6 sm:p-7 lg:flex-row lg:items-center">
       <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-16 size-72 rounded-full bg-primary/15 blur-3xl" />
       <div className="relative">
-        <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-primary uppercase"><MascotMark className="size-5" /> Recommended next step</p>
+        <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-primary-ink uppercase"><MascotMark className="size-5" /> Recommended next step</p>
         <h2 className="mt-3 font-heading text-xl font-semibold tracking-[-0.02em] text-balance sm:text-2xl">{title}</h2>
         <p className="mt-1.5 text-sm text-muted-foreground">{body}</p>
       </div>

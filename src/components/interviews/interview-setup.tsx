@@ -45,7 +45,7 @@ export function InterviewSetup({ signedIn }: { signedIn: boolean }) {
                 aria-pressed={active}
                 className={cn('flex items-center gap-2.5 rounded-2xl border p-3 text-left text-sm transition-all', active ? 'border-primary bg-primary/[0.08] shadow-[0_0_0_1px_var(--primary)]' : 'border-hairline-strong bg-wash hover:border-primary/40')}
               >
-                <Icon className={cn('size-5 shrink-0', active ? 'text-primary' : 'text-muted-foreground')} />
+                <Icon className={cn('size-5 shrink-0', active ? 'text-primary-ink' : 'text-muted-foreground')} />
                 <span className="font-medium">{r.label}</span>
               </button>
             );

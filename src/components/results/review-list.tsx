@@ -112,7 +112,7 @@ export function ReviewList({ items, attemptId, aiTutor = false }: { items: Resul
                           variant="outline"
                           size="sm"
                           onClick={() => bookmark.mutate({ id: item.id, on: !saved.has(item.id) })}
-                          className={cn(saved.has(item.id) && 'border-primary/40 text-primary')}
+                          className={cn(saved.has(item.id) && 'border-primary/40 text-primary-ink')}
                         >
                           <Bookmark className={cn(saved.has(item.id) && 'fill-primary')} />
                           {saved.has(item.id) ? 'Saved' : 'Save for later'}

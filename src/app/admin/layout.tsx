@@ -32,7 +32,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <header className="sticky top-0 z-40 border-b border-hairline bg-background/75 backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-4 sm:gap-3 sm:px-6">
           <Logo href="/admin" />
-          <span className="rounded-full bg-gradient-brand px-2 py-0.5 text-[0.65rem] font-semibold tracking-wide text-white uppercase">Admin</span>
+          <span className="rounded-full bg-gradient-brand px-2 py-0.5 text-[0.65rem] font-semibold tracking-wide text-on-brand uppercase">Admin</span>
           <div className="ml-auto flex items-center gap-1.5">
             <ThemeToggle />
             {/* Icon-only on phones, so the header never outgrows a 360px screen. */}

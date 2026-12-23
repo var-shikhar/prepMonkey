@@ -59,14 +59,14 @@ export function Syllabus({ exam, mastery, counts, studySkills, signedIn, pending
                 <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-hairline bg-wash font-heading text-sm font-semibold">{d.id}</span>
                 <span className="min-w-0 flex-1 text-left">
                   <span className="block truncate font-semibold">{d.name}</span>
-                  <span className="block text-xs font-normal text-muted-foreground">{d.weight}% of the exam · {skills.length} skills</span>
+                  <span className="block text-xs font-normal text-muted-foreground">{d.weight}% of the exam · {skills.length} {skills.length === 1 ? 'skill' : 'skills'}</span>
                 </span>
-                <span className="hidden w-32 shrink-0 sm:block">
+                {signedIn && <span className="hidden w-32 shrink-0 sm:block">
                   <span className="flex justify-between text-xs text-muted-foreground"><span>Mastery</span><span className="font-semibold text-foreground">{domainMastery == null ? '—' : `${domainMastery}%`}</span></span>
                   <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-hairline">
                     <span className="block h-full rounded-full bg-gradient-brand transition-all duration-700" style={{ width: `${domainMastery ?? 0}%` }} />
                   </span>
-                </span>
+                </span>}
                 {domainMastery != null && <span className="shrink-0 text-sm font-semibold tabular-nums sm:hidden">{domainMastery}%</span>}
                 <ChevronDown aria-hidden className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180" />
               </summary>
@@ -80,7 +80,7 @@ export function Syllabus({ exam, mastery, counts, studySkills, signedIn, pending
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="text-sm font-medium">{s.name}</span>
-                          <span className={cn('rounded-full px-2 py-0.5 text-[0.65rem] font-semibold', level.className)}>{level.label}</span>
+                          <span className={cn('rounded-full px-2 py-0.5 text-xs font-semibold', level.className)}>{level.label}</span>
                         </div>
                         <div className="mt-1.5 flex items-center gap-2">
                           <span className="h-1 w-24 overflow-hidden rounded-full bg-hairline">

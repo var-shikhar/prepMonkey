@@ -16,7 +16,7 @@ export default function OfflinePage() {
           kept, and a timed mock&apos;s clock keeps running while you&apos;re away.
         </p>
         <div className="mt-6 flex justify-center gap-2">
-          <a href="" className="inline-flex h-10 items-center rounded-full bg-gradient-brand px-5 text-sm font-semibold text-white">
+          <a href="" className="inline-flex h-10 items-center rounded-full bg-gradient-brand px-5 text-sm font-semibold text-on-brand">
             Try again
           </a>
           <a href="/dashboard" className="inline-flex h-10 items-center rounded-full border px-5 text-sm font-semibold">

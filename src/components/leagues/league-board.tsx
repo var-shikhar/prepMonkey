@@ -36,7 +36,7 @@ function Ladder({ tier }: { tier: number }) {
           aria-current={i === tier ? 'step' : undefined}
           className={cn(
             'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium',
-            i === tier ? 'border-primary/50 bg-primary/10 text-primary' : i < tier ? 'text-muted-foreground' : 'border-dashed text-muted-foreground/70',
+            i === tier ? 'border-primary/50 bg-primary/10 text-primary-ink' : i < tier ? 'text-muted-foreground' : 'border-dashed text-muted-foreground/70',
           )}
         >
           <span aria-hidden>{l.emoji}</span>{l.name}
@@ -89,7 +89,7 @@ export function LeagueBoard({ current, last }: { current: LeagueView | null; las
               {firstDown && <div className="flex items-center gap-2 bg-destructive/5 px-4 py-1.5 text-xs font-medium text-destructive"><ArrowDown className="size-3.5" /> Demotion zone</div>}
               <div className={cn('flex items-center gap-3 px-4 py-3', r.me && 'bg-primary/8', r.zone === 'up' && !r.me && 'bg-success/[0.05]')}>
                 <span className="w-8 shrink-0 text-right font-heading font-semibold text-muted-foreground tabular-nums">{r.rank <= 3 && r.xp > 0 ? ['🥇', '🥈', '🥉'][r.rank - 1] : `#${r.rank}`}</span>
-                <span className="min-w-0 flex-1 truncate font-medium">{r.name}{r.me && <span className="ml-1 text-sm font-normal text-primary">(you)</span>}</span>
+                <span className="min-w-0 flex-1 truncate font-medium">{r.name}{r.me && <span className="ml-1 text-sm font-normal text-primary-ink">(you)</span>}</span>
                 {r.zone === 'up' && <span className="inline-flex items-center gap-0.5 rounded-full bg-success/15 px-2 py-0.5 text-xs font-medium text-success"><ArrowUp className="size-3" /> Moving up</span>}
                 {r.zone === 'down' && <span className="inline-flex items-center gap-0.5 rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-medium text-destructive"><ArrowDown className="size-3" /> Moving down</span>}
                 <span className="min-w-16 text-right font-heading font-semibold tabular-nums">{r.xp.toLocaleString()} <span className="text-xs font-normal text-muted-foreground">XP</span></span>

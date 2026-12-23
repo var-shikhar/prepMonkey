@@ -70,8 +70,8 @@ export function InstallBanner({ aboveTabBar }: { aboveTabBar: boolean }) {
                 </>
               ) : (
                 <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                  Tap <Share className="mx-0.5 inline size-3.5 -translate-y-px text-primary" aria-label="Share" /> in Safari, then{' '}
-                  <b className="text-foreground">Add to Home Screen</b> <SquarePlus className="mx-0.5 inline size-3.5 -translate-y-px text-primary" aria-hidden />.
+                  Tap <Share className="mx-0.5 inline size-3.5 -translate-y-px text-primary-ink" aria-label="Share" /> in Safari, then{' '}
+                  <b className="text-foreground">Add to Home Screen</b> <SquarePlus className="mx-0.5 inline size-3.5 -translate-y-px text-primary-ink" aria-hidden />.
                 </p>
               )}
             </div>

@@ -60,7 +60,7 @@ export function AdaptivePlayer({ initial }: { initial: PlayerState }) {
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-30 border-b border-hairline bg-background/75 backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-3xl items-center gap-3 px-4 sm:px-6">
-          <Gauge className="size-5 text-primary" />
+          <Gauge className="size-5 text-primary-ink" />
           <div className="min-w-0 leading-tight">
             <div className="truncate text-sm font-semibold">{initial.examCode} · Adaptive test</div>
             <div className="text-xs text-muted-foreground">Question {position} of {target} · questions adapt to your answers</div>

@@ -106,7 +106,7 @@ export function ResendCodeButton({ onResend, cooldown = 30 }: { onResend: () => 
         setSending(false);
         if (sent) setWait(cooldown);
       }}
-      className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline disabled:cursor-default disabled:text-muted-foreground disabled:no-underline"
+      className="inline-flex items-center gap-1.5 font-medium text-primary-ink hover:underline disabled:cursor-default disabled:text-muted-foreground disabled:no-underline"
     >
       {sending ? <Spinner className="size-3.5" /> : <RotateCw className="size-3.5" />}
       {wait > 0 ? `Send a new code in ${wait}s` : 'Send a new code'}

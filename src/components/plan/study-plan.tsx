@@ -14,7 +14,7 @@ export function TodayPlan({ plan }: { plan: PlanView }) {
   return (
     <section className="glass rounded-3xl p-5">
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase"><CalendarCheck className="size-4 text-primary" /> Today&apos;s plan · {plan.examCode}</h2>
+        <h2 className="flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase"><CalendarCheck className="size-4 text-primary-ink" /> Today&apos;s plan · {plan.examCode}</h2>
         <span className="text-xs text-muted-foreground tabular-nums">{done}/{today.tasks.length}</span>
       </div>
       <ul className="space-y-2.5">

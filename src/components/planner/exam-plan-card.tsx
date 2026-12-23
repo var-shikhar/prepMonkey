@@ -18,12 +18,12 @@ export function ExamPlanCard({ examId, examCode, status }: { examId: string; exa
   if (!status || status.kind === 'none') {
     return (
       <section className="glass flex flex-col gap-4 rounded-3xl border-primary/25 p-5 sm:flex-row sm:items-center sm:p-6">
-        <span className="grid size-11 shrink-0 place-items-center rounded-2xl border border-primary/20 bg-primary/10 text-primary"><Route className="size-5" /></span>
+        <span className="grid size-11 shrink-0 place-items-center rounded-2xl border border-primary/20 bg-primary/10 text-primary-ink"><Route className="size-5" /></span>
         <div className="min-w-0 flex-1">
           <h2 className="font-heading text-lg font-semibold tracking-[-0.02em]">Plan for {examCode}</h2>
           <p className="text-sm text-muted-foreground">Set your date and the time you have. Get a day-by-day plan that adapts when you fall behind.</p>
         </div>
-        <Button asChild variant="premium" size="xl" className="w-full sm:w-auto">
+        <Button asChild variant="outline" size="xl" className="w-full sm:w-auto">
           <Link href={status ? setup : `/sign-up?next=${encodeURIComponent(setup)}`}>Plan for this exam <ArrowRight data-icon="inline-end" /></Link>
         </Button>
       </section>
@@ -49,7 +49,7 @@ export function ExamPlanCard({ examId, examCode, status }: { examId: string; exa
     <section className="glass space-y-4 rounded-3xl border-primary/25 p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-primary uppercase"><Route className="size-4" /> Part of your plan</p>
+          <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-primary-ink uppercase"><Route className="size-4" /> Part of your plan</p>
           <h2 className="mt-1 truncate font-heading text-lg font-semibold tracking-[-0.02em]">{plan.name}</h2>
         </div>
         {plan.status === 'active'
@@ -70,7 +70,7 @@ export function ExamPlanCard({ examId, examCode, status }: { examId: string; exa
               const done = t.status === 'done';
               return (
                 <li key={t.id} className="flex items-center gap-3">
-                  <span className={cn('grid size-7 shrink-0 place-items-center rounded-lg border', done ? 'border-success bg-success text-success-foreground' : 'border-hairline bg-wash text-primary')}>
+                  <span className={cn('grid size-7 shrink-0 place-items-center rounded-lg border', done ? 'border-success bg-success text-success-foreground' : 'border-hairline bg-wash text-primary-ink')}>
                     {done ? <Check className="size-3.5" /> : <Icon className="size-3.5" />}
                   </span>
                   <span className="min-w-0 flex-1">
@@ -84,7 +84,7 @@ export function ExamPlanCard({ examId, examCode, status }: { examId: string; exa
           </ul>
         ) : <p className="text-sm text-muted-foreground">Nothing for {examCode} on today&apos;s plan.</p>
       )}
-      <Link href="/planner" className="inline-flex items-center gap-1 text-sm font-medium text-primary">Open full plan <ArrowRight className="size-3.5" /></Link>
+      <Link href="/planner" className="inline-flex items-center gap-1 text-sm font-medium text-primary-ink">Open full plan <ArrowRight className="size-3.5" /></Link>
     </section>
   );
 }

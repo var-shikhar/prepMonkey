@@ -39,8 +39,8 @@ const STORIES: { kind: Kind; icon: LucideIcon; eyebrow: string; title: string; b
 
 /**
  * "How it works" as a horizontal journey. On wide screens the section pins and
- * vertical scrolling slides a row of cards sideways; inside each card the big
- * step number, the copy and the demo drift at different speeds (parallax).
+ * vertical scrolling slides a row of cards sideways; inside each card the
+ * copy and the demo drift at different speeds (parallax).
  * Each demo starts the first time its card arrives. Phones get a simple vertical list instead.
  */
 export function FeatureStories() {
@@ -117,7 +117,7 @@ function HorizontalCard({ story, index, p, active, mounted }: {
 }) {
   // -1 when the card is one step to the right, 0 when centred, 1 when one step past.
   const local = useTransform(p, (v) => v * (N - 1) - index);
-  const numberX = useTransform(local, (l) => l * -140);
+
   const copyX = useTransform(local, (l) => l * -40);
   const demoX = useTransform(local, (l) => l * 70);
   const tilt = useTransform(local, (l) => Math.max(-6, Math.min(6, l * -6)));
@@ -132,15 +132,9 @@ function HorizontalCard({ story, index, p, active, mounted }: {
       )}
     >
       <div aria-hidden className={cn('absolute -bottom-32 -left-24 size-96 rounded-full bg-primary/20 blur-3xl transition-opacity duration-700', active ? 'opacity-100' : 'opacity-0')} />
-      <motion.span
-        aria-hidden
-        style={{ x: numberX }}
-        className="pointer-events-none absolute -top-6 left-6 font-heading text-[11rem] leading-none font-semibold tracking-[-0.06em] text-foreground/[0.05]"
-      >
-        0{index + 1}
-      </motion.span>
+
       <motion.div style={{ x: copyX }} className="relative flex flex-col justify-end">
-        <div className="flex items-center gap-2 text-sm font-semibold text-primary">
+        <div className="flex items-center gap-2 text-sm font-semibold text-primary-ink">
           <span className="grid size-8 place-items-center rounded-xl border border-primary/25 bg-primary/10"><Icon className="size-4" /></span>
           {story.eyebrow}
         </div>
@@ -160,7 +154,7 @@ function StackedStory({ story }: { story: (typeof STORIES)[number] }) {
   const Icon = story.icon;
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-2 text-sm font-semibold text-primary">
+      <div className="flex items-center gap-2 text-sm font-semibold text-primary-ink">
         <span className="grid size-8 place-items-center rounded-xl border border-primary/25 bg-primary/10"><Icon className="size-4" /></span>
         {story.eyebrow}
       </div>
@@ -306,7 +300,7 @@ function MockDemo() {
           <div className="font-heading text-lg font-semibold">Question {answered + 1} of 53</div>
         </div>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 font-mono text-sm font-semibold tabular-nums">
-          <Clock className="size-4 text-primary" />{hh}:{mm}:<motion.span key={ss} initial={{ opacity: 0.3 }} animate={{ opacity: 1 }}>{ss}</motion.span>
+          <Clock className="size-4 text-primary-ink" />{hh}:{mm}:<motion.span key={ss} initial={{ opacity: 0.3 }} animate={{ opacity: 1 }}>{ss}</motion.span>
         </span>
       </div>
       <div className="space-y-1.5">
@@ -343,16 +337,16 @@ function ReviewDemo() {
   const heat = [10, 35, 60, 20, 80, 45, 25, 55, 70, 30, 90, 65, 40, 85, 50, 75, 95, 60, 80, 100, 70];
   return (
     <div className="flex h-full flex-col gap-5">
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
           <div className="text-xs font-semibold text-muted-foreground">Today</div>
-          <div className="font-heading text-lg font-semibold">12 cards due · about 5 min</div>
+          <div className="font-heading text-lg leading-snug font-semibold text-balance">12 cards due · about 5 min</div>
         </div>
         <motion.span
-          className="inline-flex items-center gap-1.5 rounded-full bg-primary/12 px-3 py-1.5 text-sm font-semibold"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-primary/12 px-3 py-1.5 text-sm font-semibold whitespace-nowrap"
           initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ ...spring, delay: 0.9 }}
         >
-          <Flame className="size-4 text-primary" /> 21-day streak
+          <Flame className="size-4 text-primary-ink" /> 21-day streak
         </motion.span>
       </div>
       <div className="grid grid-cols-7 gap-2">
@@ -396,7 +390,7 @@ function InterviewDemo() {
     <div className="flex h-full flex-col gap-3">
       <div className="flex items-center justify-between text-xs">
         <span className="font-semibold text-muted-foreground">Backend engineer · Senior</span>
-        <span className="rounded-full bg-primary/12 px-2 py-0.5 font-semibold text-primary">AI interviewer</span>
+        <span className="rounded-full bg-primary/12 px-2 py-0.5 font-semibold text-primary-ink">AI interviewer</span>
       </div>
       <div className="flex flex-1 flex-col gap-2.5 text-sm">
         {lines.slice(0, shown).map((l, i) => (

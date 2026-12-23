@@ -24,9 +24,9 @@ export function ExamFaq({ faqs, title = 'Questions about this exam', id = 'exam-
                 <>
                   {' '}
                   {f.link.href.startsWith('/') ? (
-                    <Link href={f.link.href} className="font-medium text-primary hover:underline">{f.link.label}</Link>
+                    <Link href={f.link.href} className="font-medium text-primary-ink hover:underline">{f.link.label}</Link>
                   ) : (
-                    <a href={f.link.href} target="_blank" rel="noopener noreferrer" className="font-medium text-primary hover:underline">{f.link.label}</a>
+                    <a href={f.link.href} target="_blank" rel="noopener noreferrer" className="font-medium text-primary-ink hover:underline">{f.link.label}</a>
                   )}
                 </>
               )}

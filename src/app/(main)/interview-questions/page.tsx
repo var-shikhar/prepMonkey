@@ -42,7 +42,7 @@ export default async function InterviewQuestionsPage() {
       <Reveal className="space-y-4">
         <Breadcrumbs items={[{ name: HOME_CRUMB.name, href: HOME_CRUMB.path }, { name: NAME }]} />
         <h1 className="max-w-4xl text-[2.1rem] leading-[1.05] font-semibold tracking-[-0.04em] text-balance sm:text-5xl">Developer interview questions and answers</h1>
-        <p className="max-w-3xl text-lg text-muted-foreground">
+        <p className="max-w-2xl text-lg text-pretty text-muted-foreground">
           Pick a topic to read free sample questions with the answer and an explanation for every option, no sign-up needed.
           When you are ready, take a timed mock test on the same topic and see which areas need work.
         </p>

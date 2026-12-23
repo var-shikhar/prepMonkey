@@ -37,7 +37,7 @@ export default async function PricingSurveyResults() {
             Would learners pay for Pro, and how much? Asked of registered learners after {PRICING_SURVEY_MIN_DAYS} days of practice. Totals only; no names.
           </p>
         </div>
-        <Link href="/survey/pricing" className="text-sm font-medium text-primary hover:underline">Open the survey</Link>
+        <Link href="/survey/pricing" className="text-sm font-medium text-primary-ink hover:underline">Open the survey</Link>
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

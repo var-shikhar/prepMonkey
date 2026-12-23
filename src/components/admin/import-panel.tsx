@@ -65,7 +65,7 @@ export function ImportPanel({ examId, examCode }: { examId: string; examCode: st
         </div>
 
         <label className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed p-5 text-center sm:p-6 transition-colors hover:border-primary/40 hover:bg-wash">
-          <FileUp className="size-7 text-primary" />
+          <FileUp className="size-7 text-primary-ink" />
           <span className="max-w-full text-sm font-medium break-words">{fileName || 'Choose a .json or .csv file'}</span>
           <span className="text-xs text-muted-foreground">or paste the contents below</span>
           <input type="file" accept=".json,.csv,application/json,text/csv" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} />

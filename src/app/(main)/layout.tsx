@@ -22,9 +22,12 @@ export default async function MainLayout({ children }: { children: React.ReactNo
   const atRisk = streak && streak.current > 0 && !streak.activeToday && streak.pending === 0 && hour >= 18;
   return (
     <div className="flex min-h-dvh flex-col">
+      <a href="#main" className="sr-only rounded-lg bg-background px-4 py-2 text-sm font-medium shadow-lg focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:outline-2 focus:outline-ring">
+        Skip to content
+      </a>
       <SiteHeader />
       {atRisk && <StreakRisk days={streak.current} day={dayKey(new Date(), tz)} hoursLeft={24 - hour} />}
-      <main className={user ? 'flex-1 pb-28 md:pb-0' : 'flex-1'}>{children}</main>
+      <main id="main" tabIndex={-1} className={user ? 'flex-1 pb-28 outline-none md:pb-0' : 'flex-1 outline-none'}>{children}</main>
       {user ? <MobileTabBar interviews={Boolean(profile?.interviewAccess || user.role === 'admin')} /> : <SiteFooter />}
       <InstallBanner aboveTabBar={Boolean(user)} />
       {announce && user && <Announcement id={CURRENT_ANNOUNCEMENT} boardName={firstNameInitial(user.name)} />}

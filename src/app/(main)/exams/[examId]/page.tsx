@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ExamMark } from '@/components/exams/exam-mark';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache, Suspense } from 'react';
@@ -88,33 +89,19 @@ export default async function ExamHubPage({ params, searchParams }: { params: Pr
       <Reveal>
         <section className="glass relative overflow-hidden rounded-[1.75rem] p-5 sm:p-8">
           <div aria-hidden className="pointer-events-none absolute -top-28 -right-20 size-80 rounded-full bg-primary/20 blur-3xl" />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0"
-            style={{
-              backgroundImage: 'linear-gradient(to right, var(--hairline) 1px, transparent 1px), linear-gradient(to bottom, var(--hairline) 1px, transparent 1px)',
-              backgroundSize: '40px 40px',
-              maskImage: 'radial-gradient(ellipse 60% 90% at 100% 0%, black, transparent 70%)',
-            }}
-          />
           <div className="relative">
             <Breadcrumbs items={[{ name: HOME_CRUMB.name, href: HOME_CRUMB.path }, { name: examLabel(ex) }]} />
             <div className="mt-5 flex items-center gap-3">
-              <span
-                className="grid size-12 shrink-0 place-items-center rounded-2xl font-mono text-[0.7rem] font-bold text-white shadow-sm sm:size-14"
-                style={{ background: `linear-gradient(135deg, ${ex.meta.accent ?? '#ea7a1f'}, oklch(0.42 0.09 45))` }}
-              >
-                {ex.code.split('-')[0].slice(0, 4)}
-              </span>
+              <ExamMark code={ex.code} accent={ex.meta.accent} className="size-12 rounded-2xl sm:size-14 [&>span:first-child]:text-xs" />
               <div className="flex min-w-0 flex-wrap gap-1.5 text-xs">
-                <span className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 font-semibold text-primary">{ex.code}</span>
+                <span className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 font-semibold text-primary-ink">{ex.code}</span>
                 {ex.vendor && <span className="rounded-full border border-hairline bg-wash px-2.5 py-1 font-medium">{ex.vendor}</span>}
                 {cfg.blueprintVersion && <span className="rounded-full border border-hairline bg-wash px-2.5 py-1 text-muted-foreground">{cfg.blueprintVersion}</span>}
               </div>
             </div>
-            <h1 className="mt-5 max-w-3xl text-[1.9rem] leading-[1.08] font-semibold tracking-[-0.035em] text-balance sm:text-5xl">{ex.title}</h1>
+            <h1 className="mt-5 max-w-3xl text-[1.9rem] leading-[1.08] font-semibold tracking-[-0.035em] text-balance sm:text-5xl">{ex.title.replace(' – ', ' – ')}</h1>
             {ex.meta.description && <p className="mt-3 max-w-3xl text-muted-foreground sm:text-lg">{ex.meta.description}</p>}
-            <dl className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+            <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
               <Spec icon={FileQuestion} value={String(cfg.itemCount)} label="questions" />
               <Spec icon={Clock} value={String(cfg.timeLimitMinutes)} label="minutes" />
               <Spec icon={Target} value={String(cfg.scale.passing)} suffix={`/ ${cfg.scale.max.toLocaleString()}`} label="pass mark" />
@@ -122,10 +109,10 @@ export default async function ExamHubPage({ params, searchParams }: { params: Pr
             </dl>
             <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
               {pools.bank + pools.imported > 0 && (
-                <span className="inline-flex items-center gap-1.5"><Trophy className="size-4 text-primary" />{(pools.bank + pools.imported).toLocaleString()} practice questions</span>
+                <span className="inline-flex items-center gap-1.5"><Trophy className="size-4 text-primary-ink" />{(pools.bank + pools.imported).toLocaleString()} practice questions</span>
               )}
               {cfg.officialUrl && (
-                <a href={cfg.officialUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline">
+                <a href={cfg.officialUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-medium text-primary-ink hover:underline">
                   Official exam page <ExternalLink className="size-3.5" />
                 </a>
               )}
@@ -246,13 +233,13 @@ async function ExamBoardPreview({ examId, code }: { examId: string; code: string
     <Reveal>
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="flex items-center gap-2 font-heading text-xl font-semibold tracking-[-0.02em] sm:text-2xl"><Trophy className="size-5 text-primary" /> {code} leaderboard</h2>
-          <Link href={full} className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary">Full board <ArrowRight className="size-3.5" /></Link>
+          <h2 className="font-heading text-xl font-semibold tracking-[-0.02em] sm:text-2xl">{code} leaderboard</h2>
+          <Link href={full} className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary-ink">Full board <ArrowRight className="size-3.5" /></Link>
         </div>
         {rows.length === 0 ? (
           <div className="glass flex flex-wrap items-center justify-between gap-3 rounded-3xl px-5 py-4 text-sm">
             <span>No one is on the {code} board yet. Finish a full mock to take the top spot.</span>
-            <Link href="/leaderboard" className="font-medium text-primary">See the global board</Link>
+            <Link href="/leaderboard" className="font-medium text-primary-ink">See the global board</Link>
           </div>
         ) : (
           <>
@@ -261,7 +248,7 @@ async function ExamBoardPreview({ examId, code }: { examId: string; code: string
               {rows.map((r) => (
                 <li key={r.userId} className={cn('flex items-center gap-3 px-4 py-3 sm:px-5', r.me && 'bg-primary/8')}>
                   <span className="w-8 shrink-0 text-right font-heading font-semibold text-muted-foreground tabular-nums">{r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : `#${r.rank}`}</span>
-                  <span className="min-w-0 flex-1 truncate text-sm font-medium">{r.name}{r.me && <span className="ml-1 font-normal text-primary">(you)</span>}</span>
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium">{r.name}{r.me && <span className="ml-1 font-normal text-primary-ink">(you)</span>}</span>
                   <span className="rounded-full bg-wash px-2 py-0.5 text-xs whitespace-nowrap"><span aria-hidden>{TIERS[r.tier].emoji}</span> {TIERS[r.tier].label}</span>
                   <span className="w-10 text-right font-heading font-semibold tabular-nums">{r.scaled}</span>
                 </li>
@@ -282,7 +269,7 @@ async function RecentAttempts({ examId }: { examId: string }) {
       <section className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="font-heading text-xl font-semibold tracking-[-0.02em] sm:text-2xl">Recent attempts</h2>
-          <Link href={`/progress?exam=${examId}`} className="inline-flex items-center gap-1 text-sm font-medium text-primary">All history <ArrowRight className="size-3.5" /></Link>
+          <Link href={`/progress?exam=${examId}`} className="inline-flex items-center gap-1 text-sm font-medium text-primary-ink">All history <ArrowRight className="size-3.5" /></Link>
         </div>
         <ul className="glass divide-y divide-hairline overflow-hidden rounded-3xl">
           {recent.map((a) => (
@@ -309,8 +296,8 @@ async function RecentAttempts({ examId }: { examId: string }) {
 
 function Spec({ icon: Icon, value, suffix, label }: { icon: React.ComponentType<{ className?: string }>; value: string; suffix?: string; label: string }) {
   return (
-    <div className="rounded-2xl border border-hairline bg-wash px-3.5 py-3">
-      <dt className="flex items-center gap-1.5 text-xs text-muted-foreground"><Icon className="size-3.5 text-primary" />{label}</dt>
+    <div className="border-t border-hairline-strong pt-3">
+      <dt className="flex items-center gap-1.5 text-xs text-muted-foreground"><Icon className="size-3.5 text-primary-ink" />{label}</dt>
       <dd className="mt-1 font-heading text-2xl font-semibold tracking-[-0.03em] tabular-nums">
         {value}{suffix && <span className="ml-1 text-sm font-normal tracking-normal text-muted-foreground">{suffix}</span>}
       </dd>
@@ -369,7 +356,7 @@ function ProgressCard({ examId, hub, passing, ranks }: { examId: string; hub: Ex
           </dl>
           <p className="text-xs text-muted-foreground">{confidenceNote}</p>
           {ranks?.all && (
-            <Link href={`/leaderboard?exam=${examId}`} className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+            <Link href={`/leaderboard?exam=${examId}`} className="inline-flex items-center gap-1.5 text-sm font-medium text-primary-ink hover:underline">
               <Trophy className="size-4" />
               {ranks.week?.rank ? `#${ranks.week.rank} of ${ranks.week.of} on this week's leaderboard` : ranks.all.rank ? `#${ranks.all.rank} of ${ranks.all.of} on the all-time leaderboard` : 'Finish a full mock to join the leaderboard'}
             </Link>
@@ -405,7 +392,7 @@ function VisitorCard({ examId }: { examId: string }) {
       <div aria-hidden className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-primary/20 blur-3xl" />
       <div className="relative space-y-1.5">
         <h2 className="font-heading text-xl font-semibold tracking-[-0.02em]">Know where you stand in 20 minutes</h2>
-        <p className="max-w-xl text-sm text-muted-foreground">Take the free 15-question diagnostic. No account needed, and your results carry over if you sign up later.</p>
+        <p className="max-w-xl text-sm text-pretty text-muted-foreground">Take the free 15-question diagnostic. No account needed, and your results carry over if you sign up later.</p>
       </div>
       <div className="relative flex w-full flex-col gap-2 sm:w-auto sm:flex-row [&>*]:w-full sm:[&>*]:w-auto">
         <GuestDiagnosticButton examId={examId} />

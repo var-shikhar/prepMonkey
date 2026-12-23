@@ -34,7 +34,7 @@ export function MasteryBars({ skills, limit = 8 }: { skills: SkillMastery[]; lim
         })}
       </ul>
       {sorted.length > limit && (
-        <button type="button" onClick={() => setShowAll((v) => !v)} className="text-xs font-medium text-primary hover:underline">
+        <button type="button" onClick={() => setShowAll((v) => !v)} className="text-xs font-medium text-primary-ink hover:underline">
           {showAll ? 'Show fewer' : `Show all ${sorted.length} skills`}
         </button>
       )}

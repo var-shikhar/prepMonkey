@@ -29,8 +29,8 @@ export function InstallApp() {
   if (state === 'ios') {
     return (
       <ol className="space-y-2 text-sm text-muted-foreground">
-        <li className="flex items-center gap-2"><Share className="size-4 shrink-0 text-primary" /> In Safari, tap <b className="text-foreground">Share</b>.</li>
-        <li className="flex items-center gap-2"><SquarePlus className="size-4 shrink-0 text-primary" /> Choose <b className="text-foreground">Add to Home Screen</b>, then <b className="text-foreground">Add</b>.</li>
+        <li className="flex items-center gap-2"><Share className="size-4 shrink-0 text-primary-ink" /> In Safari, tap <b className="text-foreground">Share</b>.</li>
+        <li className="flex items-center gap-2"><SquarePlus className="size-4 shrink-0 text-primary-ink" /> Choose <b className="text-foreground">Add to Home Screen</b>, then <b className="text-foreground">Add</b>.</li>
       </ol>
     );
   }

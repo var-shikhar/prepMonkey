@@ -58,7 +58,7 @@ export function FinishDialog({
           <AlertDialogAction
             onClick={(e) => { e.preventDefault(); onSubmit(); }}
             disabled={pending}
-            className="bg-gradient-brand text-white shadow-glow hover:brightness-105"
+            className="bg-gradient-brand text-on-brand shadow-glow hover:brightness-105"
           >
             {pending && <Spinner />}
             {isDrill ? 'Finish drill' : 'Submit exam'}

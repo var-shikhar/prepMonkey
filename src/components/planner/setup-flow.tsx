@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { ExamMark } from '@/components/exams/exam-mark';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'motion/react';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -153,7 +154,7 @@ export function SetupFlow({ exams, suggested, today, limits, initialExam }: {
               <div className="grid gap-3">
                 {FOCUS.map((f) => (
                   <Choice key={f.key} selected={focus === f.key} onClick={() => setFocus(f.key)}>
-                    <span className="grid size-11 shrink-0 place-items-center rounded-2xl border border-primary/20 bg-primary/10 text-primary"><f.icon className="size-5" /></span>
+                    <span className="grid size-11 shrink-0 place-items-center rounded-2xl border border-primary/20 bg-primary/10 text-primary-ink"><f.icon className="size-5" /></span>
                     <span><span className="block font-semibold">{f.title}</span><span className="text-sm text-muted-foreground">{f.body}</span></span>
                   </Choice>
                 ))}
@@ -194,7 +195,7 @@ export function SetupFlow({ exams, suggested, today, limits, initialExam }: {
                   <div className="grid gap-2.5 sm:grid-cols-2">
                     {visible.filter((e) => e.category === cat).map((e) => (
                       <Choice key={e.id} selected={Boolean(picked[e.id])} onClick={() => toggle(e.id)} compact>
-                        <span className="grid size-10 shrink-0 place-items-center rounded-xl font-mono text-[0.6rem] font-bold text-white shadow-sm" style={{ background: `linear-gradient(135deg, ${e.meta.accent ?? '#ea7a1f'}, oklch(0.42 0.09 45))` }}>{e.code.split('-')[0].slice(0, 4)}</span>
+                        <ExamMark code={e.code} accent={e.meta.accent} className="size-10" />
                         <span className="min-w-0 pr-5"><span className="block truncate text-sm font-semibold">{e.title}</span><span className="text-xs text-muted-foreground">{e.questionCount} questions · {e.domainCount} areas</span></span>
                       </Choice>
                     ))}
@@ -215,7 +216,7 @@ export function SetupFlow({ exams, suggested, today, limits, initialExam }: {
                     <div key={id} className="glass space-y-3 rounded-3xl p-4">
                       <div className="flex items-center justify-between gap-3">
                         <p className="font-semibold">{ex.title}</p>
-                        {suggested[id] && <span className="inline-flex items-center gap-1 text-xs text-muted-foreground"><Sparkles className="size-3 text-primary" />from your practice</span>}
+                        {suggested[id] && <span className="inline-flex items-center gap-1 text-xs text-muted-foreground"><Sparkles className="size-3 text-primary-ink" />from your practice</span>}
                       </div>
                       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                         {FAMILIARITY.map((f) => (
@@ -303,7 +304,7 @@ export function SetupFlow({ exams, suggested, today, limits, initialExam }: {
                 <ol className="space-y-2">
                   {preview.data.sprints.map((s) => (
                     <li key={s.index} className="glass flex items-center gap-3 rounded-2xl px-4 py-3">
-                      <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-primary/20 bg-primary/10 text-xs font-semibold text-primary">{s.index}</span>
+                      <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-primary/20 bg-primary/10 text-xs font-semibold text-primary-ink">{s.index}</span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-semibold">{s.theme}</span>
                         <span className="block text-xs text-muted-foreground">{formatDay(s.from)} – {formatDay(s.to)} · ~{Math.round(s.minutes / 6) / 10}h</span>

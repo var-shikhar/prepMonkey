@@ -139,7 +139,7 @@ export function CoursesTable({ initial }: { initial: AdminCourse[] }) {
 function Fact({ n, label, many, strong, warn }: { n: number; label: string; many?: string; strong?: boolean; warn?: boolean }) {
   return (
     <li className={cn('flex items-baseline gap-2', n === 0 && 'text-muted-foreground')}>
-      <span className={cn('min-w-8 text-right font-semibold tabular-nums', strong && 'text-base', warn && n > 0 && 'text-primary')}>{n.toLocaleString()}</span>
+      <span className={cn('min-w-8 text-right font-semibold tabular-nums', strong && 'text-base', warn && n > 0 && 'text-primary-ink')}>{n.toLocaleString()}</span>
       <span>{n === 1 ? label : (many ?? `${label}s`)}</span>
     </li>
   );

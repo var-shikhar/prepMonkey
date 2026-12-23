@@ -40,7 +40,7 @@ export function ResourceLinks({ items, dense = false, className }: { items: Publ
                 dense ? 'rounded-xl px-2 py-1.5 hover:bg-wash' : 'glass rounded-2xl px-4 py-3 hover:border-primary/40',
               )}
             >
-              <span className={cn('grid shrink-0 place-items-center rounded-lg bg-primary/10 text-primary', dense ? 'mt-0.5 size-6' : 'mt-0.5 size-8')}>
+              <span className={cn('grid shrink-0 place-items-center rounded-lg bg-primary/10 text-primary-ink', dense ? 'mt-0.5 size-6' : 'mt-0.5 size-8')}>
                 <Icon className={dense ? 'size-3.5' : 'size-4'} />
               </span>
               <span className="min-w-0 flex-1">

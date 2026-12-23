@@ -63,7 +63,7 @@ export function SavedList({ initial, aiTutor = false }: { initial: SavedItem[]; 
   if (!items.length) {
     return (
       <div className="glass rounded-[1.75rem] border-dashed p-10 text-center sm:p-12">
-        <Bookmark className="mx-auto size-10 text-primary" />
+        <Bookmark className="mx-auto size-10 text-primary-ink" />
         <p className="mt-3 font-medium">Nothing saved yet</p>
         <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">Tap <b>Save</b> on any question during practice or in your results to keep it here with your own notes.</p>
         <Button asChild variant="premium" size="lg" className="mt-6 w-full sm:w-auto"><Link href="/explore">Find something to practise</Link></Button>
@@ -90,11 +90,11 @@ export function SavedList({ initial, aiTutor = false }: { initial: SavedItem[]; 
                 return (
                   <motion.li key={item.questionId} exit={{ opacity: 0, height: 0 }} className="glass overflow-hidden rounded-3xl">
                     <button type="button" onClick={() => setOpen(expanded ? null : item.questionId)} aria-expanded={expanded} className="flex w-full items-start gap-3 p-4 text-left hover:bg-accent/30">
-                      <Bookmark className="mt-0.5 size-4 shrink-0 fill-primary text-primary" />
+                      <Bookmark className="mt-0.5 size-4 shrink-0 fill-primary text-primary-ink" />
                       <span className="min-w-0 flex-1">
                         <span className="block text-xs text-muted-foreground">{item.skillName} · saved {new Date(item.savedAt).toLocaleDateString(undefined, { dateStyle: 'medium' })}</span>
                         <span className={cn('mt-1 block text-sm', !expanded && 'line-clamp-2')}>{item.question.stem.replace(/```[\s\S]*?```/g, '[code]')}</span>
-                        {!expanded && item.note && <span className="mt-1.5 block truncate text-xs text-primary">Note: {item.note}</span>}
+                        {!expanded && item.note && <span className="mt-1.5 block truncate text-xs text-primary-ink">Note: {item.note}</span>}
                       </span>
                       <ChevronDown className={cn('mt-1 size-4 shrink-0 text-muted-foreground transition-transform', expanded && 'rotate-180')} />
                     </button>

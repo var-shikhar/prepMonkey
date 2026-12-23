@@ -17,9 +17,9 @@ const buttonVariants = cva(
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
-        link: "text-primary underline-offset-4 hover:underline",
+        link: "text-primary-ink underline-offset-4 hover:underline",
         premium:
-          "bg-gradient-brand text-white shadow-glow hover:brightness-[1.06] hover:-translate-y-px dark:text-[oklch(0.2_0.03_50)]",
+          "bg-gradient-brand text-on-brand shadow-glow hover:brightness-[1.06] hover:-translate-y-px",
       },
       size: {
         default:

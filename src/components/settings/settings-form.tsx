@@ -87,7 +87,7 @@ export function SettingsForm({ initial }: { initial: Settings }) {
         <div className="space-y-2">
           <Label>Daily goal</Label>
           <ToggleGroup type="single" variant="outline" value={String(prefs.dailyGoal)} onValueChange={(v) => v && savePrefs.mutate({ dailyGoal: Number(v) })} className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
-            {[5, 10, 20, 40].map((n) => <ToggleGroupItem key={n} value={String(n)} className="flex-1 rounded-xl border-hairline-strong px-4 data-[state=on]:border-primary data-[state=on]:bg-primary/12 data-[state=on]:text-primary">{n} questions</ToggleGroupItem>)}
+            {[5, 10, 20, 40].map((n) => <ToggleGroupItem key={n} value={String(n)} className="flex-1 rounded-xl border-hairline-strong px-4 data-[state=on]:border-primary data-[state=on]:bg-primary/12 data-[state=on]:text-primary-ink">{n} questions</ToggleGroupItem>)}
           </ToggleGroup>
         </div>
         <div className="space-y-1.5">

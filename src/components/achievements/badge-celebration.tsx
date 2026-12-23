@@ -66,7 +66,7 @@ export function BadgeCelebration({ badges, compact }: { badges: BadgeDef[]; comp
     >
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="font-heading text-lg font-semibold tracking-[-0.02em]">New badge{badges.length > 1 ? 's' : ''} unlocked!</h2>
-        <Link href="/progress?tab=achievements" className="text-sm font-medium text-primary hover:underline">See all</Link>
+        <Link href="/progress?tab=achievements" className="text-sm font-medium text-primary-ink hover:underline">See all</Link>
       </div>
       <div className="flex flex-wrap justify-center gap-6 sm:justify-start">
         {badges.map((b, i) => <BadgeBurst key={b.id} badge={b} delay={i * 0.18} reduced={reduced} />)}

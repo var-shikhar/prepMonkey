@@ -36,10 +36,10 @@ export default async function AiInterviewQuestionsPage() {
       <Reveal className="space-y-4">
         <Breadcrumbs items={[{ name: HOME_CRUMB.name, href: HOME_CRUMB.path }, { name: NAME }]} />
         <h1 className="max-w-4xl text-[2.1rem] leading-[1.05] font-semibold tracking-[-0.04em] text-balance sm:text-5xl">AI engineer interview questions</h1>
-        <p className="max-w-3xl text-lg text-muted-foreground">
+        <p className="max-w-2xl text-lg text-pretty text-muted-foreground">
           GenAI and AI-engineer interviews keep coming back to the same ground: how RAG works end to end, chunking and embeddings,
           vector databases, evaluation, hallucinations, agents and tool use. Read free sample questions with explained answers,
-          then take a timed mock on the topic. For other developer topics, see <Link href="/interview-questions" className="text-primary hover:underline">all interview questions</Link>.
+          then take a timed mock on the topic. For other developer topics, see <Link href="/interview-questions" className="text-primary-ink hover:underline">all interview questions</Link>.
         </p>
       </Reveal>
       {topics.length > 0 && <TopicGrid id="ai-topics" title="By topic" exams={topics} />}

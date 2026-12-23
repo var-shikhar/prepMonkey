@@ -52,7 +52,7 @@ export function ReportsQueue() {
         <div className="space-y-3">{Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-32 rounded-2xl" />)}</div>
       ) : !data?.length ? (
         <div className="rounded-2xl border border-dashed p-12 text-center">
-          <Flag className="mx-auto size-8 text-primary" />
+          <Flag className="mx-auto size-8 text-primary-ink" />
           <p className="mt-3 font-medium">{status === 'open' ? 'Inbox zero. Nothing to triage.' : `No ${status} reports.`}</p>
         </div>
       ) : (
@@ -63,7 +63,7 @@ export function ReportsQueue() {
             {data.map((r) => (
               <motion.li key={r.id} layout exit={{ opacity: 0, x: 40 }} className="space-y-3 glass rounded-3xl p-4">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="rounded-full bg-primary/10 px-2 py-0.5 font-semibold text-primary">{REASON[r.reason] ?? r.reason}</span>
+                  <span className="rounded-full bg-primary/10 px-2 py-0.5 font-semibold text-primary-ink">{REASON[r.reason] ?? r.reason}</span>
                   <span className="min-w-0 font-mono break-all text-muted-foreground">{r.examCode} · {r.questionId}</span>
                   <span className="ml-auto text-muted-foreground">{r.reporter} · {new Date(r.createdAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</span>
                 </div>

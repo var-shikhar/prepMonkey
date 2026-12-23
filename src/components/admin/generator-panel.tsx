@@ -100,7 +100,7 @@ export function GeneratorPanel({ exam }: { exam: ExamConfig }) {
         )}
         {!generate.isPending && results.length === 0 && (
           <div className="rounded-2xl border border-dashed p-12 text-center text-sm text-muted-foreground">
-            <Sparkles className="mx-auto mb-3 size-8 text-primary" />
+            <Sparkles className="mx-auto mb-3 size-8 text-primary-ink" />
             Generated drafts appear here, each with a link to the editor.
           </div>
         )}

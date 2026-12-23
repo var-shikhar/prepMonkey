@@ -14,7 +14,7 @@ export function StreakChip({ days, activeToday, todayItems, goal, pending = 0, f
           tabIndex={0}
           className={cn(
             'inline-flex h-8 items-center gap-1 rounded-full border px-2.5 text-sm font-semibold tabular-nums transition-colors',
-            activeToday ? 'border-primary/30 bg-primary/10 text-primary'
+            activeToday ? 'border-primary/30 bg-primary/10 text-primary-ink'
               : protectedByFreeze ? 'border-sky-400/40 bg-sky-400/10 text-sky-600 dark:text-sky-300'
               : 'border-hairline-strong bg-wash text-muted-foreground',
           )}

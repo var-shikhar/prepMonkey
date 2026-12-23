@@ -58,7 +58,7 @@ export default function PrivacyPage() {
 
       <LegalSection id="visible" title="What other people can see">
         <ul>
-          <li><strong>Leaderboards</strong> show your first name and last initial (for example &ldquo;Ada L.&rdquo;), your score tier and XP. Turn off &ldquo;Show me on leaderboards&rdquo; in <Link href="/settings" className="text-primary hover:underline">Settings</Link> to leave every board.</li>
+          <li><strong>Leaderboards</strong> show your first name and last initial (for example &ldquo;Ada L.&rdquo;), your score tier and XP. Turn off &ldquo;Show me on leaderboards&rdquo; in <Link href="/settings" className="text-primary-ink hover:underline">Settings</Link> to leave every board.</li>
           <li><strong>Challenges</strong> you create carry your first name, and their boards show the first names and scores of everyone who took them. Anyone with the link can open a challenge.</li>
           <li><strong>Certificates</strong> show the name you chose, the exam, score and date to anyone with the link or verification code. Search engines are asked not to index them.</li>
           <li><strong>Teams:</strong> team managers see members&apos; names, emails, assignment scores and integrity counts. Other members see names.</li>
@@ -98,7 +98,7 @@ export default function PrivacyPage() {
 
       <LegalSection id="choices" title="Your choices and rights">
         <ul>
-          <li><strong>Delete your account</strong> at any time in <Link href="/settings" className="text-primary hover:underline">Settings</Link>. This deletes your profile, attempts, progress, interviews, certificates, challenges you created and sessions straight away.</li>
+          <li><strong>Delete your account</strong> at any time in <Link href="/settings" className="text-primary-ink hover:underline">Settings</Link>. This deletes your profile, attempts, progress, interviews, certificates, challenges you created and sessions straight away.</li>
           <li><strong>Leave leaderboards</strong> with the switch in Settings.</li>
           <li><strong>Change your name</strong> in Settings. Certificates keep the name you printed on them.</li>
           <li>

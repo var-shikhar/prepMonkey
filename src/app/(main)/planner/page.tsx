@@ -18,7 +18,6 @@ export default async function PlannerPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-8 px-4 pt-6 pb-12 sm:px-6 sm:pt-10">
       <PageHeader
-        eyebrow="Goal planner"
         title="A plan that gets you"
         accent="there."
         description="Tell us the goal, the date and the time you have. You get a day-by-day plan across every subject, and it re-plans with you when a week goes sideways."
@@ -31,7 +30,7 @@ export default async function PlannerPage() {
             { icon: LifeBuoy, title: 'Recovers with you', body: 'Missed a few days? Preview your options and pick one. Nothing moves without you.' },
           ].map((f) => (
             <li key={f.title} className="glass rounded-3xl p-5">
-              <span className="grid size-10 place-items-center rounded-xl border border-primary/20 bg-primary/10 text-primary"><f.icon className="size-5" /></span>
+              <span className="grid size-10 place-items-center rounded-xl border border-primary/20 bg-primary/10 text-primary-ink"><f.icon className="size-5" /></span>
               <p className="mt-3 font-semibold">{f.title}</p>
               <p className="mt-1 text-sm text-muted-foreground">{f.body}</p>
             </li>

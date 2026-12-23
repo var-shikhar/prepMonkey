@@ -38,7 +38,6 @@ export function PlanBoard({ plan }: { plan: PlanView }) {
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 pt-6 pb-12 sm:space-y-8 sm:px-6 sm:pt-10">
       <PageHeader
-        eyebrow="Goal planner"
         title={plan.name}
         description={<>{plan.subjects.map((s) => `${s.code}${s.targetLevel ? ` · L${s.targetLevel}` : ''}`).join('  ·  ')} — target {formatDay(plan.targetDate, { day: 'numeric', month: 'long', year: 'numeric' })}</>}
       >
@@ -48,7 +47,7 @@ export function PlanBoard({ plan }: { plan: PlanView }) {
       {plan.notice && (
         <Reveal>
           <div className="glass flex items-start gap-3 rounded-2xl border-primary/30 p-4">
-            <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" />
+            <Sparkles className="mt-0.5 size-4 shrink-0 text-primary-ink" />
             <p className="flex-1 text-sm">{plan.notice.message}</p>
             <DismissNotice planId={plan.id} />
           </div>
@@ -60,7 +59,7 @@ export function PlanBoard({ plan }: { plan: PlanView }) {
       {plan.status === 'paused' && (
         <Reveal>
           <div className="glass flex flex-col gap-4 rounded-3xl p-5 sm:flex-row sm:items-center">
-            <PauseCircle className="size-8 shrink-0 text-primary" />
+            <PauseCircle className="size-8 shrink-0 text-primary-ink" />
             <div className="flex-1">
               <p className="font-semibold">
                 {plan.autoPaused ? 'We paused your plan after a few quiet days' : plan.pausedUntil ? `On a break until ${formatDay(plan.pausedUntil)}` : 'Your plan is paused'}
@@ -152,7 +151,7 @@ export function PlanBoard({ plan }: { plan: PlanView }) {
 
           <Reveal delay={0.12}>
             <section className="glass rounded-3xl p-5">
-              <h2 className="mb-3 flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase"><Clock className="size-4 text-primary" /> Your week</h2>
+              <h2 className="mb-3 flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase"><Clock className="size-4 text-primary-ink" /> Your week</h2>
               <WeekStrip availability={plan.availability} />
               <p className="mt-3 text-xs text-muted-foreground">Minutes you study each day. To change them, drop this plan and build a new one; your progress on questions is kept.</p>
             </section>
@@ -170,7 +169,7 @@ export function PlanBoard({ plan }: { plan: PlanView }) {
               return (
                 <details key={s.index} open={isCurrent} className={cn('glass group rounded-3xl', isCurrent && 'border-primary/40')}>
                   <summary className="flex cursor-pointer list-none items-center gap-4 p-4 sm:p-5 [&::-webkit-details-marker]:hidden">
-                    <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl border font-heading text-sm font-semibold', pct === 100 ? 'border-success bg-success text-success-foreground' : 'border-primary/20 bg-primary/10 text-primary')}>
+                    <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl border font-heading text-sm font-semibold', pct === 100 ? 'border-success bg-success text-success-foreground' : 'border-primary/20 bg-primary/10 text-primary-ink')}>
                       {pct === 100 ? <Check className="size-4" /> : s.index}
                     </span>
                     <span className="min-w-0 flex-1">
@@ -185,7 +184,7 @@ export function PlanBoard({ plan }: { plan: PlanView }) {
                   <ol className="space-y-4 border-t border-hairline p-4 sm:p-5">
                     {s.days.map((d) => (
                       <li key={d.day}>
-                        <h3 className={cn('mb-2 text-sm font-semibold', d.day === plan.today && 'text-primary')}>{relativeDay(d.day, plan.today)}</h3>
+                        <h3 className={cn('mb-2 text-sm font-semibold', d.day === plan.today && 'text-primary-ink')}>{relativeDay(d.day, plan.today)}</h3>
                         <TaskList tasks={d.tasks} due={plan.due} compact readOnly={!active || d.day > plan.today} />
                       </li>
                     ))}
@@ -203,7 +202,7 @@ export function PlanBoard({ plan }: { plan: PlanView }) {
 function Stat({ icon: Icon, label, children }: { icon: typeof Zap; label: string; children: React.ReactNode }) {
   return (
     <div className="glass rounded-3xl p-5">
-      <p className="mb-2 flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase"><Icon className="size-4 text-primary" /> {label}</p>
+      <p className="mb-2 flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase"><Icon className="size-4 text-primary-ink" /> {label}</p>
       {children}
     </div>
   );
@@ -219,7 +218,7 @@ function TaskList({ tasks, due, compact, readOnly, showDay, today }: {
         const done = t.status === 'done';
         return (
           <li key={t.id} className="flex items-center gap-3">
-            <span className={cn('grid shrink-0 place-items-center rounded-xl border', compact ? 'size-7' : 'size-9', done ? 'border-success bg-success text-success-foreground' : 'border-hairline bg-wash text-primary')}>
+            <span className={cn('grid shrink-0 place-items-center rounded-xl border', compact ? 'size-7' : 'size-9', done ? 'border-success bg-success text-success-foreground' : 'border-hairline bg-wash text-primary-ink')}>
               {done ? <Check className="size-3.5" /> : <Icon className={compact ? 'size-3.5' : 'size-4'} />}
             </span>
             <span className="min-w-0 flex-1">
@@ -249,7 +248,7 @@ function WeekStrip({ availability }: { availability: number[] }) {
         const m = availability[w.dow] ?? 0;
         return (
           <div key={w.dow} className="flex flex-1 flex-col items-center gap-1">
-            <span className="text-[0.65rem] text-muted-foreground tabular-nums">{m || '–'}</span>
+            <span className="text-xs text-muted-foreground tabular-nums">{m || '–'}</span>
             <span className="flex h-16 w-full items-end overflow-hidden rounded-lg bg-hairline">
               <span className={cn('w-full rounded-lg', m ? 'bg-gradient-brand' : '')} style={{ height: `${(m / max) * 100}%` }} />
             </span>

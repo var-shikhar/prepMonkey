@@ -91,7 +91,7 @@ export function RecoveryButton({ planId, targetDate, size = 'sm', variant = 'out
                       choice === o.option && 'border-primary bg-primary/[0.06] shadow-[0_0_0_1px_var(--primary)]',
                     )}
                   >
-                    <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-primary/20 bg-primary/10 text-primary"><Icon className="size-4" /></span>
+                    <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-primary/20 bg-primary/10 text-primary-ink"><Icon className="size-4" /></span>
                     <span className="min-w-0">
                       <span className="block font-semibold">{title}</span>
                       <span className="block text-sm text-muted-foreground">{describe(o, targetDate)}</span>

@@ -25,12 +25,12 @@ export function RolePicker({ counts, value, onChange }: {
       >
         <ToggleGroupItem value={ANY} className="h-auto flex-col rounded-lg px-2 py-1.5 text-xs">
           <span className="font-semibold">Any</span>
-          <span className="text-[0.65rem] opacity-70">all levels</span>
+          <span className="text-xs opacity-70">all levels</span>
         </ToggleGroupItem>
         {ROLE_LEVELS.map((r) => (
           <ToggleGroupItem key={r.level} value={String(r.level)} className="h-auto flex-col rounded-lg px-2 py-1.5 text-xs">
             <span className="font-semibold">{r.code}</span>
-            <span className="text-[0.65rem] opacity-70">{r.label}</span>
+            <span className="text-xs opacity-70">{r.label}</span>
           </ToggleGroupItem>
         ))}
       </ToggleGroup>

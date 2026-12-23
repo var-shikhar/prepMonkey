@@ -21,7 +21,7 @@ export interface MyContributionRow {
 }
 
 export const STATUS_TONE: Record<ContributionStatus, string> = {
-  pending: 'bg-primary/10 text-primary',
+  pending: 'bg-primary/10 text-primary-ink',
   approved: 'bg-success/15 text-success',
   rejected: 'bg-wash text-muted-foreground',
 };
@@ -31,7 +31,7 @@ export function MyContributions({ rows, exams, onNew }: { rows: MyContributionRo
   if (!rows.length) {
     return (
       <div className="rounded-3xl border border-dashed p-10 text-center">
-        <HeartHandshake className="mx-auto size-8 text-primary" />
+        <HeartHandshake className="mx-auto size-8 text-primary-ink" />
         <p className="mt-3 font-medium">Nothing shared yet</p>
         <p className="text-sm text-muted-foreground">Resources, questions and interview write-ups you send show up here with their review status.</p>
         {onNew && <Button variant="outline" size="sm" className="mt-4" onClick={onNew}>Share a resource</Button>}
@@ -55,7 +55,7 @@ export function MyContributions({ rows, exams, onNew }: { rows: MyContributionRo
           {r.url && r.status !== 'approved' && <p className="text-xs break-all text-muted-foreground">{r.url}</p>}
           {r.reviewNote && (
             <div className="rounded-2xl border-l-2 border-primary/60 bg-wash px-4 py-3 text-sm">
-              <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-primary"><CheckCircle2 className="size-3.5" /> Note from the reviewer{r.reviewedAt && <span className="font-normal text-muted-foreground"> · {fmtDateUTC(r.reviewedAt)}</span>}</p>
+              <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-primary-ink"><CheckCircle2 className="size-3.5" /> Note from the reviewer{r.reviewedAt && <span className="font-normal text-muted-foreground"> · {fmtDateUTC(r.reviewedAt)}</span>}</p>
               <p className="whitespace-pre-line break-words">{r.reviewNote}</p>
             </div>
           )}

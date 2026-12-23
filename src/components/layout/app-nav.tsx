@@ -33,7 +33,7 @@ export function AppNav({ interviews = false }: { interviews?: boolean }) {
             <span className="inline-flex items-center gap-1.5">
               {item.label}
               {item.badge && (
-                <span className="rounded-full bg-gradient-brand px-1.5 py-px text-[0.6rem] font-semibold tracking-wide text-white">{item.badge}</span>
+                <span className="rounded-full bg-gradient-brand px-1.5 py-px text-xs font-semibold tracking-wide text-on-brand">{item.badge}</span>
               )}
             </span>
           </Link>
@@ -64,7 +64,7 @@ export function MobileTabBar({ interviews = false }: { interviews?: boolean }) {
                 aria-current={active ? 'page' : undefined}
                 className={cn(
                   'relative flex flex-col items-center gap-1 rounded-[1.2rem] py-2 font-medium transition-colors', items.length > 5 ? 'text-[0.62rem]' : 'text-[0.68rem]',
-                  active ? 'text-primary' : 'text-muted-foreground',
+                  active ? 'text-primary-ink' : 'text-muted-foreground',
                 )}
               >
                 {active && (

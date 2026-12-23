@@ -37,7 +37,7 @@ export function QuestionResources({ questionId, reference }: { questionId: strin
         <p className="text-xs break-words text-muted-foreground">
           Reference:{' '}
           {refUrl ? (
-            <a href={refUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
+            <a href={refUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium text-primary-ink hover:underline">
               {safeHttpUrl(ref) ? refUrl.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') : ref} <ExternalLink className="size-3" />
             </a>
           ) : ref}
@@ -54,7 +54,7 @@ export function QuestionResources({ questionId, reference }: { questionId: strin
       {data && (
         <Link
           href={`/contribute?kind=resource&question=${encodeURIComponent(questionId)}`}
-          className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+          className="inline-flex items-center gap-1 text-xs font-medium text-primary-ink hover:underline"
         >
           <Plus className="size-3" /> Know a better resource? Share it
         </Link>

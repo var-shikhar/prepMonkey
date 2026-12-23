@@ -38,7 +38,7 @@ export default async function ExamsIndexPage() {
       <Reveal className="space-y-4">
         <Breadcrumbs items={[{ name: HOME_CRUMB.name, href: HOME_CRUMB.path }, { name: NAME }]} />
         <h1 className="max-w-4xl text-[2.1rem] leading-[1.05] font-semibold tracking-[-0.04em] text-balance sm:text-5xl">Free mock tests and practice exams</h1>
-        <p className="max-w-3xl text-lg text-muted-foreground">
+        <p className="max-w-2xl text-lg text-pretty text-muted-foreground">
           Every test is timed like the real thing and explains every option. Start with free sample questions, no sign-up needed.
         </p>
       </Reveal>

@@ -2,10 +2,10 @@ import Link from 'next/link';
 import { Logo } from '@/components/brand/logo';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
-import { MARKETING_NAV } from '@/lib/nav';
 import { getOrCreateProfile, getStreak } from '@/server/profile';
 import { getUser } from '@/server/session';
 import { AppNav } from './app-nav';
+import { MarketingMenu, MarketingNav } from './marketing-nav';
 import { StreakChip } from './streak-chip';
 import { UserMenu } from './user-menu';
 
@@ -23,15 +23,9 @@ export async function SiteHeader() {
             <AppNav interviews={Boolean(profile?.interviewAccess || user.role === 'admin')} />
           </div>
         ) : (
-          <nav aria-label="Main" className="hidden flex-1 items-center justify-center gap-1 md:flex">
-            {MARKETING_NAV.map((item) => (
-              <Link key={item.href} href={item.href} className="rounded-full px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
-                {item.label}
-              </Link>
-            ))}
-          </nav>
+          <MarketingNav />
         )}
-        <div className="ml-auto flex items-center gap-1.5 md:ml-0">
+        <div className="ml-auto flex items-center gap-1.5 lg:ml-0">
           {user && streak && profile ? (
             <>
               <StreakChip days={streak.current} activeToday={streak.activeToday} todayItems={streak.today.items} goal={profile.dailyGoal} pending={streak.pending} freezes={streak.freezes} />
@@ -41,12 +35,13 @@ export async function SiteHeader() {
           ) : (
             // Visitors follow their device's theme; the toggle is for signed-in people.
             <>
-              <Button asChild variant="ghost" className="hidden sm:inline-flex">
+              <Button asChild variant="ghost" className="hidden h-10 px-3.5 sm:inline-flex">
                 <Link href="/sign-in">Sign in</Link>
               </Button>
-              <Button asChild variant="premium">
+              <Button asChild variant="premium" className="h-10 px-4">
                 <Link href="/sign-up">Start free</Link>
               </Button>
+              <MarketingMenu />
             </>
           )}
         </div>

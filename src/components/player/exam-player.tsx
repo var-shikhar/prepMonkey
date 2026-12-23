@@ -276,7 +276,7 @@ export function ExamPlayer({ initial }: { initial: PlayerState }) {
                       animate={{ scale: 1, opacity: 1 }}
                       exit={{ opacity: 0 }}
                       transition={{ type: 'spring', stiffness: 500, damping: 18 }}
-                      className="rounded-full bg-gradient-brand px-2.5 py-0.5 text-xs font-semibold text-white shadow-sm"
+                      className="rounded-full bg-gradient-brand px-2.5 py-0.5 text-xs font-semibold text-on-brand shadow-sm"
                       aria-live="polite"
                     >
                       🔥 {combo} in a row
@@ -292,7 +292,7 @@ export function ExamPlayer({ initial }: { initial: PlayerState }) {
                     size="sm"
                     onClick={() => bookmark.mutate({ questionId: item.id, on: !saved })}
                     aria-pressed={saved}
-                    className={cn(saved && 'text-primary')}
+                    className={cn(saved && 'text-primary-ink')}
                   >
                     <Bookmark className={cn(saved && 'fill-primary')} /> <span className="hidden sm:inline">{saved ? 'Saved' : 'Save'}</span>
                   </Button>
@@ -302,7 +302,7 @@ export function ExamPlayer({ initial }: { initial: PlayerState }) {
               {caseStudy && (
                 <div className="glass rounded-2xl">
                   <button type="button" onClick={() => ui.setCaseOpen(!ui.caseOpen)} className="flex w-full items-center gap-2 px-4 py-3 text-left text-sm font-semibold">
-                    <BookOpen className="size-4 text-primary" /> Case study: {caseStudy.title}
+                    <BookOpen className="size-4 text-primary-ink" /> Case study: {caseStudy.title}
                     <ChevronDown className={cn('ml-auto size-4 transition-transform', ui.caseOpen && 'rotate-180')} />
                   </button>
                   {ui.caseOpen && <RichText text={caseStudy.scenario} className="border-t border-hairline px-4 py-3 text-sm text-muted-foreground" />}

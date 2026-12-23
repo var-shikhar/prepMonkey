@@ -12,7 +12,7 @@ export default async function SettingsPage() {
   const profile = await getOrCreateProfile(user.id);
   return (
     <div className="mx-auto max-w-2xl space-y-8 px-4 pt-6 pb-12 sm:space-y-10 sm:px-6 sm:pt-10">
-      <PageHeader eyebrow="Account" title="Your" accent="settings." />
+      <PageHeader title="Your" accent="settings." />
       <SettingsForm
         initial={{
           name: user.name,

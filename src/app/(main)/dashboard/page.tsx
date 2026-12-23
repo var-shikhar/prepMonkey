@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ExamMark } from '@/components/exams/exam-mark';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ArrowRight, CalendarClock, ChevronRight, Compass, Flame, Play, Plus, Snowflake, Star, Target, Trophy, Zap } from 'lucide-react';
@@ -89,7 +90,7 @@ export default async function DashboardPage() {
               <span className="block font-semibold">You&apos;re practising as a guest</span>
               <span className="block text-xs text-muted-foreground">Create a free account to keep your progress</span>
             </span>
-            <ArrowRight className="size-4 shrink-0 text-primary transition group-hover:translate-x-0.5" />
+            <ArrowRight className="size-4 shrink-0 text-primary-ink transition group-hover:translate-x-0.5" />
           </Link>
         )}
       </Reveal>
@@ -111,10 +112,10 @@ export default async function DashboardPage() {
 
           <Reveal delay={0.1} className="order-4">
             <section className="space-y-3">
-              <SectionTitle title="Your exams" action={<Link href="/explore" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary"><Plus className="size-4" /> Add an exam</Link>} />
+              <SectionTitle title="Your exams" action={<Link href="/explore" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary-ink"><Plus className="size-4" /> Add an exam</Link>} />
               {myExams.length === 0 ? (
                 <Link href="/explore" className="glass flex items-center gap-4 rounded-3xl border-dashed p-6 transition hover:border-primary/40">
-                  <span className="grid size-11 place-items-center rounded-2xl bg-primary/12 text-primary"><Compass className="size-5" /></span>
+                  <span className="grid size-11 place-items-center rounded-2xl bg-primary/12 text-primary-ink"><Compass className="size-5" /></span>
                   <span><span className="block font-semibold">Pick your first exam</span><span className="text-sm text-muted-foreground">Browse certifications and quizzes, then take a free diagnostic.</span></span>
                 </Link>
               ) : (
@@ -128,7 +129,7 @@ export default async function DashboardPage() {
           {recent.length > 0 && (
             <Reveal delay={0.15} className="order-5">
               <section className="space-y-3">
-                <SectionTitle title="Recent results" action={<Link href="/progress" className="inline-flex items-center gap-1 text-sm font-medium text-primary">See all <ArrowRight className="size-3.5" /></Link>} />
+                <SectionTitle title="Recent results" action={<Link href="/progress" className="inline-flex items-center gap-1 text-sm font-medium text-primary-ink">See all <ArrowRight className="size-3.5" /></Link>} />
                 <ul className="glass divide-y divide-hairline overflow-hidden rounded-3xl">
                   {recent.map((a) => {
                     const pct = a.itemCount ? Math.round(((a.correctCount ?? 0) / a.itemCount) * 100) : 0;
@@ -169,7 +170,7 @@ export default async function DashboardPage() {
                 <MascotMood mood={streak.today.items >= profile.dailyGoal ? 'celebrate' : streak.today.items > 0 ? 'happy' : 'sleepy'} className="size-12 shrink-0" />
               </div>
               <div className="mt-4 grid grid-cols-3 gap-2">
-                <Stat icon={<Flame className={cn('size-4', streak.activeToday ? 'fill-banana/70 text-primary' : 'text-muted-foreground')} />} value={streak.current} label="day streak" />
+                <Stat icon={<Flame className={cn('size-4', streak.activeToday ? 'fill-banana/70 text-primary-ink' : 'text-muted-foreground')} />} value={streak.current} label="day streak" />
                 <Stat icon={<Snowflake className={cn('size-4', streak.freezes ? 'text-sky-500' : 'text-muted-foreground')} />} value={streak.freezes} label={`freeze${streak.freezes === 1 ? '' : 's'} (max ${MAX_FREEZES})`} />
                 <Stat icon={<Star className="size-4 text-muted-foreground" />} value={profile.xp} label="XP earned" />
               </div>
@@ -185,7 +186,7 @@ export default async function DashboardPage() {
           {primary && ranks?.all && (
             <Reveal delay={0.13} className="order-3">
               <Link href={`/leaderboard?exam=${primary.id}`} className="glass group flex items-center gap-4 rounded-3xl p-5 transition hover:border-primary/40">
-                <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary/12 text-primary"><Trophy className="size-5" /></span>
+                <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary/12 text-primary-ink"><Trophy className="size-5" /></span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">{primary.code} leaderboard</span>
                   <span className="block font-heading font-semibold">
@@ -294,7 +295,7 @@ function UpNext({ active, exams, primary, plan }: {
         }}
       />
       <div className="relative">
-        <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-primary uppercase">
+        <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-primary-ink uppercase">
           <MascotMark className="size-5" /> {eyebrow}
         </p>
         <h2 className="mt-4 text-2xl leading-tight font-semibold tracking-[-0.03em] text-balance sm:text-3xl">{title}</h2>
@@ -329,17 +330,12 @@ function MyExamCard({ exam }: { exam: DashboardExam }) {
   return (
     <Link href={`/exams/${exam.id}`} className="glass group flex h-full flex-col rounded-3xl p-4 transition duration-300 hover:-translate-y-0.5 hover:border-primary/40">
       <div className="flex items-start gap-3">
-        <span
-          className="grid size-11 shrink-0 place-items-center rounded-xl font-mono text-[0.62rem] font-bold text-white shadow-sm"
-          style={{ background: `linear-gradient(135deg, ${exam.accent ?? '#ea7a1f'}, oklch(0.42 0.09 45))` }}
-        >
-          {exam.code.split('-')[0].slice(0, 4)}
-        </span>
+        <ExamMark code={exam.code} accent={exam.accent} />
         <div className="min-w-0 flex-1">
           <div className="text-xs font-semibold text-muted-foreground">{exam.code}</div>
           <div className="line-clamp-2 leading-snug font-semibold">{exam.title}</div>
         </div>
-        <ChevronRight className="size-4 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-primary" />
+        <ChevronRight className="size-4 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-primary-ink" />
       </div>
       <div className="mt-4 flex items-center gap-3">
         <ReadinessRing value={r?.readiness ?? null} />
@@ -350,7 +346,7 @@ function MyExamCard({ exam }: { exam: DashboardExam }) {
       </div>
       {(exam.due > 0 || (days != null && days >= 0)) && (
         <div className="mt-4 flex flex-wrap gap-1.5 text-xs">
-          {exam.due > 0 && <span className="rounded-full border border-primary/25 bg-primary/10 px-2.5 py-1 font-medium text-primary">{exam.due} due for review</span>}
+          {exam.due > 0 && <span className="rounded-full border border-primary/25 bg-primary/10 px-2.5 py-1 font-medium text-primary-ink">{exam.due} due for review</span>}
           {days != null && days >= 0 && <span className="rounded-full border border-hairline bg-wash px-2.5 py-1">Exam in {days} day{days === 1 ? '' : 's'}</span>}
         </div>
       )}

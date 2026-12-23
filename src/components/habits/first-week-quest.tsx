@@ -12,7 +12,7 @@ export function FirstWeekQuest({ steps, done, total, examId }: { steps: QuestSte
     <section className="glass space-y-4 rounded-3xl p-5 sm:p-6" aria-labelledby="quest-title">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-primary uppercase"><Sprout className="size-4" /> First-week quest</p>
+          <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-primary-ink uppercase"><Sprout className="size-4" /> First-week quest</p>
           <h2 id="quest-title" className="mt-1 font-heading text-lg font-semibold tracking-[-0.02em]">{done} of {total} done. Finish all five for the 🌱 Week one badge.</h2>
         </div>
       </div>
@@ -24,7 +24,7 @@ export function FirstWeekQuest({ steps, done, total, examId }: { steps: QuestSte
           const link = !s.done ? href[s.id] : null;
           const body = (
             <>
-              <span className={cn('grid size-7 shrink-0 place-items-center rounded-full border text-xs font-semibold', s.done ? 'border-primary bg-primary text-primary-foreground' : s === next ? 'border-primary text-primary' : 'text-muted-foreground')}>
+              <span className={cn('grid size-7 shrink-0 place-items-center rounded-full border text-xs font-semibold', s.done ? 'border-primary bg-primary text-primary-foreground' : s === next ? 'border-primary text-primary-ink' : 'text-muted-foreground')}>
                 {s.done ? <Check className="size-4" /> : i + 1}
               </span>
               <span className="min-w-0 flex-1">

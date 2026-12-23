@@ -53,7 +53,7 @@ export function TeamsHome({ teams }: { teams: TeamRow[] }) {
         <h2 className="font-heading text-lg font-semibold tracking-[-0.02em]">Your teams</h2>
         {teams.length === 0 ? (
           <div className="rounded-3xl border border-dashed p-10 text-center">
-            <Users className="mx-auto size-9 text-primary" />
+            <Users className="mx-auto size-9 text-primary-ink" />
             <p className="mt-3 font-medium">No teams yet</p>
             <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">Practising with others keeps everyone accountable. Create one above or ask for an invite code.</p>
           </div>
@@ -62,7 +62,7 @@ export function TeamsHome({ teams }: { teams: TeamRow[] }) {
             {teams.map((t) => (
               <li key={t.id}>
                 <Link href={`/teams/${t.id}`} className="flex items-center gap-4 px-4 py-3 transition-colors hover:bg-wash">
-                  <span className="grid size-10 place-items-center rounded-xl bg-gradient-brand text-sm font-bold text-white">{t.name.slice(0, 2).toUpperCase()}</span>
+                  <span className="grid size-10 place-items-center rounded-xl bg-gradient-brand text-sm font-bold text-on-brand">{t.name.slice(0, 2).toUpperCase()}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{t.name}</span>
                     <span className="block text-xs text-muted-foreground capitalize">{t.role} · {t.members} member{t.members === 1 ? '' : 's'} · {t.assignments} assignment{t.assignments === 1 ? '' : 's'}</span>

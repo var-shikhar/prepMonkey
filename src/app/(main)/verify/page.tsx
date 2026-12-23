@@ -15,7 +15,7 @@ export default async function VerifyPage({ searchParams }: { searchParams: Promi
   if (code?.trim()) redirect(`/verify/${encodeURIComponent(code.trim().toUpperCase())}`);
   return (
     <div className="mx-auto max-w-lg px-4 py-16 text-center sm:px-6">
-      <ShieldCheck className="mx-auto size-12 text-primary" />
+      <ShieldCheck className="mx-auto size-12 text-primary-ink" />
       <h1 className="mt-4 text-3xl font-semibold tracking-[-0.03em]">Verify a certificate</h1>
       <p className="mt-2 text-muted-foreground">Enter the code printed at the bottom right of a PrepMonkey readiness certificate.</p>
       <form action="/verify" className="mt-8 flex gap-2">

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { ExamMark } from '@/components/exams/exam-mark';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'motion/react';
 import { useMutation } from '@tanstack/react-query';
@@ -102,7 +103,7 @@ export function OnboardingFlow({ exams, name }: { exams: ExamCard[]; name: strin
                 <div className="grid gap-3">
                   {FOCUS.map((f) => (
                     <Choice key={f.key} selected={focus === f.key} onClick={() => setFocus(f.key)}>
-                      <span className="grid size-11 shrink-0 place-items-center rounded-2xl border border-primary/20 bg-primary/10 text-primary"><f.icon className="size-5" /></span>
+                      <span className="grid size-11 shrink-0 place-items-center rounded-2xl border border-primary/20 bg-primary/10 text-primary-ink"><f.icon className="size-5" /></span>
                       <span><span className="block font-semibold">{f.title}</span><span className="text-sm text-muted-foreground">{f.body}</span></span>
                     </Choice>
                   ))}
@@ -116,7 +117,7 @@ export function OnboardingFlow({ exams, name }: { exams: ExamCard[]; name: strin
                 <div className="grid gap-3">
                   {exams.map((e) => (
                     <Choice key={e.id} selected={examId === e.id} onClick={() => setExamId(e.id)}>
-                      <span className="grid size-11 shrink-0 place-items-center rounded-xl font-mono text-[0.62rem] font-bold text-white shadow-sm" style={{ background: `linear-gradient(135deg, ${e.meta.accent ?? '#ea7a1f'}, oklch(0.42 0.09 45))` }}>{e.code.split('-')[0].slice(0, 4)}</span>
+                      <ExamMark code={e.code} accent={e.meta.accent} />
                       <span className="min-w-0"><span className="block font-semibold">{e.title}</span><span className="text-sm text-muted-foreground">{e.code} · {e.itemCount} questions · {e.timeLimitMinutes} min</span></span>
                     </Choice>
                   ))}

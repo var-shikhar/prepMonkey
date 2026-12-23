@@ -61,7 +61,7 @@ export default async function StudyNotePage({ params }: { params: Promise<{ exam
 
       <Reveal className="space-y-4">
         <Breadcrumbs items={[{ name: examLabel(ex), href: `/exams/${ex.id}` }, ...(domain ? [{ name: domain.name }] : [])]} />
-        <div className="flex items-center gap-2 text-sm font-medium text-primary"><BookOpen className="size-4" /> Study notes · {skill.weight}% of the exam</div>
+        <div className="flex items-center gap-2 text-sm font-medium text-primary-ink"><BookOpen className="size-4" /> Study notes · {skill.weight}% of the exam</div>
         <h1 className="text-[2rem] leading-[1.08] font-semibold tracking-[-0.035em] text-balance sm:text-5xl">{skill.name}</h1>
         <p className="text-lg text-muted-foreground">{note.summary}</p>
         {note.source === 'ai' && <p className="text-xs text-muted-foreground">AI-generated notes, not yet reviewed by our editors. Check anything important against the official docs.</p>}
@@ -72,11 +72,11 @@ export default async function StudyNotePage({ params }: { params: Promise<{ exam
 
       <Reveal delay={0.05}>
         <section className="space-y-3">
-          <h2 className="flex items-center gap-2 font-heading text-xl font-semibold tracking-[-0.02em]"><Lightbulb className="size-5 text-primary" /> Key points</h2>
+          <h2 className="flex items-center gap-2 font-heading text-xl font-semibold tracking-[-0.02em]"><Lightbulb className="size-5 text-primary-ink" /> Key points</h2>
           <ol className="space-y-3">
             {note.points.map((p, i) => (
               <li key={i} className="glass flex gap-4 rounded-3xl p-4 sm:p-5">
-                <span className="grid size-8 shrink-0 place-items-center rounded-xl border border-primary/20 bg-primary/10 font-heading text-sm font-semibold text-primary">{i + 1}</span>
+                <span className="grid size-8 shrink-0 place-items-center rounded-xl border border-primary/20 bg-primary/10 font-heading text-sm font-semibold text-primary-ink">{i + 1}</span>
                 <RichText text={p} className="text-[0.95rem]" />
               </li>
             ))}

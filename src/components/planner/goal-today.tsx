@@ -35,7 +35,7 @@ export function GoalHero({ plan }: { plan: PlanView }) {
       <Backdrop />
       <div className="relative">
         <div className="flex flex-wrap items-center gap-2">
-          <p className="inline-flex min-w-0 items-center gap-2 text-xs font-semibold tracking-[0.14em] text-primary uppercase">
+          <p className="inline-flex min-w-0 items-center gap-2 text-xs font-semibold tracking-[0.14em] text-primary-ink uppercase">
             <Route className="size-4 shrink-0" /> <span className="truncate">{plan.name}</span>
           </p>
           {plan.status === 'active' && <span className={cn('rounded-full border px-2 py-0.5 text-[0.7rem] font-semibold', HEALTH[plan.health].tone)}>{HEALTH[plan.health].label}</span>}
@@ -95,7 +95,7 @@ export function GoalHero({ plan }: { plan: PlanView }) {
             })}
           </ul>
         )}
-        <Link href="/planner" className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-primary">Open full plan <ArrowRight className="size-3.5" /></Link>
+        <Link href="/planner" className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-primary-ink">Open full plan <ArrowRight className="size-3.5" /></Link>
       </div>
     </section>
   );

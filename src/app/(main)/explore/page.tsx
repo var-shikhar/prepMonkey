@@ -23,7 +23,6 @@ export default async function ExplorePage() {
     <div className="mx-auto max-w-6xl space-y-8 px-4 pt-6 pb-12 sm:space-y-10 sm:px-6 sm:pt-10">
       <JsonLd data={graph(examListLd(exams))} />
       <PageHeader
-        eyebrow="Catalogue"
         title="Find your next"
         accent="exam."
         description="Pick an exam to see its syllabus, take a free diagnostic, and practise with explanations for every option."

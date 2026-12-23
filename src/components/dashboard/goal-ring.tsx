@@ -28,7 +28,7 @@ export function GoalRing({ done, goal }: { done: number; goal: number }) {
       <div className="absolute inset-0 grid place-items-center text-center leading-none">
         <div>
           <div className="font-heading text-lg font-bold tabular-nums">{Math.min(done, 999)}</div>
-          <div className="text-[0.6rem] text-muted-foreground">of {goal}</div>
+          <div className="text-xs text-muted-foreground">of {goal}</div>
         </div>
       </div>
     </div>

@@ -13,7 +13,7 @@ export function Logo({ className, href = '/', compact = false }: { className?: s
       <LogoMark className="transition-transform duration-300 group-hover:-rotate-6" />
       {!compact && (
         <span>
-          Prep<span className="text-primary">Monkey</span>
+          Prep<span className="text-primary-ink">Monkey</span>
         </span>
       )}
     </Link>

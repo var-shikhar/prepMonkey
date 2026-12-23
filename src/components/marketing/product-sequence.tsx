@@ -31,8 +31,8 @@ const CAPTIONS = [
 ];
 
 const CALLOUTS = [
-  { at: 0.7, title: 'Blueprint-weighted', body: 'Questions drawn in the official proportions', className: 'top-[20%] -left-3 lg:-left-28 xl:-left-36' },
-  { at: 0.76, title: 'Live readiness', body: 'Recalculated after every answer', className: 'top-[21%] -right-3 lg:-right-28 xl:-right-44' },
+  { at: 0.7, title: 'Blueprint-weighted', body: 'Questions drawn in the official proportions', className: '-top-5 left-16 lg:left-20' },
+  { at: 0.76, title: 'Live readiness', body: 'Recalculated after every answer', className: '-top-5 right-6 lg:right-10' },
   { at: 0.82, title: 'Real scoring', body: 'Scaled 100–1000, pass mark 720', className: '-bottom-5 left-1/2 -translate-x-1/2' },
 ];
 
@@ -132,7 +132,7 @@ function Window({ r, ring, spark }: { r: ReturnType<typeof readouts>; ring: Moti
     <div className="glass overflow-hidden rounded-[1.4rem] text-left backdrop-blur-xl">
       <div className="flex items-center gap-3 border-b border-hairline px-4 py-3">
         <div className="flex gap-1.5">
-          {['bg-[#ff5f57]', 'bg-[#febc2e]', 'bg-[#28c840]'].map((c) => <span key={c} className={cn('size-2.5 rounded-full opacity-80', c)} />)}
+          {[0, 1, 2].map((i) => <span key={i} className="size-2.5 rounded-full bg-hairline-strong" />)}
         </div>
         <div className="mx-auto min-w-0 truncate rounded-md bg-wash px-3 py-1 font-mono text-[0.7rem] text-muted-foreground">prepmonkey.in/exams/ccdv-f/mock</div>
         <div className="hidden w-10 sm:block" />
@@ -220,7 +220,7 @@ function Window({ r, ring, spark }: { r: ReturnType<typeof readouts>; ring: Moti
               </div>
               <div>
                 <div className="text-xs text-muted-foreground">Readiness</div>
-                <div className="font-heading text-lg font-semibold whitespace-nowrap">{r.readiness >= 70 ? 'Likely pass' : 'Almost there'}</div>
+                <div className="font-heading text-base leading-tight font-semibold">{r.readiness >= 70 ? 'Likely pass' : 'Almost there'}</div>
               </div>
             </div>
           </div>
@@ -248,10 +248,7 @@ function Callout({ at, title, body, className, p }: { at: number; title: string;
   return (
     <motion.div style={{ opacity, y }} className={cn('pointer-events-none absolute z-10 hidden md:block', className)}>
       <div className="flex items-start gap-2.5 rounded-2xl border border-primary/30 bg-popover/85 px-3.5 py-2.5 shadow-[0_20px_50px_-24px_oklch(0.2_0.03_45/0.6)] backdrop-blur-xl">
-        <span className="relative mt-1 flex size-2">
-          <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
-          <span className="relative inline-flex size-2 rounded-full bg-primary" />
-        </span>
+        <span className="mt-1.5 inline-flex size-2 shrink-0 rounded-full bg-primary" />
         <span>
           <span className="block text-sm font-semibold">{title}</span>
           <span className="block text-xs text-muted-foreground">{body}</span>

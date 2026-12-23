@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, Briefcase, Compass, HeartHandshake, MessagesSquare, Users } from 'lucide-react';
+import { ArrowRight, Briefcase, HeartHandshake, Users } from 'lucide-react';
 import { Reveal } from '@/components/common/reveal';
 import { ResourceLinks } from '@/components/resources/resource-links';
 import { Button } from '@/components/ui/button';
@@ -24,10 +24,10 @@ export async function ExamCommunity({ examId, code, interview }: { examId: strin
           <section className="space-y-4" aria-labelledby="exam-resources">
             <div className="flex flex-wrap items-end justify-between gap-2">
               <div>
-                <h2 id="exam-resources" className="flex items-center gap-2 font-heading text-xl font-semibold tracking-[-0.02em] sm:text-2xl"><Compass className="size-5 text-primary" /> Resources</h2>
+                <h2 id="exam-resources" className="font-heading text-xl font-semibold tracking-[-0.02em] sm:text-2xl">Resources</h2>
                 <p className="text-sm text-muted-foreground">The best reading for each {code} topic: official docs, editors&apos; picks and links shared by learners.</p>
               </div>
-              <Link href={`${contribute}&kind=resource`} className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary hover:underline">Suggest a resource <ArrowRight className="size-3.5" /></Link>
+              <Link href={`${contribute}&kind=resource`} className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary-ink hover:underline">Suggest a resource <ArrowRight className="size-3.5" /></Link>
             </div>
             <div className="grid gap-3 md:grid-cols-2">
               {resources.general.length > 0 && (
@@ -41,7 +41,7 @@ export async function ExamCommunity({ examId, code, interview }: { examId: strin
             {/* The rest stay in the HTML (crawlers and find-in-page see them) but fold away on a long page. */}
             {resources.bySkill.length > VISIBLE_SKILLS && (
               <details className="group">
-                <summary className="cursor-pointer list-none text-sm font-medium text-primary marker:hidden [&::-webkit-details-marker]:hidden">
+                <summary className="cursor-pointer list-none text-sm font-medium text-primary-ink marker:hidden [&::-webkit-details-marker]:hidden">
                   <span className="group-open:hidden">Show resources for {resources.bySkill.length - VISIBLE_SKILLS} more topic{resources.bySkill.length - VISIBLE_SKILLS === 1 ? '' : 's'}</span>
                   <span className="hidden group-open:inline">Show fewer topics</span>
                 </summary>
@@ -59,10 +59,10 @@ export async function ExamCommunity({ examId, code, interview }: { examId: strin
           <section className="space-y-4" aria-labelledby="exam-experiences">
             <div className="flex flex-wrap items-end justify-between gap-2">
               <div>
-                <h2 id="exam-experiences" className="flex items-center gap-2 font-heading text-xl font-semibold tracking-[-0.02em] sm:text-2xl"><MessagesSquare className="size-5 text-primary" /> Interview experiences</h2>
+                <h2 id="exam-experiences" className="font-heading text-xl font-semibold tracking-[-0.02em] sm:text-2xl">Interview experiences</h2>
                 <p className="text-sm text-muted-foreground">Real {code} interviews, written up by learners and checked by our team.</p>
               </div>
-              <Link href={`${contribute}&kind=experience`} className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary hover:underline">Share yours <ArrowRight className="size-3.5" /></Link>
+              <Link href={`${contribute}&kind=experience`} className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary-ink hover:underline">Share yours <ArrowRight className="size-3.5" /></Link>
             </div>
             {experiences.length > 0 ? (
               <ul className="grid gap-3 md:grid-cols-2">{experiences.map((e) => <ExperienceCard key={e.id} e={e} />)}</ul>
@@ -75,7 +75,7 @@ export async function ExamCommunity({ examId, code, interview }: { examId: strin
 
       <Reveal>
         <section className="glass flex flex-col gap-4 rounded-3xl p-5 sm:flex-row sm:items-center sm:p-6">
-          <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary"><HeartHandshake className="size-5" /></span>
+          <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary-ink"><HeartHandshake className="size-5" /></span>
           <div className="min-w-0 flex-1">
             <h2 className="font-heading text-lg font-semibold">Help other {code} learners</h2>
             <p className="text-sm text-muted-foreground">Share a resource, write a question or describe an interview. Our team reviews every contribution and credits you by name.</p>
@@ -94,7 +94,7 @@ function SkillCard({ examId, s }: { examId: string; s: { skillId: string; skillN
     <div className="glass min-w-0 rounded-3xl p-4 sm:p-5">
       <h3 className="mb-2 flex items-center justify-between gap-2 text-sm font-semibold">
         <span className="min-w-0">{s.skillName}</span>
-        <Link href={`/exams/${examId}/study/${s.skillId}`} className="shrink-0 text-xs font-medium text-primary hover:underline">Study notes</Link>
+        <Link href={`/exams/${examId}/study/${s.skillId}`} className="-my-1 shrink-0 py-1 text-xs font-medium text-primary-ink hover:underline">Study notes</Link>
       </h3>
       <ResourceLinks items={s.items} dense />
     </div>
@@ -111,7 +111,7 @@ function ExperienceCard({ e }: { e: PublicExperience }) {
     <li className="glass flex min-w-0 flex-col gap-3 rounded-3xl p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="flex items-center gap-1.5 font-semibold break-words"><Briefcase className="size-4 shrink-0 text-primary" />{e.level} {e.role}</h3>
+          <h3 className="flex items-center gap-1.5 font-semibold break-words"><Briefcase className="size-4 shrink-0 text-primary-ink" />{e.level} {e.role}</h3>
           {e.company && <p className="text-sm text-muted-foreground">{e.company}</p>}
         </div>
         {e.outcome !== 'unknown' && <span className={cn('shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold', OUTCOME_TONE[e.outcome])}>{OUTCOMES[e.outcome]}</span>}
@@ -121,7 +121,7 @@ function ExperienceCard({ e }: { e: PublicExperience }) {
         <ol className="mt-1 list-decimal space-y-0.5 pl-5 text-sm">{e.rounds.map((r, i) => <li key={i} className="break-words">{r}</li>)}</ol>
       </div>
       <details className="group text-sm">
-        <summary className="cursor-pointer list-none font-medium text-primary marker:hidden [&::-webkit-details-marker]:hidden">
+        <summary className="cursor-pointer list-none font-medium text-primary-ink marker:hidden [&::-webkit-details-marker]:hidden">
           <span className="group-open:hidden">Show {e.questions.length} question{e.questions.length === 1 ? '' : 's'} asked{e.tips ? ' and tips' : ''}</span>
           <span className="hidden group-open:inline">Hide details</span>
         </summary>

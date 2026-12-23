@@ -32,7 +32,7 @@ export default async function CertificationsPage() {
   const n = (v: number) => v.toLocaleString('en-US');
 
   return (
-    <div className="mx-auto max-w-5xl space-y-12 px-4 pt-6 pb-12 sm:px-6 sm:pt-10">
+    <div className="mx-auto max-w-6xl space-y-12 px-4 pt-6 pb-12 sm:px-6 sm:pt-10">
       <JsonLd data={graph(
         collectionLd({ name: title, description, path: PATH, items: certs.map((c) => ({ name: examPageTitle(c), path: `/exams/${c.id}` })) }),
         breadcrumbLd([HOME_CRUMB, { name: 'Certifications', path: PATH }]),
@@ -41,7 +41,7 @@ export default async function CertificationsPage() {
       <Reveal className="space-y-4">
         <Breadcrumbs items={[{ name: HOME_CRUMB.name, href: HOME_CRUMB.path }, { name: 'Certifications' }]} />
         <h1 className="text-[2.1rem] leading-[1.05] font-semibold tracking-[-0.04em] text-balance sm:text-5xl">{heading}</h1>
-        <p className="max-w-3xl text-lg text-muted-foreground">
+        <p className="max-w-2xl text-lg text-pretty text-muted-foreground">
           Timed mocks in the same format as each official exam: the same number of questions, the same time limit, the same scaled score and pass mark,
           and questions drawn across the domains in proportion to their blueprint weight. Every option comes with an explanation.
         </p>
@@ -66,7 +66,7 @@ export default async function CertificationsPage() {
                   {certs.map((c) => (
                     <tr key={c.id}>
                       <th scope="row" className="px-4 py-3 font-medium">
-                        <Link href={`/exams/${c.id}`} className="hover:text-primary">
+                        <Link href={`/exams/${c.id}`} className="hover:text-primary-ink">
                           <span className="font-semibold">{c.code}</span> <span className="text-muted-foreground">{c.title}</span>
                         </Link>
                       </th>
@@ -88,12 +88,12 @@ export default async function CertificationsPage() {
           <section aria-labelledby={`cert-${c.id}`} className="glass space-y-5 rounded-3xl p-5 sm:p-7">
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                <span className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 font-semibold text-primary">{c.code}</span>
+                <span className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 font-semibold text-primary-ink">{c.code}</span>
                 {c.vendor && <span className="rounded-full border border-hairline bg-wash px-2.5 py-1 font-medium">{c.vendor}</span>}
                 {c.config.blueprintVersion && <span className="rounded-full border border-hairline bg-wash px-2.5 py-1 text-muted-foreground">{c.config.blueprintVersion}</span>}
               </div>
               <h2 id={`cert-${c.id}`} className="font-heading text-2xl font-semibold tracking-[-0.02em]">{c.title} ({c.code})</h2>
-              {c.meta.description && <p className="text-muted-foreground">{c.meta.description}</p>}
+              {c.meta.description && <p className="max-w-[70ch] text-pretty text-muted-foreground">{c.meta.description}</p>}
             </div>
 
             <div>
@@ -109,10 +109,14 @@ export default async function CertificationsPage() {
 
             {c.notes.length > 0 && (
               <div>
-                <h3 className="mb-2 flex items-center gap-1.5 text-sm font-semibold"><BookOpen className="size-4 text-primary" /> Study notes</h3>
-                <ul className="flex flex-wrap gap-2 text-sm">
+                <h3 className="mb-2 text-sm font-semibold">Study notes</h3>
+                <ul className="grid gap-x-6 text-sm sm:grid-cols-2">
                   {c.notes.map((s) => (
-                    <li key={s.id}><Link href={`/exams/${c.id}/study/${s.id}`} className="inline-block rounded-full border border-hairline bg-wash px-3 py-1 hover:text-primary">{s.name}</Link></li>
+                    <li key={s.id} className="border-b border-hairline">
+                      <Link href={`/exams/${c.id}/study/${s.id}`} className="flex min-h-9 items-center gap-2 py-1.5 text-muted-foreground transition-colors hover:text-foreground">
+                        <BookOpen aria-hidden className="size-3.5 shrink-0 text-primary-ink" />{s.name}
+                      </Link>
+                    </li>
                   ))}
                 </ul>
               </div>
@@ -124,7 +128,7 @@ export default async function CertificationsPage() {
                 <Button asChild variant="ghost" size="lg" className="glass"><Link href={`/exams/${c.id}/sample-questions`}><FileQuestion data-icon="inline-start" />{c.samples} free sample questions</Link></Button>
               )}
               {c.config.officialUrl && (
-                <a href={c.config.officialUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+                <a href={c.config.officialUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary-ink hover:underline">
                   Official exam page <ExternalLink className="size-3.5" />
                 </a>
               )}
@@ -133,7 +137,7 @@ export default async function CertificationsPage() {
         </Reveal>
       ))}
 
-      <p className="rounded-2xl border bg-wash p-4 text-sm text-muted-foreground">
+      <p className="max-w-3xl rounded-2xl border bg-wash p-4 text-sm text-pretty text-muted-foreground">
         PrepMonkey is an independent practice platform, not affiliated with any exam vendor. Our mocks follow each published exam guide; they are not the real exam questions,
         and a PrepMonkey readiness certificate is not an official credential. Check the official exam page for registration, price and policies.
       </p>

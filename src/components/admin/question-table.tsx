@@ -488,7 +488,7 @@ const QuestionRow = memo(function QuestionRow({ row, index, examId, selected, on
           <span className="block truncate font-mono text-[0.7rem] text-muted-foreground">
             {row.id}{row.version > 1 ? ` · v${row.version}` : ''}{row.pool === 'imported' ? ' · imported' : ''}
           </span>
-          <span className="line-clamp-2 group-hover:text-primary">{row.preview}</span>
+          <span className="line-clamp-2 group-hover:text-primary-ink">{row.preview}</span>
         </Link>
         <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-muted-foreground md:hidden">
           <StatusPill status={row.status} />
@@ -528,7 +528,7 @@ function Level({ difficulty }: { difficulty: number }) {
 function Signals({ row, hints = false }: { row: QuestionListRow; hints?: boolean }) {
   return (
     <>
-      {row.openReports > 0 && <Badge variant="outline" className="border-primary/40 text-primary">{row.openReports} report{row.openReports === 1 ? '' : 's'}</Badge>}
+      {row.openReports > 0 && <Badge variant="outline" className="border-primary/40 text-primary-ink">{row.openReports} report{row.openReports === 1 ? '' : 's'}</Badge>}
       {row.stats?.flags.map((f) => {
         const pill = (
           <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.7rem] font-medium', FLAG_INFO[f].tone === 'bad' ? 'bg-destructive/10 text-destructive' : 'bg-banana/25 text-cocoa dark:text-banana')}>

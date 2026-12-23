@@ -141,7 +141,7 @@ export function ResetPasswordForm({ next }: { next?: string }) {
 
       <p className="mt-5 text-center text-sm text-muted-foreground">
         Remembered it?{' '}
-        <Link href={signInHref} className="font-medium text-primary hover:underline">Sign in</Link>
+        <Link href={signInHref} className="font-medium text-primary-ink hover:underline">Sign in</Link>
       </p>
     </div>
   );

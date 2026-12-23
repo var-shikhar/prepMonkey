@@ -38,7 +38,7 @@ export function StarRating({ value, onChange, size = 'md' }: { value: number; on
             }}
             className="rounded-md p-0.5 transition-transform outline-none hover:scale-110 focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <Star className={cn(size === 'lg' ? 'size-8' : 'size-6', 'transition-colors', n <= shown ? 'fill-primary text-primary' : 'text-muted-foreground/40')} />
+            <Star className={cn(size === 'lg' ? 'size-8' : 'size-6', 'transition-colors', n <= shown ? 'fill-primary text-primary-ink' : 'text-muted-foreground/40')} />
           </button>
         ))}
       </div>

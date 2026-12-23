@@ -37,7 +37,7 @@ export function UserMenu({ user }: { user: MenuUser }) {
       <DropdownMenuTrigger className="rounded-full outline-none ring-offset-2 ring-offset-background focus-visible:ring-2 focus-visible:ring-ring" aria-label="Account menu">
         <Avatar className="size-8 ring-2 ring-border transition hover:ring-primary/40">
           {user.image && <AvatarImage src={user.image} alt="" />}
-          <AvatarFallback className="bg-gradient-brand text-xs font-semibold text-white">{user.isAnonymous ? 'G' : initials(user.name)}</AvatarFallback>
+          <AvatarFallback className="bg-gradient-brand text-xs font-semibold text-on-brand">{user.isAnonymous ? 'G' : initials(user.name)}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60">
@@ -49,7 +49,7 @@ export function UserMenu({ user }: { user: MenuUser }) {
           <>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
-              <Link href="/sign-up" className="text-primary">
+              <Link href="/sign-up" className="text-primary-ink">
                 <Sparkles /> Create a free account
               </Link>
             </DropdownMenuItem>

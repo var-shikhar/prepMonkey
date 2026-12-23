@@ -206,7 +206,7 @@ function OrderList({ item, response, onChange, revealed, readOnly }: {
         ))}
       </Reorder.Group>
       {!readOnly && response.length === 0 && (
-        <button type="button" onClick={() => onChange(order)} className="text-sm font-medium text-primary hover:underline">
+        <button type="button" onClick={() => onChange(order)} className="text-sm font-medium text-primary-ink hover:underline">
           This order is my answer
         </button>
       )}

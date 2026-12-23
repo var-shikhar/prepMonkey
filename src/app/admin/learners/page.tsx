@@ -81,7 +81,7 @@ async function OverviewTab() {
           <p className="mb-4 text-xs text-muted-foreground">Share of all registered learners who reached each step.</p>
           <Funnel steps={o.funnel} />
           <p className="mt-5 text-xs text-muted-foreground">
-            Who dropped off where? See <Link href="/admin/learners?tab=retention" className="text-primary underline-offset-2 hover:underline">Retention</Link>.
+            Who dropped off where? See <Link href="/admin/learners?tab=retention" className="text-primary-ink underline-offset-2 hover:underline">Retention</Link>.
           </p>
         </section>
       </div>

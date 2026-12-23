@@ -103,7 +103,7 @@ export function SessionComplete({ stats }: { stats: SessionStats }) {
           <Tile icon={<Target className="size-4" />} label="Accuracy" tone="bg-success/15 text-success" delay={0.2}>
             <CountUp to={stats.percent} suffix="%" delay={0.35} />
           </Tile>
-          <Tile icon={<Flame className="size-4" />} label="Day streak" tone="bg-primary/12 text-primary" delay={0.3}>
+          <Tile icon={<Flame className="size-4" />} label="Day streak" tone="bg-primary/12 text-primary-ink" delay={0.3}>
             <CountUp to={stats.streak} delay={0.45} />
           </Tile>
         </dl>

@@ -30,14 +30,14 @@ export default async function ChallengePage({ params }: { params: Promise<{ code
       <section className="relative overflow-hidden glass rounded-3xl p-6 text-center sm:p-10">
         <div aria-hidden className="bg-grid mask-fade-b pointer-events-none absolute inset-0" />
         <div className="relative space-y-4">
-          <Swords className="mx-auto size-10 text-primary" />
-          <p className="text-sm font-semibold tracking-wide text-primary uppercase">You&apos;ve been challenged</p>
+          <Swords className="mx-auto size-10 text-primary-ink" />
+          <p className="text-sm font-semibold tracking-wide text-primary-ink uppercase">You&apos;ve been challenged</p>
           <h1 className="text-[2rem] leading-[1.08] font-semibold tracking-[-0.035em] sm:text-5xl">{c.title}</h1>
           <p className="text-muted-foreground">{c.examTitle}</p>
           <div className="flex flex-wrap justify-center gap-4 text-sm text-muted-foreground">
-            <span className="inline-flex items-center gap-1.5"><FileQuestion className="size-4 text-primary" />{c.itemCount} questions</span>
-            <span className="inline-flex items-center gap-1.5"><Clock className="size-4 text-primary" />{c.minutes ? `${c.minutes} min` : 'Untimed'}</span>
-            <span className="inline-flex items-center gap-1.5"><Trophy className="size-4 text-primary" />Pass {c.scale.passing}</span>
+            <span className="inline-flex items-center gap-1.5"><FileQuestion className="size-4 text-primary-ink" />{c.itemCount} questions</span>
+            <span className="inline-flex items-center gap-1.5"><Clock className="size-4 text-primary-ink" />{c.minutes ? `${c.minutes} min` : 'Untimed'}</span>
+            <span className="inline-flex items-center gap-1.5"><Trophy className="size-4 text-primary-ink" />Pass {c.scale.passing}</span>
           </div>
           <div className="flex justify-center pt-2">
             {user ? (
@@ -46,7 +46,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ code
               <GuestStartButton input={input} label="Accept challenge (no sign-up needed)" />
             )}
           </div>
-          {!user && <p className="text-xs text-muted-foreground">Already have an account? <Link href={`/sign-in?next=/challenge/${c.id}`} className="text-primary hover:underline">Sign in</Link></p>}
+          {!user && <p className="text-xs text-muted-foreground">Already have an account? <Link href={`/sign-in?next=/challenge/${c.id}`} className="text-primary-ink hover:underline">Sign in</Link></p>}
         </div>
       </section>
 

@@ -20,11 +20,11 @@ export async function SiteFooter() {
       </div>
       {exams.length > 0 && (
         <nav aria-label="All exams" className="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
-          <h3 className="mb-3 text-sm font-semibold">Practice exams and mocks</h3>
-          <ul className="grid gap-x-6 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+          <h3 className="mb-2 text-sm font-semibold">Practice exams and mocks</h3>
+          <ul className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
             {exams.map((e) => (
               <li key={e.id}>
-                <Link href={`/exams/${e.id}`} className="text-sm text-muted-foreground transition-colors hover:text-foreground">
+                <Link href={`/exams/${e.id}`} className="inline-block py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
                   {e.title} <span className="text-xs">({e.code})</span>
                 </Link>
               </li>
@@ -44,11 +44,11 @@ export async function SiteFooter() {
 function FooterCol({ title, links }: { title: string; links: [string, string][] }) {
   return (
     <div>
-      <h3 className="mb-3 text-sm font-semibold">{title}</h3>
-      <ul className="space-y-2">
+      <h3 className="mb-2 text-sm font-semibold">{title}</h3>
+      <ul>
         {links.map(([label, href]) => (
           <li key={href}>
-            <Link href={href} className="text-sm text-muted-foreground transition-colors hover:text-foreground">{label}</Link>
+            <Link href={href} className="inline-block py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">{label}</Link>
           </li>
         ))}
       </ul>

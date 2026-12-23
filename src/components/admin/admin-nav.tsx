@@ -58,7 +58,7 @@ export function AdminNav({ openReports, openTickets = 0, pendingContributions = 
               active ? 'bg-secondary text-foreground' : 'text-muted-foreground hover:bg-wash hover:text-foreground',
             )}
           >
-            <item.icon className={cn('size-4', active && 'text-primary')} />
+            <item.icon className={cn('size-4', active && 'text-primary-ink')} />
             {item.label}
             {(() => {
               const n = item.badge === 'reports' ? openReports : item.badge === 'tickets' ? openTickets : item.badge === 'contributions' ? pendingContributions : 0;

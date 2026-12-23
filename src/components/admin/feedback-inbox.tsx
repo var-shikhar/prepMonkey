@@ -26,7 +26,7 @@ interface Summary { reviews: number; average: number | null; reviews30: number; 
 const when = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
 function Stars({ n }: { n: number }) {
-  return <span className="flex" aria-label={`${n} of 5 stars`}>{[1, 2, 3, 4, 5].map((i) => <Star key={i} className={i <= n ? 'size-3.5 fill-primary text-primary' : 'size-3.5 text-muted-foreground/30'} />)}</span>;
+  return <span className="flex" aria-label={`${n} of 5 stars`}>{[1, 2, 3, 4, 5].map((i) => <Star key={i} className={i <= n ? 'size-3.5 fill-primary text-primary-ink' : 'size-3.5 text-muted-foreground/30'} />)}</span>;
 }
 
 function Sender({ r }: { r: Row }) {
@@ -63,7 +63,7 @@ export function FeedbackInbox() {
               const c = s.distribution[n - 1] ?? 0;
               return (
                 <li key={n} className="grid grid-cols-[3rem_1fr_3rem] items-center gap-3 text-sm">
-                  <span className="flex items-center gap-1 tabular-nums">{n} <Star className="size-3.5 fill-primary text-primary" /></span>
+                  <span className="flex items-center gap-1 tabular-nums">{n} <Star className="size-3.5 fill-primary text-primary-ink" /></span>
                   <span className="h-2 rounded-full bg-wash"><span className="block h-full rounded-full bg-primary/85" style={{ width: `${(100 * c) / maxBar}%` }} /></span>
                   <span className="text-right text-muted-foreground tabular-nums">{c}</span>
                 </li>
@@ -93,7 +93,7 @@ export function FeedbackInbox() {
         <div className="space-y-3">{Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-28 rounded-3xl" />)}</div>
       ) : !data?.rows.length ? (
         <div className="rounded-3xl border border-dashed p-12 text-center">
-          {kind === 'ticket' ? <LifeBuoy className="mx-auto size-8 text-primary" /> : <MessageSquareHeart className="mx-auto size-8 text-primary" />}
+          {kind === 'ticket' ? <LifeBuoy className="mx-auto size-8 text-primary-ink" /> : <MessageSquareHeart className="mx-auto size-8 text-primary-ink" />}
           <p className="mt-3 font-medium">{kind === 'ticket' ? (status === 'active' ? 'No tickets waiting. Nice.' : 'No tickets here.') : 'No reviews yet.'}</p>
         </div>
       ) : kind === 'review' ? (
@@ -105,7 +105,7 @@ export function FeedbackInbox() {
                 {r.context.examId && <span className="rounded-full bg-wash px-2 py-0.5 font-mono">after {r.context.examId}</span>}
               </div>
               {r.liked && <p className="text-sm"><span className="font-medium text-success">Works well · </span>{r.liked}</p>}
-              {r.improve && <p className="text-sm"><span className="font-medium text-primary">Improve · </span>{r.improve}</p>}
+              {r.improve && <p className="text-sm"><span className="font-medium text-primary-ink">Improve · </span>{r.improve}</p>}
               {!r.liked && !r.improve && <p className="text-sm text-muted-foreground">Rating only.</p>}
             </li>
           ))}
@@ -128,7 +128,7 @@ function TicketCard({ r }: { r: Row }) {
   return (
     <li className="glass space-y-3 rounded-3xl p-4 sm:p-5">
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        <span className="rounded-full bg-primary/10 px-2 py-0.5 font-semibold text-primary">{r.category ? CATEGORIES[r.category] : 'Ticket'}</span>
+        <span className="rounded-full bg-primary/10 px-2 py-0.5 font-semibold text-primary-ink">{r.category ? CATEGORIES[r.category] : 'Ticket'}</span>
         <Sender r={r} />{r.sender && <span className="break-all">{r.sender.email}</span>}<span>· {when(r.createdAt)}</span>
       </div>
       <h3 className="font-medium break-words">{r.subject}</h3>

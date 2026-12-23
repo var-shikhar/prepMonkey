@@ -141,7 +141,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
         <TabsContent value="certificates">
           {data.certificates.length === 0 ? (
             <div className="glass rounded-3xl border-dashed p-10 text-center">
-              <Award className="mx-auto size-10 text-primary" />
+              <Award className="mx-auto size-10 text-primary-ink" />
               <p className="mt-3 font-medium">No certificates yet</p>
               <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">Pass a full mock at exam-realistic difficulty or harder to earn a verifiable readiness certificate.</p>
             </div>
@@ -150,7 +150,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
               {data.certificates.map((c) => (
                 <Link key={c.id} href={`/certificates/${c.id}`} className="glass group relative overflow-hidden rounded-3xl p-5 transition-all hover:-translate-y-0.5 hover:border-primary/40">
                   <div aria-hidden className="absolute -top-10 -right-10 size-32 rounded-full bg-primary/20 blur-2xl" />
-                  <Award className="size-7 text-primary" />
+                  <Award className="size-7 text-primary-ink" />
                   <div className="mt-3 text-xs font-semibold text-muted-foreground">{c.examCode}</div>
                   <div className="font-semibold">{c.examTitle}</div>
                   <div className="mt-3 flex items-center justify-between text-sm">
@@ -167,7 +167,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
           <div className="space-y-3">
             <Leaderboard top={board.top} me={board.me} optedIn={profile.leaderboardOptIn} anonymous={Boolean(user.isAnonymous)} />
             <Link href="/leaderboard" className="glass flex items-center justify-between gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition hover:border-primary/40">
-              <span>🏆 Exam leaderboards: best mock scores, this week and all time</span><span className="text-primary">Open</span>
+              <span>🏆 Exam leaderboards: best mock scores, this week and all time</span><span className="text-primary-ink">Open</span>
             </Link>
           </div>
         </TabsContent>

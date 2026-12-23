@@ -36,7 +36,7 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
       <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
         <section className="glass rounded-3xl p-5">
           <div className="mb-3 flex items-center justify-between gap-2">
-            <h2 className="flex items-center gap-2 font-semibold"><AlertTriangle className="size-4 text-primary" /> Needs attention</h2>
+            <h2 className="flex items-center gap-2 font-semibold"><AlertTriangle className="size-4 text-primary-ink" /> Needs attention</h2>
             <Button asChild variant="ghost" size="sm"><Link href={q('flagged=1&sort=p')}>Review all <ArrowRight data-icon="inline-end" /></Link></Button>
           </div>
           {flagged.length === 0 ? (
@@ -83,7 +83,7 @@ function Stat({ label, value, href, tone }: { label: string; value: number; href
   return (
     <Link href={href} className="glass rounded-3xl p-4 transition-colors hover:border-primary/40">
       <div className="text-xs text-muted-foreground">{label}</div>
-      <div className={tone === 'warn' ? 'mt-1 font-heading text-2xl font-semibold text-primary' : 'mt-1 font-heading text-2xl font-semibold'}>{value.toLocaleString()}</div>
+      <div className={tone === 'warn' ? 'mt-1 font-heading text-2xl font-semibold text-primary-ink' : 'mt-1 font-heading text-2xl font-semibold'}>{value.toLocaleString()}</div>
     </Link>
   );
 }
@@ -100,7 +100,7 @@ function Mini({ label, value }: { label: string; value: number }) {
 function Shortcut({ href, icon: Icon, title, body }: { href: string; icon: typeof FileQuestion; title: string; body: string }) {
   return (
     <Link href={href} className="group glass rounded-3xl p-4 transition-all hover:-translate-y-0.5 hover:border-primary/40">
-      <Icon className="size-5 text-primary" />
+      <Icon className="size-5 text-primary-ink" />
       <div className="mt-2 text-sm font-semibold">{title}</div>
       <div className="text-xs text-muted-foreground">{body}</div>
     </Link>

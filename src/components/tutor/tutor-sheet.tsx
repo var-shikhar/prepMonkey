@@ -69,7 +69,7 @@ export function TutorButton({ questionId, attemptId, wasCorrect, size = 'sm' }: 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="outline" size={size} className="border-primary/30 text-primary hover:text-primary"><Sparkles /> Ask the tutor</Button>
+        <Button variant="outline" size={size} className="border-primary/30 text-primary-ink hover:text-primary-ink"><Sparkles /> Ask the tutor</Button>
       </SheetTrigger>
       <SheetContent side={desktop ? 'right' : 'bottom'} className={cn('flex flex-col gap-0 p-0', desktop ? 'w-full sm:max-w-md' : 'h-[85dvh] rounded-t-3xl')}>
         <SheetHeader className="border-b p-4">
@@ -114,7 +114,7 @@ export function TutorButton({ questionId, attemptId, wasCorrect, size = 'sm' }: 
             />
             <Button size="icon" variant="premium" disabled={!input.trim() || streaming} onClick={() => send(input)} aria-label="Send"><ArrowUp /></Button>
           </div>
-          <p className="mt-1.5 text-center text-[0.65rem] text-muted-foreground">AI can make mistakes. The explanation and reference are the source of truth.</p>
+          <p className="mt-1.5 text-center text-xs text-muted-foreground">AI can make mistakes. The explanation and reference are the source of truth.</p>
         </div>
       </SheetContent>
     </Sheet>

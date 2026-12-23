@@ -27,7 +27,6 @@ export default async function InterviewsPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-8 px-4 pt-6 pb-12 sm:space-y-10 sm:px-6 sm:pt-10">
       <PageHeader
-        eyebrow="AI mock interviews"
         title="Practise the interview,"
         accent="not just the quiz."
         description="An AI interviewer asks one question at a time, follows up when an answer is thin, and scores you against a clear rubric at the end."
@@ -36,8 +35,8 @@ export default async function InterviewsPage() {
       {!enabled ? (
         // Setup instructions for admins live on the admin Generate page; everyone here sees the same card.
         <div className="glass rounded-3xl border-dashed p-8 text-center">
-          <span className="mx-auto grid size-12 place-items-center rounded-2xl border border-primary/20 bg-primary/10 text-primary"><Sparkles className="size-6" /></span>
-          <span className="mt-4 inline-block rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">Coming soon</span>
+          <span className="mx-auto grid size-12 place-items-center rounded-2xl border border-primary/20 bg-primary/10 text-primary-ink"><Sparkles className="size-6" /></span>
+          <span className="mt-4 inline-block rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary-ink">Coming soon</span>
           <h2 className="mt-2 text-lg font-semibold">AI mock interviews are on their way</h2>
           <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
             A live interviewer that asks real interview questions for your level, follows up, and scores you on a clear rubric.
@@ -75,7 +74,7 @@ export default async function InterviewsPage() {
                       <span className="block truncate text-sm font-medium">{roleLabel(i.role)} · {levelLabel(i.level)} · {focusLabel(i.focus)}</span>
                       <span className="block text-xs text-muted-foreground">{new Date(i.createdAt).toLocaleDateString(undefined, { dateStyle: 'medium' })} · {i.status === 'active' ? 'in progress' : i.status}</span>
                     </span>
-                    <span className={cn('rounded-full px-2.5 py-1 text-sm font-semibold tabular-nums', i.overall != null ? 'bg-wash' : 'bg-primary/10 text-primary')}>
+                    <span className={cn('rounded-full px-2.5 py-1 text-sm font-semibold tabular-nums', i.overall != null ? 'bg-wash' : 'bg-primary/10 text-primary-ink')}>
                       {i.overall != null ? `${i.overall}/10` : i.status === 'active' ? 'Resume' : '—'}
                     </span>
                     <ChevronRight className="size-4 text-muted-foreground" />

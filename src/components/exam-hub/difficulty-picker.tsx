@@ -37,7 +37,7 @@ export function DifficultyPicker({ exam, value, onChange, baseMinutes, showCerti
               </span>
               <span className="font-semibold">{mode.label}</span>
               {showCertificate && mode.certificate && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-success/12 px-2 py-0.5 text-[0.65rem] font-semibold text-success"><Award className="size-3" />Certificate</span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-success/12 px-2 py-0.5 text-xs font-semibold text-success"><Award className="size-3" />Certificate</span>
               )}
               <span className="ml-auto text-xs text-muted-foreground tabular-nums">
                 {baseMinutes ? `${Math.ceil(baseMinutes * mode.timeFactor)} min` : mode.timeFactor !== 1 ? `${Math.round(mode.timeFactor * 100)}% time` : ''}

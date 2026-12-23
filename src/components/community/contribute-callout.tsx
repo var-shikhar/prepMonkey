@@ -12,7 +12,7 @@ export async function ContributeCallout({ userId }: { userId?: string }) {
   const stats = userId ? await contributionStats(userId) : null;
   return (
     <section className="glass flex flex-col gap-4 rounded-3xl p-5 sm:flex-row sm:items-center sm:p-6" aria-labelledby="contribute-callout">
-      <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary"><HeartHandshake className="size-5" /></span>
+      <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary-ink"><HeartHandshake className="size-5" /></span>
       <div className="min-w-0 flex-1">
         <h2 id="contribute-callout" className="font-semibold">{stats ? 'Your contributions' : 'Contribute to PrepMonkey'}</h2>
         {stats ? (

@@ -25,11 +25,11 @@ export function ReadingNote({ taskId, done, examId, examCode, skillId, skillName
   return (
     <article className="space-y-8">
       <header className="space-y-3">
-        <p className="flex items-center gap-2 text-sm font-medium text-primary"><BookOpen className="size-4" /> Reading · {examCode}</p>
+        <p className="flex items-center gap-2 text-sm font-medium text-primary-ink"><BookOpen className="size-4" /> Reading · {examCode}</p>
         <h1 className="text-[2rem] leading-[1.08] font-semibold tracking-[-0.035em] text-balance sm:text-5xl">{skillName}</h1>
         {note && <p className="text-lg text-muted-foreground">{note.summary}</p>}
         {note?.source === 'ai' && (
-          <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"><Sparkles className="size-3.5 text-primary" />AI-generated notes, not yet reviewed by our editors. Check anything important against the official docs.</p>
+          <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"><Sparkles className="size-3.5 text-primary-ink" />AI-generated notes, not yet reviewed by our editors. Check anything important against the official docs.</p>
         )}
       </header>
 
@@ -44,11 +44,11 @@ export function ReadingNote({ taskId, done, examId, examCode, skillId, skillName
 
       {note && (
         <section className="space-y-3">
-          <h2 className="flex items-center gap-2 font-heading text-xl font-semibold tracking-[-0.02em]"><Lightbulb className="size-5 text-primary" /> Key points</h2>
+          <h2 className="flex items-center gap-2 font-heading text-xl font-semibold tracking-[-0.02em]"><Lightbulb className="size-5 text-primary-ink" /> Key points</h2>
           <ol className="space-y-3">
             {note.points.map((p, i) => (
               <li key={i} className="glass flex gap-4 rounded-3xl p-4 sm:p-5">
-                <span className="grid size-8 shrink-0 place-items-center rounded-xl border border-primary/20 bg-primary/10 font-heading text-sm font-semibold text-primary">{i + 1}</span>
+                <span className="grid size-8 shrink-0 place-items-center rounded-xl border border-primary/20 bg-primary/10 font-heading text-sm font-semibold text-primary-ink">{i + 1}</span>
                 <RichText text={p} className="text-[0.95rem]" />
               </li>
             ))}

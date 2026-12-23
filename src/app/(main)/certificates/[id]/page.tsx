@@ -41,7 +41,7 @@ export default async function CertificatePage({ params }: { params: Promise<{ id
       <CertificateActions url={verifyUrl} title={`${cert.examCode} readiness certificate`} />
       {mine && user?.isAnonymous && (
         <p className="text-center text-sm text-muted-foreground print:hidden">
-          You&apos;re browsing as a guest. <Link href="/sign-up" className="font-medium text-primary hover:underline">Create a free account</Link> so you never lose this certificate.
+          You&apos;re browsing as a guest. <Link href="/sign-up" className="font-medium text-primary-ink hover:underline">Create a free account</Link> so you never lose this certificate.
         </p>
       )}
     </div>

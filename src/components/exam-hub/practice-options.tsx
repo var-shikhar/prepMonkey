@@ -81,14 +81,14 @@ export function PracticeOptions({ exam, signedIn, defaultName, hasImported, due,
               c.accent && 'border-primary/30',
             )}
           >
-            {c.accent && <span className="absolute top-0 right-0 rounded-bl-xl bg-gradient-brand px-2.5 py-1 text-[0.65rem] font-semibold text-white">Exam conditions</span>}
-            <span className="grid size-11 shrink-0 place-items-center rounded-2xl border border-primary/20 bg-primary/10 text-primary"><c.icon className="size-5" /></span>
+            {c.accent && <span className="absolute top-0 right-0 rounded-bl-xl bg-gradient-brand px-2.5 py-1 text-xs font-semibold text-on-brand">Exam conditions</span>}
+            <span className="grid size-11 shrink-0 place-items-center rounded-2xl border border-primary/20 bg-primary/10 text-primary-ink"><c.icon className="size-5" /></span>
             <div className="min-w-0 flex-1 md:flex md:w-full md:flex-1 md:flex-col">
               <div className="pr-20 font-heading text-base font-semibold md:pr-0">{c.title}</div>
               <p className="mt-1 text-sm text-muted-foreground">{c.when}</p>
               <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground md:mt-auto md:pt-4">
                 <span>{c.meta}</span>
-                <ArrowRight className="size-4 transition group-hover:translate-x-0.5 group-hover:text-primary" />
+                <ArrowRight className="size-4 transition group-hover:translate-x-0.5 group-hover:text-primary-ink" />
               </div>
             </div>
           </button>
@@ -249,7 +249,7 @@ function SetupSheet({ exam, setup, onClose, defaultName, hasImported, skillCount
                     </Chip>
                   ))}
                 </div>
-                <button type="button" onClick={() => { setNarrow((v) => !v); if (narrow) setSkills([]); }} className="flex items-center gap-1 text-xs font-medium text-primary hover:underline">
+                <button type="button" onClick={() => { setNarrow((v) => !v); if (narrow) setSkills([]); }} className="flex items-center gap-1 text-xs font-medium text-primary-ink hover:underline">
                   {narrow ? 'Use whole topics' : 'Narrow to specific skills'} <ChevronDown className={cn('size-3.5 transition-transform', narrow && 'rotate-180')} />
                 </button>
                 {narrow && (

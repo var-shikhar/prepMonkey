@@ -24,7 +24,7 @@ export default function TermsPage() {
           exams and products belong to their owners. Our questions are written to follow each exam&apos;s published guide; they are not real exam questions.
         </p>
         <p>
-          Scores, readiness and predicted scores are estimates (see <Link href="/about/scoring" className="text-primary hover:underline">how scoring works</Link>).
+          Scores, readiness and predicted scores are estimates (see <Link href="/about/scoring" className="text-primary-ink hover:underline">how scoring works</Link>).
           A PrepMonkey readiness certificate confirms a passing score on one of our full practice exams. It is not an official credential and does not guarantee you will pass the real exam.
         </p>
       </LegalSection>
@@ -33,7 +33,7 @@ export default function TermsPage() {
         <ul>
           <li>Give a real name if you want it on certificates, keep your sign-in details safe, and tell us if you think someone else is using your account.</li>
           <li>Guest accounts are for trying the site. A browser keeps one guest, and guests idle for {GUEST_IDLE_DAYS} days are deleted with their progress. Create an account to keep it.</li>
-          <li>You can delete your account at any time in <Link href="/settings" className="text-primary hover:underline">Settings</Link>.</li>
+          <li>You can delete your account at any time in <Link href="/settings" className="text-primary-ink hover:underline">Settings</Link>.</li>
         </ul>
       </LegalSection>
 

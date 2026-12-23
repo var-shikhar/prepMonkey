@@ -25,7 +25,7 @@ export function TabNav<K extends string>({ tabs, current, hrefFor, label }: { ta
                 on ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
               )}
             >
-              {t.icon && <t.icon className={cn('size-4', on && 'text-primary')} />}
+              {t.icon && <t.icon className={cn('size-4', on && 'text-primary-ink')} />}
               {t.label}
               {t.count !== undefined && <span className="rounded-full bg-wash px-1.5 text-xs text-muted-foreground tabular-nums">{t.count.toLocaleString()}</span>}
             </Link>

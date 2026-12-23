@@ -20,7 +20,7 @@ export function TopicGrid({ id, title, intro, exams }: { id: string; title: stri
           <li key={e.id} className="glass flex flex-col gap-4 rounded-3xl p-5 sm:p-6">
             <div className="space-y-1.5">
               <h3 className="font-heading text-xl font-semibold tracking-[-0.02em]">
-                <Link href={`/exams/${e.id}`} className="hover:text-primary">{topicLabel(e)}</Link>
+                <Link href={`/exams/${e.id}`} className="hover:text-primary-ink">{topicLabel(e)}</Link>
               </h3>
               {e.meta.tagline && <p className="text-sm text-muted-foreground">{e.meta.tagline}</p>}
             </div>
@@ -29,11 +29,11 @@ export function TopicGrid({ id, title, intro, exams }: { id: string; title: stri
             </p>
             <div className="mt-auto flex flex-wrap gap-x-5 gap-y-2 text-sm">
               {e.samples > 0 && (
-                <Link href={`/exams/${e.id}/sample-questions`} className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline">
+                <Link href={`/exams/${e.id}/sample-questions`} className="inline-flex items-center gap-1.5 font-medium text-primary-ink hover:underline">
                   <FileQuestion className="size-4" /> {e.samples} questions with answers
                 </Link>
               )}
-              <Link href={`/exams/${e.id}`} className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline">
+              <Link href={`/exams/${e.id}`} className="inline-flex items-center gap-1.5 font-medium text-primary-ink hover:underline">
                 <Clock className="size-4" /> {e.config.itemCount}-question {e.category === 'certification' ? 'practice exam' : 'mock test'}, {e.config.timeLimitMinutes} min <ArrowRight className="size-3.5" />
               </Link>
               {e.notes.length > 0 && (

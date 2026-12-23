@@ -66,7 +66,7 @@ export function ContributionsQueue({ exams }: { exams: QueueExam[] }) {
         <div className="space-y-3">{Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-36 rounded-3xl" />)}</div>
       ) : !data?.rows.length ? (
         <div className="rounded-3xl border border-dashed p-12 text-center">
-          <HeartHandshake className="mx-auto size-8 text-primary" />
+          <HeartHandshake className="mx-auto size-8 text-primary-ink" />
           <p className="mt-3 font-medium">{status === 'pending' ? 'Nothing waiting for review.' : 'Nothing here yet.'}</p>
         </div>
       ) : (
@@ -103,7 +103,7 @@ function ContributionCard({ r, exam }: { r: Row; exam?: QueueExam }) {
   return (
     <li className="glass space-y-3 rounded-3xl p-4 sm:p-5">
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        <span className="rounded-full bg-primary/10 px-2 py-0.5 font-semibold text-primary">{CONTRIBUTION_KINDS[r.kind]}</span>
+        <span className="rounded-full bg-primary/10 px-2 py-0.5 font-semibold text-primary-ink">{CONTRIBUTION_KINDS[r.kind]}</span>
         <span className={cn('rounded-full px-2 py-0.5 font-semibold', STATUS_TONE[r.status])}>{CONTRIBUTION_STATUS[r.status]}</span>
         <span className="rounded-full bg-wash px-2 py-0.5 font-mono">{exam?.code ?? r.examId}</span>
         {r.contributor ? (
@@ -152,7 +152,7 @@ function ContributionCard({ r, exam }: { r: Row; exam?: QueueExam }) {
         </div>
       )}
       {r.question?.questionId && (
-        <Link href={`/admin/questions/${r.question.questionId}`} className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">Open draft {r.question.questionId} in the editor <ExternalLink className="size-3.5" /></Link>
+        <Link href={`/admin/questions/${r.question.questionId}`} className="inline-flex items-center gap-1 text-sm font-medium text-primary-ink hover:underline">Open draft {r.question.questionId} in the editor <ExternalLink className="size-3.5" /></Link>
       )}
     </li>
   );
@@ -164,7 +164,7 @@ function ResourcePreview({ r, skill }: { r: NonNullable<Row['resource']>; skill:
   return (
     <div className="space-y-1">
       <h3 className="font-medium break-words">{r.title} <span className="text-xs font-normal text-muted-foreground">· {RESOURCE_KINDS[r.resourceKind]} · {skill}</span></h3>
-      <a href={r.url} target="_blank" rel={linkRel('community')} className="inline-flex max-w-full items-center gap-1 text-sm break-all text-primary hover:underline">{r.url} <ExternalLink className="size-3.5 shrink-0" /></a>
+      <a href={r.url} target="_blank" rel={linkRel('community')} className="inline-flex max-w-full items-center gap-1 text-sm break-all text-primary-ink hover:underline">{r.url} <ExternalLink className="size-3.5 shrink-0" /></a>
       {r.description && <p className="text-sm text-muted-foreground">{r.description}</p>}
       {r.questionStem && <p className="rounded-xl bg-wash px-3 py-2 text-xs"><span className="font-semibold">For question {r.questionId}: </span>{r.questionStem}</p>}
     </div>

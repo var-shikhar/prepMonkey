@@ -24,7 +24,7 @@ export default async function AdminGeneratePage({ searchParams }: { searchParams
         <GeneratorPanel exam={exam.config} />
       ) : (
         <div className="rounded-2xl border border-dashed p-6 text-center sm:p-10">
-          <KeyRound className="mx-auto size-9 text-primary" />
+          <KeyRound className="mx-auto size-9 text-primary-ink" />
           <h2 className="mt-3 font-semibold">Connect an AI provider</h2>
           <p className="mx-auto mt-1 max-w-lg text-sm text-muted-foreground">
             Add <code>OPENAI_API_KEY</code> to <code>.env</code>. For LiteLLM, also set <code>OPENAI_BASE_URL</code> (your proxy&apos;s <code>/v1</code> URL) and <code>AI_MODEL</code> (a model alias it serves). Restart the server afterwards.

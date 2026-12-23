@@ -102,7 +102,7 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
   return (
     <div className="mx-auto max-w-4xl space-y-5 px-4 pt-6 pb-12 sm:px-6 sm:pt-10">
       <div>
-        <h1 className="flex items-center gap-2 font-heading text-3xl font-semibold tracking-[-0.03em]"><Trophy className="size-7 text-primary" /> Leaderboards</h1>
+        <h1 className="flex items-center gap-2 font-heading text-3xl font-semibold tracking-[-0.03em]"><Trophy className="size-7 text-primary-ink" /> Leaderboards</h1>
         <p className="mt-1 text-muted-foreground">
           {scope === 'league'
             ? 'Your weekly group of up to 30 learners. Earn XP to climb; the top moves up a league every Monday.'
@@ -128,7 +128,7 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
         </div>
       )}
       {!user.isAnonymous && !prof.leaderboardOptIn && (
-        <div className="glass rounded-2xl px-4 py-3 text-sm">You&apos;re hidden from leaderboards. <Link href="/settings" className="text-primary underline-offset-2 hover:underline">Show me again</Link></div>
+        <div className="glass rounded-2xl px-4 py-3 text-sm">You&apos;re hidden from leaderboards. <Link href="/settings" className="text-primary-ink underline-offset-2 hover:underline">Show me again</Link></div>
       )}
 
       {scope === 'league' ? (
@@ -145,7 +145,7 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
               <li key={e.key} className={cn('glass relative min-w-0 rounded-2xl p-3 text-center sm:rounded-3xl sm:p-5', e.rank === 1 && 'border-banana/60 bg-banana/10 sm:-translate-y-2', e.me && 'ring-2 ring-primary/50')}>
                 <div className="text-2xl sm:text-3xl" aria-hidden>{['🥇', '🥈', '🥉'][e.rank - 1]}</div>
                 <div className="mt-1 text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">#{e.rank}</div>
-                <div className="mt-1 truncate font-heading text-sm font-semibold sm:text-lg">{e.name}{e.me && <span className="ml-1 text-sm font-normal text-primary">(you)</span>}</div>
+                <div className="mt-1 truncate font-heading text-sm font-semibold sm:text-lg">{e.name}{e.me && <span className="ml-1 text-sm font-normal text-primary-ink">(you)</span>}</div>
                 <div className="font-heading text-2xl font-semibold tabular-nums sm:text-3xl">{e.value.toLocaleString()}{e.unit && <span className="ml-1 text-xs font-normal text-muted-foreground">{e.unit}</span>}</div>
                 <div className="mt-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-muted-foreground">{e.chip} <span className="max-sm:hidden">{e.detail}</span></div>
               </li>
@@ -166,8 +166,8 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
             <p className="text-sm text-muted-foreground">
               You&apos;re not on this board yet.{' '}
               {scope === 'global'
-                ? <Link href="/dashboard#daily" className="text-primary underline-offset-2 hover:underline">Answer today&apos;s question</Link>
-                : <Link href={`/exams/${exam!.id}`} className="text-primary underline-offset-2 hover:underline">Finish a full mock</Link>} to join.
+                ? <Link href="/dashboard#daily" className="text-primary-ink underline-offset-2 hover:underline">Answer today&apos;s question</Link>
+                : <Link href={`/exams/${exam!.id}`} className="text-primary-ink underline-offset-2 hover:underline">Finish a full mock</Link>} to join.
             </p>
           )}
         </>
@@ -211,7 +211,7 @@ function Row({ e }: { e: Entry }) {
   return (
     <li className={cn('flex items-center gap-3 px-4 py-3', e.me && 'bg-primary/8')}>
       <span className="w-10 shrink-0 text-right font-heading font-semibold text-muted-foreground tabular-nums">#{e.rank}</span>
-      <span className="min-w-0 flex-1 truncate font-medium">{e.name}{e.me && <span className="ml-1 text-sm font-normal text-primary">(you)</span>}</span>
+      <span className="min-w-0 flex-1 truncate font-medium">{e.name}{e.me && <span className="ml-1 text-sm font-normal text-primary-ink">(you)</span>}</span>
       {e.chip}
       <span className="hidden w-16 text-right text-xs text-muted-foreground sm:block">{e.detail}</span>
       <span className="min-w-12 text-right font-heading text-lg font-semibold tabular-nums">{e.value.toLocaleString()}{e.unit && <span className="ml-1 text-xs font-normal text-muted-foreground">{e.unit}</span>}</span>
@@ -222,7 +222,7 @@ function Row({ e }: { e: Entry }) {
 function Empty({ title, body, href, cta }: { title: string; body: string; href: string; cta: string }) {
   return (
     <div className="rounded-3xl border border-dashed p-10 text-center">
-      <Trophy className="mx-auto size-9 text-primary" />
+      <Trophy className="mx-auto size-9 text-primary-ink" />
       <p className="mt-3 font-heading text-lg font-semibold">{title}</p>
       <p className="mt-1 text-sm text-muted-foreground">{body}</p>
       <Button asChild className="mt-4"><Link href={href}>{cta}</Link></Button>

@@ -178,14 +178,14 @@ export function AuthForm({ mode, next, providers, isGuest, canResetPassword }: {
                 <div className="flex items-baseline justify-between gap-3">
                   <Label htmlFor="password">Password</Label>
                   {mode === 'sign-in' && canResetPassword && (
-                    <Link href={withNext('/forgot-password')} className="text-xs font-medium text-muted-foreground hover:text-primary">
+                    <Link href={withNext('/forgot-password')} className="text-xs font-medium text-muted-foreground hover:text-primary-ink">
                       Forgot password?
                     </Link>
                   )}
                 </div>
                 <PasswordInput
                   autoComplete={mode === 'sign-up' ? 'new-password' : 'current-password'}
-                  placeholder={mode === 'sign-up' ? 'At least 8 characters' : '••••••••'}
+                  placeholder={mode === 'sign-up' ? 'At least 8 characters' : ''}
                 />
               </div>
 
@@ -214,7 +214,7 @@ export function AuthForm({ mode, next, providers, isGuest, canResetPassword }: {
 
       <p className="mt-5 text-center text-sm text-muted-foreground">
         {copy.switchText}{' '}
-        <Link href={withNext(copy.switchHref)} className="font-medium text-primary hover:underline">
+        <Link href={withNext(copy.switchHref)} className="font-medium text-primary-ink hover:underline">
           {copy.switchLink}
         </Link>
       </p>

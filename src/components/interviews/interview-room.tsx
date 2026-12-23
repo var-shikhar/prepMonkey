@@ -85,9 +85,9 @@ export function InterviewRoom({ initial }: { initial: InterviewData }) {
         <AnimatePresence initial={false}>
           {data.turns.map((t, i) => (
             <motion.div key={`${t.at}-${i}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={cn('flex gap-3', t.role === 'candidate' && 'flex-row-reverse')}>
-              {t.role === 'interviewer' ? <LogoMark className="size-8 shrink-0" /> : <span className="grid size-8 shrink-0 place-items-center rounded-full bg-gradient-brand text-xs font-semibold text-white">You</span>}
+              {t.role === 'interviewer' ? <LogoMark className="size-8 shrink-0" /> : <span className="grid size-8 shrink-0 place-items-center rounded-full bg-gradient-brand text-xs font-semibold text-on-brand">You</span>}
               <div className={cn('max-w-[85%] rounded-2xl px-4 py-3 text-[0.95rem]', t.role === 'interviewer' ? 'glass rounded-tl-sm' : 'rounded-tr-sm bg-primary text-primary-foreground')}>
-                {t.role === 'interviewer' && t.kind === 'follow_up' && <p className="mb-1 text-[0.7rem] font-semibold tracking-wide text-primary uppercase">Follow-up</p>}
+                {t.role === 'interviewer' && t.kind === 'follow_up' && <p className="mb-1 text-[0.7rem] font-semibold tracking-wide text-primary-ink uppercase">Follow-up</p>}
                 <RichText text={t.content} />
               </div>
             </motion.div>
@@ -103,7 +103,7 @@ export function InterviewRoom({ initial }: { initial: InterviewData }) {
         )}
         {finish.isPending && (
           <div className="glass rounded-3xl p-5 text-center text-sm text-muted-foreground">
-            <Sparkles className="mx-auto mb-2 size-5 animate-pulse text-primary" /> Scoring your answers against the rubric…
+            <Sparkles className="mx-auto mb-2 size-5 animate-pulse text-primary-ink" /> Scoring your answers against the rubric…
           </div>
         )}
         <div ref={bottom} />
@@ -144,7 +144,7 @@ function InterviewReportView({ data }: { data: InterviewData }) {
             <div className="text-center"><div className="font-heading text-4xl font-bold">{r.overall}</div><div className="text-xs text-muted-foreground">out of 10</div></div>
           </div>
           <div className="space-y-2 text-center sm:text-left">
-            <p className="text-xs font-semibold tracking-wide text-primary uppercase">{roleLabel(data.role)} · {levelLabel(data.level)} · {focusLabel(data.focus)}</p>
+            <p className="text-xs font-semibold tracking-wide text-primary-ink uppercase">{roleLabel(data.role)} · {levelLabel(data.level)} · {focusLabel(data.focus)}</p>
             <h1 className="text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">Your interview feedback</h1>
             <p className="text-muted-foreground">{r.summary}</p>
           </div>
@@ -164,7 +164,7 @@ function InterviewReportView({ data }: { data: InterviewData }) {
                 <div className="h-full rounded-r-[4px] transition-all duration-700" style={{ width: `${c.score * 10}%`, background: 'var(--chart-1)' }} />
               </div>
               <p className="text-sm text-muted-foreground">{c.evidence}</p>
-              <p className="text-sm"><b className="text-primary">Try: </b>{c.improve}</p>
+              <p className="text-sm"><b className="text-primary-ink">Try: </b>{c.improve}</p>
             </li>
           ))}
         </ul>
@@ -176,7 +176,7 @@ function InterviewReportView({ data }: { data: InterviewData }) {
           <ul className="list-disc space-y-1.5 pl-5 text-sm">{r.strengths.map((s) => <li key={s}>{s}</li>)}</ul>
         </section>
         <section className="glass space-y-2 rounded-3xl p-5">
-          <h2 className="font-semibold text-primary">Work on next</h2>
+          <h2 className="font-semibold text-primary-ink">Work on next</h2>
           <ul className="list-disc space-y-1.5 pl-5 text-sm">{r.improvements.map((s) => <li key={s}>{s}</li>)}</ul>
         </section>
       </div>
@@ -194,7 +194,7 @@ function InterviewReportView({ data }: { data: InterviewData }) {
                 <ul className="space-y-0.5">
                   {ref.sources.map((src) => (
                     <li key={src.url}>
-                      <a href={src.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
+                      <a href={src.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm text-primary-ink hover:underline">
                         {src.title} <ExternalLink className="size-3" />
                       </a>
                     </li>
@@ -213,7 +213,7 @@ function InterviewReportView({ data }: { data: InterviewData }) {
         {showTranscript && (
           <div className="space-y-3 border-t border-hairline p-5 text-sm">
             {data.turns.map((t, i) => (
-              <p key={i}><b className={t.role === 'interviewer' ? 'text-primary' : ''}>{t.role === 'interviewer' ? 'Interviewer' : 'You'}:</b> {t.content}</p>
+              <p key={i}><b className={t.role === 'interviewer' ? 'text-primary-ink' : ''}>{t.role === 'interviewer' ? 'Interviewer' : 'You'}:</b> {t.content}</p>
             ))}
           </div>
         )}
