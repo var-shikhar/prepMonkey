@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+
 import { BookOpen, ChevronDown, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useStartAttempt } from '@/hooks/use-start-attempt';
@@ -30,20 +30,17 @@ export function Syllabus({ exam, mastery, counts, studySkills, signedIn, pending
   signedIn: boolean;
   pending?: boolean;
 }) {
-  const router = useRouter();
-  const start = useStartAttempt();
+  const start = useStartAttempt({ guest: !signedIn });
   const bySkill = new Map(mastery?.map((m) => [m.skillId, m]) ?? []);
   const hasStudy = new Set(studySkills);
-  const drill = (skillId: string) => (signedIn
-    ? start.mutate({ examId: exam.id, kind: 'practice', skills: [skillId], count: 10 })
-    : router.push(`/sign-up?next=/exams/${exam.id}`));
+  const drill = (skillId: string) => start.mutate({ examId: exam.id, kind: 'practice', skills: [skillId], count: 10 });
 
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2 className="font-heading text-xl font-semibold tracking-[-0.02em] sm:text-2xl">Syllabus</h2>
-          <p className="text-sm text-muted-foreground">{exam.domains.length} domains · {exam.skills.length} skills, weighted like the official blueprint.</p>
+          <p className="text-sm text-muted-foreground">{exam.domains.length} domains · {exam.skills.length} skills, {exam.officialUrl || exam.blueprintVersion ? 'weighted like the official blueprint' : 'weighted the same way in every mock'}.</p>
         </div>
       </div>
       <div className="space-y-2.5">
@@ -80,12 +77,14 @@ export function Syllabus({ exam, mastery, counts, studySkills, signedIn, pending
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="text-sm font-medium">{s.name}</span>
-                          <span className={cn('rounded-full px-2 py-0.5 text-xs font-semibold', level.className)}>{level.label}</span>
+                          {signedIn && <span className={cn('rounded-full px-2 py-0.5 text-xs font-semibold', level.className)}>{level.label}</span>}
                         </div>
                         <div className="mt-1.5 flex items-center gap-2">
-                          <span className="h-1 w-24 overflow-hidden rounded-full bg-hairline">
-                            <span className={cn('block h-full rounded-full transition-all duration-700', level.bar)} style={{ width: `${pct}%` }} />
-                          </span>
+                          {signedIn && (
+                            <span className="h-1 w-24 overflow-hidden rounded-full bg-hairline">
+                              <span className={cn('block h-full rounded-full transition-all duration-700', level.bar)} style={{ width: `${pct}%` }} />
+                            </span>
+                          )}
                           <span className="text-xs text-muted-foreground">{s.weight}% · {counts[s.id] ?? 0} questions{m?.answered ? ` · ${m.answered} answered` : ''}</span>
                         </div>
                       </div>

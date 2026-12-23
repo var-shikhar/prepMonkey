@@ -11,7 +11,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Spinner } from '@/components/ui/spinner';
 import { useStartAttempt } from '@/hooks/use-start-attempt';
 import { api } from '@/lib/api';
-import { authClient } from '@/lib/auth-client';
+
 import { useHubUi, type SetupKind } from '@/stores/hub-ui';
 import type { StartInput } from '@/server/attempts';
 
@@ -21,29 +21,16 @@ export function OpenSetupButton({ kind, children, ...props }: { kind: SetupKind;
 }
 
 /** Visitors can try the diagnostic straight away as a guest. */
-export function GuestDiagnosticButton({ examId }: { examId: string }) {
-  return <GuestStartButton input={{ examId, kind: 'diagnostic' }} label="Try the free diagnostic" />;
+export function GuestDiagnosticButton({ examId, label = 'Try the free diagnostic' }: { examId: string; label?: string }) {
+  return <GuestStartButton input={{ examId, kind: 'diagnostic' }} label={label} />;
 }
 
 /** Starts an attempt for a visitor by opening a guest session first; progress carries over on sign-up. */
 export function GuestStartButton({ input, label }: { input: StartInput; label: string }) {
-  const router = useRouter();
-  const start = useStartAttempt();
-  const [busy, setBusy] = useState(false);
-  async function go() {
-    setBusy(true);
-    const res = await authClient.guest.start();
-    if (res.error) {
-      setBusy(false);
-      toast.error(res.error.message ?? 'Could not start a guest session.');
-      return;
-    }
-    router.refresh();
-    start.mutate(input, { onSettled: () => setBusy(false) });
-  }
+  const start = useStartAttempt({ guest: true });
   return (
-    <Button variant="premium" size="xl" onClick={go} disabled={busy}>
-      {busy ? <Spinner /> : <Sparkles data-icon="inline-start" />}
+    <Button variant="premium" size="xl" onClick={() => start.mutate(input)} disabled={start.isPending}>
+      {start.isPending ? <Spinner /> : <Sparkles data-icon="inline-start" />}
       {label}
     </Button>
   );

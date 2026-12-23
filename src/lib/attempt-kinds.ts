@@ -16,7 +16,7 @@ export interface KindInfo {
 
 export const KINDS: Record<AttemptKind, KindInfo> = {
   full: { label: 'Full mock exam', when: 'The real thing: exam length, exam timer, scored at the end.', feedback: 'end', scored: true },
-  quick: { label: 'Quick mock', when: 'A shorter timed sitting when you only have 45 minutes.', feedback: 'end', scored: true },
+  quick: { label: 'Quick mock', when: 'A shorter timed sitting when you are short of time.', feedback: 'end', scored: true },
   practice: { label: 'Practice drill', when: 'Learn as you go: see the answer and explanation after each question.', feedback: 'instant', scored: false },
   mistakes: { label: 'Retry mistakes', when: 'Only the questions you most recently got wrong.', feedback: 'instant', scored: false },
   review: { label: 'Daily review', when: 'Spaced-repetition questions that are due today.', feedback: 'instant', scored: false },

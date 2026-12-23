@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, BookOpen, Clock, FileQuestion } from 'lucide-react';
+import { ArrowRight, Clock, FileQuestion } from 'lucide-react';
 import { examSubject } from '@/lib/seo';
 import type { HubExam } from '@/server/hubs';
 
@@ -36,9 +36,7 @@ export function TopicGrid({ id, title, intro, exams }: { id: string; title: stri
               <Link href={`/exams/${e.id}`} className="inline-flex items-center gap-1.5 font-medium text-primary-ink hover:underline">
                 <Clock className="size-4" /> {e.config.itemCount}-question {e.category === 'certification' ? 'practice exam' : 'mock test'}, {e.config.timeLimitMinutes} min <ArrowRight className="size-3.5" />
               </Link>
-              {e.notes.length > 0 && (
-                <span className="inline-flex items-center gap-1.5 text-muted-foreground"><BookOpen className="size-4" /> {e.notes.length} study notes</span>
-              )}
+
             </div>
           </li>
         ))}

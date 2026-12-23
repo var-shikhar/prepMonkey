@@ -12,7 +12,7 @@ import { HEALTH, KIND_ICON } from './plan-board';
  * With a plan that includes it: that plan's progress and today's tasks here.
  * With a plan for something else: one plan at a time, so it's locked.
  */
-export function ExamPlanCard({ examId, examCode, status }: { examId: string; examCode: string; status: ExamPlanStatus | null }) {
+export function ExamPlanCard({ examId, examName, status }: { examId: string; examName: string; status: ExamPlanStatus | null }) {
   const setup = `/planner/new?exam=${encodeURIComponent(examId)}`;
 
   if (!status || status.kind === 'none') {
@@ -20,8 +20,8 @@ export function ExamPlanCard({ examId, examCode, status }: { examId: string; exa
       <section className="glass flex flex-col gap-4 rounded-3xl border-primary/25 p-5 sm:flex-row sm:items-center sm:p-6">
         <span className="grid size-11 shrink-0 place-items-center rounded-2xl border border-primary/20 bg-primary/10 text-primary-ink"><Route className="size-5" /></span>
         <div className="min-w-0 flex-1">
-          <h2 className="font-heading text-lg font-semibold tracking-[-0.02em]">Plan for {examCode}</h2>
-          <p className="text-sm text-muted-foreground">Set your date and the time you have. Get a day-by-day plan that adapts when you fall behind.</p>
+          <h2 className="font-heading text-lg font-semibold tracking-[-0.02em]">Plan for {examName}</h2>
+          <p className="text-sm text-muted-foreground">Set your date and the time you have. Get a day-by-day plan that adapts when you fall behind.{!status && ' Needs a free account.'}</p>
         </div>
         <Button asChild variant="outline" size="xl" className="w-full sm:w-auto">
           <Link href={status ? setup : `/sign-up?next=${encodeURIComponent(setup)}`}>Plan for this exam <ArrowRight data-icon="inline-end" /></Link>
@@ -36,7 +36,7 @@ export function ExamPlanCard({ examId, examCode, status }: { examId: string; exa
         <span className="grid size-11 shrink-0 place-items-center rounded-2xl border border-hairline bg-wash text-muted-foreground"><Lock className="size-5" /></span>
         <div className="min-w-0 flex-1">
           <h2 className="font-heading text-lg font-semibold tracking-[-0.02em]">You&apos;re on &ldquo;{status.planName}&rdquo;</h2>
-          <p className="text-sm text-muted-foreground">One plan at a time keeps it realistic. Finish or drop that plan to plan for {examCode}. You can still practise here freely.</p>
+          <p className="text-sm text-muted-foreground">One plan at a time keeps it realistic. Finish or drop that plan to plan for {examName}. You can still practise here freely.</p>
         </div>
         <Button asChild variant="outline" size="xl" className="w-full sm:w-auto"><Link href="/planner">Open my plan</Link></Button>
       </section>
@@ -82,7 +82,7 @@ export function ExamPlanCard({ examId, examCode, status }: { examId: string; exa
               );
             })}
           </ul>
-        ) : <p className="text-sm text-muted-foreground">Nothing for {examCode} on today&apos;s plan.</p>
+        ) : <p className="text-sm text-muted-foreground">Nothing for {examName} on today&apos;s plan.</p>
       )}
       <Link href="/planner" className="inline-flex items-center gap-1 text-sm font-medium text-primary-ink">Open full plan <ArrowRight className="size-3.5" /></Link>
     </section>

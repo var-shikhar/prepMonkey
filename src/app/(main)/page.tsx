@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ArrowRight, Check } from 'lucide-react';
+import { GuestButton } from '@/components/auth/guest-button';
 import { MascotFace } from '@/components/brand/mascot-face';
 import { Reveal } from '@/components/common/reveal';
 import { ExamFaq } from '@/components/exam-hub/exam-faq';
@@ -151,7 +152,7 @@ export default async function LandingPage() {
           <p className="mx-auto mt-6 max-w-xl text-lg text-muted-foreground">Create a free account in seconds, or try it as a guest. Your progress follows you when you sign up.</p>
           <div className="mt-10 flex flex-wrap justify-center gap-3">
             <Button asChild variant="premium" size="xl" className="px-7"><Link href="/sign-up">Create free account <ArrowRight data-icon="inline-end" /></Link></Button>
-            <Button asChild variant="ghost" size="xl" className="glass px-7"><Link href="/sign-in">Sign in</Link></Button>
+            <GuestButton variant="ghost" size="xl" className="glass px-7">Try it as a guest</GuestButton>
           </div>
         </Reveal>
       </section>

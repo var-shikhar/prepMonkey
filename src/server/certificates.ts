@@ -27,7 +27,7 @@ export const getCertificate = cache(async (code: string): Promise<CertificateVie
   const normalized = code.trim().toUpperCase();
   if (!CODE.test(normalized)) return null;
   const [row] = await db
-    .select({ c: certificate, code: exam.code, title: exam.title, vendor: exam.vendor, config: exam.config })
+    .select({ c: certificate, code: exam.code, title: exam.title, vendor: exam.vendor, category: exam.category, config: exam.config })
     .from(certificate)
     .innerJoin(exam, eq(exam.id, certificate.examId))
     .where(eq(certificate.id, normalized))
@@ -40,7 +40,8 @@ export const getCertificate = cache(async (code: string): Promise<CertificateVie
     examId: row.c.examId,
     examCode: row.code,
     examTitle: row.title,
-    vendor: row.vendor,
+    // Only certifications have an outside vendor; our own mocks carry an internal name.
+    vendor: row.category === 'certification' ? row.vendor : null,
     scaled: row.c.scaled,
     passing: row.config.scale.passing,
     scaleMax: row.config.scale.max,

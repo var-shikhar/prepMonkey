@@ -15,7 +15,8 @@ export function ExamMark({ code, accent, className }: { code: string; accent?: s
       className={cn('grid size-11 shrink-0 place-content-center rounded-xl text-center font-mono leading-none font-bold tracking-tight text-white shadow-sm', className)}
       style={{ background: `linear-gradient(135deg, color-mix(in oklch, ${accent ?? '#ea7a1f'} 78%, black), oklch(0.38 0.08 45))` }}
     >
-      <span className="text-[0.66rem]">{head.slice(0, 4)}</span>
+      {/* Whole codes up to six letters (REACT, DOCKER), a size down so they fit the tile. */}
+      <span className={head.length > 4 ? 'text-[0.58rem]' : 'text-[0.66rem]'}>{head.slice(0, 6)}</span>
       {suffix && <span className="mt-0.5 text-[0.58rem] opacity-80">{suffix}</span>}
     </span>
   );

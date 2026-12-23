@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+
 import { ArrowRight, BookOpenCheck, CalendarClock, ChevronDown, Gauge, Hourglass, RotateCcw, Timer } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -38,7 +38,6 @@ export function PracticeOptions({ exam, signedIn, defaultName, hasImported, due,
   /** open this setup sheet on arrival (links from the study plan) */
   autoOpen?: SetupKind;
 }) {
-  const router = useRouter();
   const setup = useHubUi((s) => s.setup);
   const openSetup = useHubUi((s) => s.openSetup);
   const closeSetup = useHubUi((s) => s.closeSetup);
@@ -46,7 +45,6 @@ export function PracticeOptions({ exam, signedIn, defaultName, hasImported, due,
   useEffect(() => { if (autoOpen) openSetup(autoOpen); }, [autoOpen, openSetup]);
   // Remembered drill and mock choices live in localStorage; load them once in the browser.
   useEffect(() => { void usePracticePrefs.persist.rehydrate(); }, []);
-  const open = (s: SetupKind) => (signedIn ? openSetup(s) : router.push(`/sign-up?next=/exams/${exam.id}`));
 
   const cards = [
     {
@@ -54,7 +52,8 @@ export function PracticeOptions({ exam, signedIn, defaultName, hasImported, due,
       meta: `${exam.modes.full?.items ?? exam.itemCount} questions · ${exam.modes.full?.minutes ?? exam.timeLimitMinutes} min`, accent: true,
     },
     {
-      key: 'quick' as const, icon: Hourglass, title: KINDS.quick.label, when: KINDS.quick.when,
+      key: 'quick' as const, icon: Hourglass, title: KINDS.quick.label,
+      when: `A shorter timed sitting when you only have ${exam.modes.quick?.minutes ?? 45} minutes.`,
       meta: `${exam.modes.quick?.items ?? 20} questions · ${exam.modes.quick?.minutes ?? 45} min`,
     },
     {
@@ -67,14 +66,14 @@ export function PracticeOptions({ exam, signedIn, defaultName, hasImported, due,
     <section className="space-y-4">
       <div>
         <h2 className="font-heading text-xl font-semibold tracking-[-0.02em] sm:text-2xl">Ways to practise</h2>
-        <p className="text-sm text-muted-foreground">Not sure? Drills while you learn, mocks when you want a score.</p>
+        <p className="text-sm text-muted-foreground">Not sure? Drills while you learn, mocks when you want a score.{!signedIn && ' No account needed.'}</p>
       </div>
       <div className="grid gap-3 md:grid-cols-3">
         {cards.filter((c) => c.key !== 'quick' || exam.modes.quick).map((c, i) => (
           <button
             key={c.key}
             type="button"
-            onClick={() => open(c.key)}
+            onClick={() => openSetup(c.key)}
             style={{ '--reveal-delay': `${i * 0.05}s` } as React.CSSProperties}
             className={cn(
               'reveal glass group relative flex items-start gap-4 overflow-hidden rounded-3xl p-4 text-left transition-all hover:-translate-y-0.5 hover:border-primary/40 md:flex-col md:gap-3 md:p-5',
@@ -113,16 +112,17 @@ export function PracticeOptions({ exam, signedIn, defaultName, hasImported, due,
         </div>
       )}
 
-      <SetupSheet exam={exam} setup={setup} onClose={closeSetup} defaultName={defaultName} hasImported={hasImported} skillCounts={skillCounts} roleCounts={roleCounts} />
+      <SetupSheet guest={!signedIn} exam={exam} setup={setup} onClose={closeSetup} defaultName={defaultName} hasImported={hasImported} skillCounts={skillCounts} roleCounts={roleCounts} />
     </section>
   );
 }
 
-function SetupSheet({ exam, setup, onClose, defaultName, hasImported, skillCounts, roleCounts }: {
-  exam: ExamConfig; setup: Setup; onClose: () => void; defaultName: string; hasImported: boolean; skillCounts: Record<string, number>; roleCounts?: RoleCounts;
+function SetupSheet({ guest, exam, setup, onClose, defaultName, hasImported, skillCounts, roleCounts }: {
+  /** a visitor: starting opens a guest session first */
+  guest: boolean; exam: ExamConfig; setup: Setup; onClose: () => void; defaultName: string; hasImported: boolean; skillCounts: Record<string, number>; roleCounts?: RoleCounts;
 }) {
   const desktop = useMediaQuery('(min-width: 768px)', true);
-  const start = useStartAttempt();
+  const start = useStartAttempt({ guest });
   const prefs = usePracticePrefs();
   const saved = prefs.drills[exam.id];
   const valid = (d?: string) => (d && exam.difficultyModes[d] ? d : exam.defaultDifficultyMode);

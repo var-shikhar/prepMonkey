@@ -95,7 +95,7 @@ export default async function ExamHubPage({ params, searchParams }: { params: Pr
               <ExamMark code={ex.code} accent={ex.meta.accent} className="size-12 rounded-2xl sm:size-14 [&>span:first-child]:text-xs" />
               <div className="flex min-w-0 flex-wrap gap-1.5 text-xs">
                 <span className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 font-semibold text-primary-ink">{ex.code}</span>
-                {ex.vendor && <span className="rounded-full border border-hairline bg-wash px-2.5 py-1 font-medium">{ex.vendor}</span>}
+                {ex.vendor && ex.category === 'certification' && <span className="rounded-full border border-hairline bg-wash px-2.5 py-1 font-medium">{ex.vendor}</span>}
                 {cfg.blueprintVersion && <span className="rounded-full border border-hairline bg-wash px-2.5 py-1 text-muted-foreground">{cfg.blueprintVersion}</span>}
               </div>
             </div>
@@ -123,7 +123,7 @@ export default async function ExamHubPage({ params, searchParams }: { params: Pr
 
       {/* ---------------- the learner's own sections stream in behind the public page */}
       <Suspense fallback={<LearnerSectionsSkeleton />}>
-        <LearnerSections examId={ex.id} exam={cfg} plannable={ex.category !== 'quiz'} counts={counts} roles={roles} hasImported={pools.imported > 0} start={start} />
+        <LearnerSections examId={ex.id} name={examLabel(ex)} exam={cfg} plannable={ex.category !== 'quiz'} counts={counts} roles={roles} hasImported={pools.imported > 0} start={start} />
       </Suspense>
 
       <Reveal delay={0.1}>
@@ -139,7 +139,7 @@ export default async function ExamHubPage({ params, searchParams }: { params: Pr
             <MascotMark className="size-10 shrink-0" />
             <div className="min-w-0 flex-1">
               <h2 className="font-heading text-lg font-semibold">Sample questions with answers</h2>
-              <p className="text-sm text-muted-foreground">{samples.length} questions from the {ex.code} bank, with an explanation for every option. No sign-up needed.</p>
+              <p className="text-sm text-muted-foreground">{samples.length} questions from the {examLabel(ex)} bank, with an explanation for every option. No sign-up needed.</p>
             </div>
             <Button asChild variant="ghost" size="lg" className="glass w-full sm:w-auto"><Link href={`/exams/${ex.id}/sample-questions`}>See sample questions <ArrowRight data-icon="inline-end" /></Link></Button>
           </section>
@@ -151,10 +151,10 @@ export default async function ExamHubPage({ params, searchParams }: { params: Pr
       </Suspense>
 
       <Suspense fallback={null}>
-        <ExamBoardPreview examId={ex.id} code={ex.code} />
+        <ExamBoardPreview examId={ex.id} code={examLabel(ex)} />
       </Suspense>
 
-      <ExamCommunity examId={ex.id} code={ex.code} interview={ex.category === 'interview'} />
+      <ExamCommunity examId={ex.id} code={examLabel(ex)} interview={ex.category === 'interview'} />
 
       <Reveal>
         <ExamFaq faqs={faqs} />
@@ -163,8 +163,8 @@ export default async function ExamHubPage({ params, searchParams }: { params: Pr
   );
 }
 
-async function LearnerSections({ examId, exam, plannable, counts, roles, hasImported, start }: {
-  examId: string; exam: ExamConfig; plannable: boolean; counts: Record<string, number>; roles: RoleCounts; hasImported: boolean; start?: string;
+async function LearnerSections({ examId, name, exam, plannable, counts, roles, hasImported, start }: {
+  examId: string; name: string; exam: ExamConfig; plannable: boolean; counts: Record<string, number>; roles: RoleCounts; hasImported: boolean; start?: string;
 }) {
   const learner = await learnerHub(examId);
   const user = learner?.user ?? null;
@@ -177,7 +177,7 @@ async function LearnerSections({ examId, exam, plannable, counts, roles, hasImpo
 
       {plannable && (
         <Reveal delay={0.08}>
-          <ExamPlanCard examId={examId} examCode={exam.code} status={learner?.goal ?? null} />
+          <ExamPlanCard examId={examId} examName={name} status={learner?.goal ?? null} />
         </Reveal>
       )}
 
